@@ -224,7 +224,11 @@ class AdminHelpers {
 		// Texto de pie configurable desde Ajustes -> Branding. Si esta definido se
 		// usa tal cual (con el logo y la version detras); si no, el de siempre.
 		$rFooterText = trim((string) \XcVm\Domain\Branding\BrandingService::get('footer_text', ''));
-		$rLogo = "<img height='20px' style='padding-left: 10px; padding-right: 10px; margin-top: -2px;' src='./" . \XcVm\Domain\Branding\BrandingService::asset('logo_topbar') . "' />";
+		$rLogoAsset = \XcVm\Domain\Branding\BrandingService::asset('logo_topbar');
+		$rLogoSrc = (preg_match('#^https?://#i', $rLogoAsset) || strpos($rLogoAsset, '//') === 0 || strpos($rLogoAsset, '/') === 0)
+			? $rLogoAsset
+			: './' . $rLogoAsset;
+		$rLogo = "<img height='20px' style='padding-left: 10px; padding-right: 10px; margin-top: -2px;' src='" . htmlspecialchars($rLogoSrc, ENT_QUOTES) . "' />";
 
 		if ($rFooterText !== '') {
 			return htmlspecialchars($rFooterText, ENT_QUOTES) . ' ' . $rLogo . ' v' . XC_VM_VERSION;

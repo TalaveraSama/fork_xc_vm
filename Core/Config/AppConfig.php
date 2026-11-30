@@ -30,7 +30,7 @@ define('DEV_MODE', false);
 
 // ── Version & Git Configuration ────────────────────────────────
 
-define('XC_VM_VERSION', '2.7.17');
+define('XC_VM_VERSION', '2.7.18');
 
 define('GIT_OWNER',       'Vateron-Media');
 define('GIT_REPO_MAIN',   'fork_xc_vm');
@@ -50,6 +50,11 @@ define('GIT_OWNER_MAIN',   'TalaveraSama');
 define('GIT_OWNER_BIN',    'TalaveraSama');
 define('GIT_OWNER_UPDATE', 'TalaveraSama');
 define('GIT_OWNER_PROXY',  'TalaveraSama');
+
+// Pinned runtime release compatible with this 2.3.9-based panel (PHP 8.1 +
+// xcvm_core.so + Debian 11 / Rocky 9 tarballs). Upstream XC_VM_Binaries
+// >= 01102026 dropped xcvm_core.so and >= 21102026 upgraded PHP to 8.3.36.
+define('COMPATIBLE_BINARIES_TAG', '29062026');
 
 // ── Miscellaneous Settings ─────────────────────────────────────
 

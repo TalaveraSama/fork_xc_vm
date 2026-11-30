@@ -1,3 +1,18 @@
+<div class="wrapper"<?php
+if (!empty($_SERVER['HTTP_X_REQUESTED_WITH']) && strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) === 'xmlhttprequest') {
+	echo ' style="display: none;"';
+} ?>>
+	<div class="container-fluid">
+		<div class="row">
+			<div class="col-12">
+				<div class="page-title-box">
+					<div class="page-title-right">
+						<?php include MAIN_HOME . 'Public/Views/admin/topbar.php'; ?>
+					</div>
+					<h4 class="page-title">Plex Sync</h4>
+				</div>
+			</div>
+		</div>
 <?php if (isset($_STATUS) && $_STATUS == STATUS_SUCCESS) : ?>
 	<div class="alert alert-success alert-dismissible fade show" role="alert">
 		The server is now being synced. It will be scanned during the next Plex Sync run.
@@ -51,15 +66,15 @@
 								<i class="fas fa-square text-secondary"></i>
 							<?php endif; ?>
 						</td>
-						<td class="text-center"><?= $rServer['plex_ip']; ?></td>
+						<td class="text-center"><?= htmlspecialchars((string) ($rServer['plex_ip'] ?? ''), ENT_QUOTES); ?></td>
 						<td>
-							<?= $rServers[$rServer['server_id']]['server_name']; ?>
+							<?= htmlspecialchars((string) ($rServers[$rServer['server_id']]['server_name'] ?? ('Server #' . intval($rServer['server_id']))), ENT_QUOTES); ?>
 							<?php if ($rServerAdd > 0) : ?>
 								<span class="badge badge-info">+<?= $rServerAdd; ?></span>
 							<?php endif; ?>
 						</td>
-						<td><?= $rLibraryName; ?></td>
-						<td class="text-center"><?= $rDate; ?></td>
+						<td><?= htmlspecialchars((string) $rLibraryName, ENT_QUOTES); ?></td>
+						<td class="text-center"><?= htmlspecialchars((string) $rDate, ENT_QUOTES); ?></td>
 						<td class="text-center">
 							<div class="d-inline-block">
 								<a href="./plex_add?id=<?= intval($rServer['id']); ?>" class="btn btn-sm btn-outline-secondary" title="Edit"><i class="mdi mdi-pencil"></i></a>
@@ -71,5 +86,7 @@
 				<?php endforeach; ?>
 			</tbody>
 		</table>
+	</div>
+</div>
 	</div>
 </div>

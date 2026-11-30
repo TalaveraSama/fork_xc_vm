@@ -482,6 +482,11 @@ BINARIES_SOURCES = [
     ("Vateron-Media", "XC_VM_Binaries"),
 ]
 
+# Pinned runtime release compatible with this 2.3.9-based panel (PHP 8.1 +
+# xcvm_core.so + Debian 11 / Rocky 9 tarballs). Upstream XC_VM_Binaries
+# >= 01102026 dropped xcvm_core.so and >= 21102026 upgraded PHP to 8.3.36.
+COMPATIBLE_BINARIES_TAG = "29062026"
+
 # Where XC_VM.zip comes from when the installer was run without one beside it.
 # Same shape and same order as BINARIES_SOURCES: this fork first, upstream only
 # as a safety net. Upstream used to be hardcoded here, which meant an install
@@ -612,31 +617,57 @@ def download_release_hash(repo, release_tag, file_name, owner="Vateron-Media"):
     return None
 
 
-def get_latest_binaries_tag(owner="Vateron-Media", repo="XC_VM_Binaries"):
-    """Newest binaries release tag in a repository.
-
-    The fork publishes two kinds of release side by side -- the panel under a
-    version tag, the mirrored binaries under `binaries-<upstream tag>` -- so
-    `releases/latest` would hand back the panel. Prefer a `binaries-` tag,
-    and fall back to the newest stable release for upstream's
-    single-purpose repository.
-    """
-    try:
+def _fetch_all_releases(owner, repo, max_pages=20):
+    """Fetch paginated GitHub releases (100 per page) so older mirror tags stay visible."""
+    releases = []
+    for page in range(1, max_pages + 1):
         req = urllib.request.Request(
-            f"https://api.github.com/repos/{owner}/{repo}/releases?per_page=100"
+            f"https://api.github.com/repos/{owner}/{repo}/releases?per_page=100&page={page}"
         )
         req.add_header("User-Agent", "XC_VM-Installer/1.0")
         with urllib.request.urlopen(req, timeout=15) as response:
-            releases = json.loads(response.read().decode())
+            chunk = json.loads(response.read().decode())
+        if not isinstance(chunk, list) or not chunk:
+            break
+        releases.extend(chunk)
+        if len(chunk) < 100:
+            break
+    return releases
 
-        tagged = [r["tag_name"] for r in releases
-                  if not r.get("draft")
-                  and str(r.get("tag_name", "")).startswith("binaries-")]
+
+def get_latest_binaries_tag(owner="Vateron-Media", repo="XC_VM_Binaries"):
+    """Compatible binaries release tag in a repository.
+
+    The fork publishes two kinds of release side by side -- the panel under a
+    version tag, the mirrored binaries under `binaries-<upstream tag>` -- so
+    `releases/latest` would hand back the panel. Prefer COMPATIBLE_BINARIES_TAG
+    first so newer PHP 8.3 / core >= 2.7 upstream runtime tags cannot break a
+    2.3.9 install, then fall back to `binaries-*` or stable tags.
+    """
+    try:
+        releases = _fetch_all_releases(owner, repo)
+        non_draft_tags = [
+            str(r.get("tag_name", ""))
+            for r in releases
+            if not r.get("draft") and r.get("tag_name")
+        ]
+
+        if COMPATIBLE_BINARIES_TAG:
+            for candidate in (f"binaries-{COMPATIBLE_BINARIES_TAG}", COMPATIBLE_BINARIES_TAG):
+                if candidate in non_draft_tags:
+                    return candidate
+
+        tagged = [t for t in non_draft_tags if t.startswith("binaries-")]
         if tagged:
             return tagged[0]
 
-        stable = [r["tag_name"] for r in releases
-                  if not r.get("draft") and not r.get("prerelease")]
+        stable = [
+            str(r["tag_name"])
+            for r in releases
+            if not r.get("draft")
+            and not r.get("prerelease")
+            and not str(r.get("tag_name", "")).startswith("base-")
+        ]
         if stable:
             return stable[0]
 
@@ -1198,12 +1229,7 @@ def get_latest_panel_tag(owner, repo):
     on its own. Take the newest stable release that is not one of those.
     """
     try:
-        req = urllib.request.Request(
-            f"https://api.github.com/repos/{owner}/{repo}/releases?per_page=100"
-        )
-        req.add_header("User-Agent", "XC_VM-Installer/1.0")
-        with urllib.request.urlopen(req, timeout=15) as response:
-            releases = json.loads(response.read().decode())
+        releases = _fetch_all_releases(owner, repo)
 
         for r in releases:
             tag = str(r.get("tag_name", ""))

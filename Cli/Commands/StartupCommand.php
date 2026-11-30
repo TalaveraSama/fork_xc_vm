@@ -115,6 +115,12 @@ class StartupCommand implements CommandInterface {
 				$rWrite = true;
 				continue;
 			}
+			// Drop stale/disabled module entries (# XC_VM) that are no longer in $rCrons
+			// (e.g. pre-fix lines written without `sudo -u xc_vm` or removed modules).
+			if (substr($rLine, -8) === ' # XC_VM' && !in_array($rLine, $rCrons, true)) {
+				$rWrite = true;
+				continue;
+			}
 			$rFiltered[] = $rLine;
 		}
 		$rOutput = $rFiltered;
@@ -132,6 +138,7 @@ class StartupCommand implements CommandInterface {
 			exec('sudo crontab -r');
 			exec('sudo crontab ' . $rCronFile);
 			exec('sudo chattr +i /var/spool/cron/crontabs/root');
+			@unlink($rCronFile);
 			echo "Crontab installed\n";
 		} else {
 			echo "Crontab already installed\n";

@@ -98,14 +98,84 @@ class BrandingService {
 	}
 
 	/**
-	 * URL del logo/video/favicon con reserva al valor por defecto.
+	 * Token CSRF determinista ligado a la sesion autenticada (funciona tras session_write_close()).
 	 */
-	public static function asset(string $rKey): string {
-		$rValue = trim((string) self::get($rKey, ''));
+	public static function csrfToken(): string {
+		$rPayload = 'branding:' . (string) ($_SESSION['hash'] ?? '') . ':' . (string) ($_SESSION['verify'] ?? '');
+		$rSecret = defined('OPENSSL_EXTRA') ? (string) OPENSSL_EXTRA : 'xc_vm_branding';
+
+		return hash_hmac('sha256', $rPayload, $rSecret);
+	}
+
+	public static function verifyCsrf(?string $rToken): bool {
+		if (!is_string($rToken) || $rToken === '') {
+			return false;
+		}
+
+		return hash_equals(self::csrfToken(), $rToken);
+	}
+
+	/**
+	 * Filtra URLs de recursos (logos, fondos, favicon) para impedir esquemas ejecutables.
+	 */
+	public static function sanitizeAssetUrl(string $rUrl): string {
+		$rUrl = trim($rUrl);
+
+		if ($rUrl === '' || preg_match('/[\x00-\x20\x7f"\'<>`\\\\]/', $rUrl)) {
+			return '';
+		}
+
+		if (preg_match('#^https?://#i', $rUrl) || strpos($rUrl, '//') === 0 || strpos($rUrl, '/') === 0) {
+			return $rUrl;
+		}
+
+		// Ruta relativa: no puede llevar esquema (javascript:, data:, vbscript:...).
+		$rFirstSlash = strpos($rUrl, '/');
+		$rFirstColon = strpos($rUrl, ':');
+
+		if ($rFirstColon !== false && ($rFirstSlash === false || $rFirstColon < $rFirstSlash)) {
+			return '';
+		}
+
+		return $rUrl;
+	}
+
+	/**
+	 * Filtra enlaces del bloque Support: solo http://, https://, mailto: y tel:.
+	 */
+	public static function sanitizeSupportLink(string $rUrl): string {
+		$rUrl = trim($rUrl);
+
+		if ($rUrl === '' || preg_match('/[\x00-\x20\x7f"\'<>`\\\\]/', $rUrl)) {
+			return '';
+		}
+
+		return preg_match('#^(?:https?://|mailto:|tel:)#i', $rUrl) ? $rUrl : '';
+	}
+
+	/**
+	 * URL del logo/video/favicon con reserva al valor por defecto y adaptacion por scope.
+	 */
+	public static function asset(string $rKey, ?string $rScope = null): string {
+		$rValue = self::sanitizeAssetUrl((string) self::get($rKey, ''));
 		$rDefaults = self::defaults();
 
 		if ($rValue === '') {
-			return (string) ($rDefaults[$rKey] ?? '');
+			$rValue = (string) ($rDefaults[$rKey] ?? '');
+		}
+
+		$rResolvedScope = $rScope ?? strtolower((string) ($_SERVER['XC_SCOPE'] ?? 'admin'));
+
+		if ($rResolvedScope === 'player' && strpos($rValue, 'assets/') === 0) {
+			if ($rValue === 'assets/images/logo-topbar.png' || $rValue === 'assets/images/logo.png') {
+				return 'images/logo.png';
+			}
+
+			if ($rValue === 'assets/images/favicon.ico') {
+				return 'img/favicon.ico';
+			}
+
+			return substr($rValue, strlen('assets/'));
 		}
 
 		return $rValue;
@@ -157,7 +227,7 @@ class BrandingService {
 			$rReturn[] = array(
 				'label' => $rLabel,
 				'value' => $rValue,
-				'link'  => trim((string) ($rRow['link'] ?? '')),
+				'link'  => self::sanitizeSupportLink((string) ($rRow['link'] ?? '')),
 				'icon'  => trim((string) ($rRow['icon'] ?? '')),
 			);
 		}
@@ -303,7 +373,8 @@ class BrandingService {
 		var qrBtn = e.target.closest ? e.target.closest(".branding-qr") : null;
 		if (qrBtn) {
 			var data = qrBtn.getAttribute("data-value") || "";
-			window.open("https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=" + encodeURIComponent(data), "_blank");
+			var win = window.open("https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=" + encodeURIComponent(data), "_blank", "noopener,noreferrer");
+			if (win) { win.opener = null; }
 		}
 	});
 })();
@@ -340,9 +411,21 @@ class BrandingService {
 			'support_intro',
 		);
 
+		$rUrlFields = array('logo_login', 'logo_topbar', 'favicon', 'login_video', 'login_video_webm', 'login_image');
+
 		foreach ($rTextFields as $rField) {
 			if (array_key_exists($rField, $rPost)) {
-				$rValues[$rField] = trim((string) $rPost[$rField]);
+				$rRaw = trim((string) $rPost[$rField]);
+				if (in_array($rField, $rUrlFields, true) && $rRaw !== '') {
+					$rClean = self::sanitizeAssetUrl($rRaw);
+					if ($rClean === '') {
+						$rErrors[] = $rField . ': URL o ruta no permitida.';
+						continue;
+					}
+					$rValues[$rField] = $rClean;
+				} else {
+					$rValues[$rField] = $rRaw;
+				}
 			}
 		}
 
@@ -363,8 +446,14 @@ class BrandingService {
 			foreach ($rLabels as $rIndex => $rLabel) {
 				$rLabel = trim((string) $rLabel);
 				$rRowValue = trim((string) ($rValuesList[$rIndex] ?? ''));
-				$rLink = trim((string) ($rLinks[$rIndex] ?? ''));
+				$rRawLink = trim((string) ($rLinks[$rIndex] ?? ''));
+				$rLink = self::sanitizeSupportLink($rRawLink);
 				$rIcon = trim((string) ($rIcons[$rIndex] ?? ''));
+
+				if ($rRawLink !== '' && $rLink === '') {
+					$rErrors[] = 'support_link[' . ($rIndex + 1) . ']: solo se admiten enlaces http:// o https://.';
+					continue;
+				}
 
 				if ($rLabel === '' && $rRowValue === '') {
 					continue;
@@ -445,9 +534,21 @@ class BrandingService {
 			return null;
 		}
 
+		// SVG se excluye deliberadamente: un .svg servido desde el mismo origen
+		// puede ejecutar <script> en el contexto autenticado del panel.
 		$rAllowed = $rKind === 'video'
-			? array('mp4' => 'video/mp4', 'webm' => 'video/webm')
-			: array('png' => 'image/png', 'jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg', 'gif' => 'image/gif', 'svg' => 'image/svg+xml', 'webp' => 'image/webp', 'ico' => 'image/x-icon', 'vnd.microsoft.icon' => 'image/x-icon');
+			? array(
+				'mp4'  => array('video/mp4'),
+				'webm' => array('video/webm'),
+			)
+			: array(
+				'png'  => array('image/png'),
+				'jpg'  => array('image/jpeg'),
+				'jpeg' => array('image/jpeg'),
+				'gif'  => array('image/gif'),
+				'webp' => array('image/webp'),
+				'ico'  => array('image/x-icon', 'image/vnd.microsoft.icon'),
+			);
 
 		$rExtension = strtolower((string) pathinfo((string) ($rFile['name'] ?? ''), PATHINFO_EXTENSION));
 
@@ -457,10 +558,25 @@ class BrandingService {
 			return null;
 		}
 
-		if (!is_uploaded_file((string) ($rFile['tmp_name'] ?? ''))) {
+		$rTmpPath = (string) ($rFile['tmp_name'] ?? '');
+
+		if (!is_uploaded_file($rTmpPath)) {
 			$rErrors[] = $rField . ': invalid upload.';
 
 			return null;
+		}
+
+		if (function_exists('finfo_open')) {
+			$rFinfo = @finfo_open(FILEINFO_MIME_TYPE);
+			if ($rFinfo !== false) {
+				$rDetectedMime = strtolower((string) @finfo_file($rFinfo, $rTmpPath));
+				@finfo_close($rFinfo);
+				if ($rDetectedMime !== '' && !in_array($rDetectedMime, $rAllowed[$rExtension], true)) {
+					$rErrors[] = $rField . ': MIME type ' . $rDetectedMime . ' does not match .' . $rExtension . '.';
+
+					return null;
+				}
+			}
 		}
 
 		$rDirectory = $rKind === 'video'
@@ -473,10 +589,12 @@ class BrandingService {
 			return null;
 		}
 
-		$rFileName = $rField . '_' . date('YmdHis') . '.' . $rExtension;
+		$rPrevious = (string) self::get($rField, '');
+		$rNonce = substr(bin2hex(random_bytes(3)), 0, 6);
+		$rFileName = $rField . '_' . date('YmdHis') . '_' . $rNonce . '.' . $rExtension;
 		$rTarget = $rDirectory . $rFileName;
 
-		if (!@move_uploaded_file((string) $rFile['tmp_name'], $rTarget)) {
+		if (!@move_uploaded_file($rTmpPath, $rTarget)) {
 			$rErrors[] = $rField . ': could not move the uploaded file.';
 
 			return null;
@@ -484,9 +602,26 @@ class BrandingService {
 
 		@chmod($rTarget, 0644);
 
-		self::deleteStoredFile((string) self::get($rField, ''));
+		// Replicar imagenes en reseller/ y player/ para que el pie y cabeceras
+		// de esos portales no devuelvan 404 bajo sus alias de nginx.
+		if ($rKind === 'image') {
+			foreach (array('reseller', 'player') as $rPeerScope) {
+				$rPeerDir = MAIN_HOME . 'Public/assets/' . $rPeerScope . '/images/branding/';
+				if (is_dir($rPeerDir) || @mkdir($rPeerDir, 0755, true)) {
+					if (@copy($rTarget, $rPeerDir . $rFileName)) {
+						@chmod($rPeerDir . $rFileName, 0644);
+					}
+				}
+			}
+		}
 
-		return ($rKind === 'video' ? 'assets/videos/branding/' : 'assets/images/branding/') . $rFileName;
+		$rStored = ($rKind === 'video' ? 'assets/videos/branding/' : 'assets/images/branding/') . $rFileName;
+
+		if ($rPrevious !== '' && $rPrevious !== $rStored) {
+			self::deleteStoredFile($rPrevious);
+		}
+
+		return $rStored;
 	}
 
 	/**
@@ -498,18 +633,19 @@ class BrandingService {
 				continue;
 			}
 
-			$rPath = MAIN_HOME . 'Public/assets/admin/' . substr($rValue, strlen('assets/'));
-			$rReal = realpath($rPath);
-			$rBase = realpath(MAIN_HOME . 'Public/assets/admin/images/branding') ?: '';
-			$rBaseVideo = realpath(MAIN_HOME . 'Public/assets/admin/videos/branding') ?: '';
+			$rSubPath = substr($rValue, strlen('assets/'));
+			$rScopes = $rPrefix === 'assets/images/branding/'
+				? array('admin', 'reseller', 'player')
+				: array('admin');
 
-			// Solo dentro de las carpetas gestionadas por el panel.
-			if ($rReal === false) {
-				continue;
-			}
+			foreach ($rScopes as $rScope) {
+				$rBaseDir = MAIN_HOME . 'Public/assets/' . $rScope . '/' . ($rPrefix === 'assets/videos/branding/' ? 'videos/branding' : 'images/branding');
+				$rBase = realpath($rBaseDir) ?: '';
+				$rReal = realpath(MAIN_HOME . 'Public/assets/' . $rScope . '/' . $rSubPath);
 
-			if (($rBase !== '' && strpos($rReal, $rBase) === 0) || ($rBaseVideo !== '' && strpos($rReal, $rBaseVideo) === 0)) {
-				@unlink($rReal);
+				if ($rBase !== '' && $rReal !== false && strpos($rReal, $rBase . DIRECTORY_SEPARATOR) === 0) {
+					@unlink($rReal);
+				}
 			}
 		}
 	}

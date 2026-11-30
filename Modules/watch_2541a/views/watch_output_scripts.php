@@ -1,6 +1,12 @@
 <script id="scripts">
 	(function() {
-		var toast = window.xcToast || function() {};
+		var toast = function(msg, type) {
+			if (window.xcToast) {
+				window.xcToast(msg, type);
+			} else if (window.jQuery && window.jQuery.toast) {
+				window.jQuery.toast({ text: String(msg || ''), icon: (type === 'error' ? 'error' : (type || 'success')) });
+			}
+		};
 		var confirmDialog = window.xcConfirm || function(msg) {
 			return Promise.resolve(confirm(msg));
 		};
@@ -84,13 +90,13 @@
 					}
 				},
 				columns: [
-					{ data: "id", className: "text-center" },
-					{ data: "type", render: typeCell },
-					{ data: null, render: serverCell },
-					{ data: "filename" },
-					{ data: "status", className: "text-center", render: statusCell },
-					{ data: "dateadded", className: "text-center" },
-					{ data: null, orderable: false, searchable: false, className: "text-center", render: actionsCell },
+					{ data: null, className: "text-center", render: function(d, t, row) { return Array.isArray(row) ? row[0] : row.id; } },
+					{ data: null, render: function(d, t, row) { return Array.isArray(row) ? row[1] : typeCell(row.type); } },
+					{ data: null, render: function(d, t, row) { return Array.isArray(row) ? row[2] : serverCell(d, t, row); } },
+					{ data: null, render: function(d, t, row) { return Array.isArray(row) ? esc(row[3]) : esc(row.filename); } },
+					{ data: null, className: "text-center", render: function(d, t, row) { return Array.isArray(row) ? row[4] : statusCell(row.status); } },
+					{ data: null, className: "text-center", render: function(d, t, row) { return Array.isArray(row) ? row[5] : row.dateadded; } },
+					{ data: null, orderable: false, searchable: false, className: "text-center", render: function(d, t, row) { return Array.isArray(row) ? row[6] : actionsCell(d, t, row); } },
 				],
 				order: [
 					[5, 'desc']
@@ -127,7 +133,12 @@
 				});
 			}
 			$('#btn-clear-logs').on('click', function() {
-				bootstrap.Modal.getOrCreateInstance(document.getElementById('clearLogsModal')).show();
+				var modalEl = document.getElementById('clearLogsModal');
+				if (window.bootstrap && window.bootstrap.Modal && modalEl) {
+					window.bootstrap.Modal.getOrCreateInstance(modalEl).show();
+				} else {
+					$('#clearLogsModal').modal('show');
+				}
 			});
 			$('#clear_logs').on('click', function() {
 				confirmDialog(<?= json_encode($language::get('clear_confirm')); ?>).then(function(ok) {
@@ -136,12 +147,15 @@
 					}
 					$.getJSON('./api?action=watch_clear_logs&from=' + encodeURIComponent($('#range_clear_from').val()) + '&to=' + encodeURIComponent($('#range_clear_to').val()), function() {
 						toast('Logs have been cleared.');
-						bootstrap.Modal.getOrCreateInstance(document.getElementById('clearLogsModal')).hide();
+						var modalEl = document.getElementById('clearLogsModal');
+						if (window.bootstrap && window.bootstrap.Modal && modalEl) {
+							window.bootstrap.Modal.getOrCreateInstance(modalEl).hide();
+						} else {
+							$('#clearLogsModal').modal('hide');
+						}
 						table.ajax.reload(null, false);
 					}).fail(function (rXHR) {
-					    // Silent before: no toast, no console entry, so a 502 or an
-					    // expired session looked like a button that does nothing.
-					    window.xcToast("Request failed (" + rXHR.status + "). Check the panel log.", "error");
+					    toast("Request failed (" + rXHR.status + "). Check the panel log.", "error");
 					});
 				});
 			});
@@ -170,3 +184,5 @@
 		});
 	})();
 </script>
+</body>
+</html>

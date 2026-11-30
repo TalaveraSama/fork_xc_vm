@@ -35,20 +35,43 @@ PATH = '?'
 
 
 def strip(src):
-    """Return the code with comments and string literals removed."""
+    """Return the code with HTML, comments and string literals removed."""
     out, i, n = [], 0, len(src)
+    in_php = False
     while i < n:
+        if not in_php:
+            if src.startswith('<?php', i) and (i + 5 == n or not (src[i + 5].isalnum() or src[i + 5] == '_')):
+                in_php = True
+                i += 5
+                continue
+            if src.startswith('<?=', i):
+                in_php = True
+                i += 3
+                continue
+            if src[i] == '\n':
+                out.append('\n')
+            i += 1
+            continue
         c = src[i]
-        if c == '/' and i + 1 < n and src[i + 1] == '/':
+        if c == '?' and i + 1 < n and src[i + 1] == '>':
+            in_php = False
+            out.append(';')
+            i += 2
+        elif c == '/' and i + 1 < n and src[i + 1] == '/':
             while i < n and src[i] != '\n':
+                if src[i] == '?' and i + 1 < n and src[i + 1] == '>':
+                    break
                 i += 1
         elif c == '#' and not (i + 1 < n and src[i + 1] == '['):
             while i < n and src[i] != '\n':
+                if src[i] == '?' and i + 1 < n and src[i + 1] == '>':
+                    break
                 i += 1
         elif c == '/' and i + 1 < n and src[i + 1] == '*':
             j = src.find('*/', i + 2)
             if j == -1:
                 fail("unterminated /* comment", src[:i].count('\n') + 1)
+            out.append('\n' * src[i:j + 2].count('\n'))
             i = j + 2
         elif c == '\\':
             if i + 1 < n and src[i + 1] in "'\"":
@@ -67,7 +90,7 @@ def strip(src):
                 i += 1
             else:
                 fail("unterminated %s string" % quote, src[:start].count('\n') + 1)
-            out.append('""')
+            out.append('""' + ('\n' * src[start:i].count('\n')))
         else:
             out.append(c)
             i += 1

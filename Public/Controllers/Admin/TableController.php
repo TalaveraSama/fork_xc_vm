@@ -4924,6 +4924,14 @@ class TableController extends BaseAdminController {
 		if (!Authorization::check("adv", "folder_watch_output")) {
 			exit;
 		}
+		$rStatusBadges = is_array($rWatchStatusArray) ? $rWatchStatusArray : [
+			1 => '<span class="badge badge-success">ADDED</span>',
+			2 => '<span class="badge badge-danger">SQL FAILED</span>',
+			3 => '<span class="badge badge-danger">NO CATEGORY</span>',
+			4 => '<span class="badge badge-danger">NO TMDb MATCH</span>',
+			5 => '<span class="badge badge-danger">INVALID FILE</span>',
+			6 => '<span class="badge badge-info">UPGRADED</span>',
+		];
 		$rOrder = ["`watch_logs`.`id`", "`watch_logs`.`type`", "`watch_logs`.`server_id`", "`watch_logs`.`filename`", "`watch_logs`.`status`", "`watch_logs`.`dateadded`", false];
 		$rOrderColumn = RequestManager::getAll()["order"][0]["column"] ?? '';
 		$rOrderRow = (0 < strlen((string) $rOrderColumn)) ? (int) $rOrderColumn : 0;
@@ -4976,23 +4984,26 @@ class TableController extends BaseAdminController {
 						if (0 < $rRow["stream_id"]) {
 							if ($rRow["type"] == 1) {
 								if (Authorization::check("adv", "edit_movie")) {
-									$rButtons = "<a href=\"stream_view?id=" . $rRow["stream_id"] . "\"><button title=\"View Movie\" type=\"button\" class=\"btn btn-light waves-effect waves-light btn-xs tooltip\"><i class=\"mdi mdi-eye\"></i></button></a>";
+									$rButtons .= "<a href=\"stream_view?id=" . (int) $rRow["stream_id"] . "\"><button title=\"View Movie\" type=\"button\" class=\"btn btn-light waves-effect waves-light btn-xs tooltip\"><i class=\"mdi mdi-eye\"></i></button></a>";
 								}
 							} elseif (Authorization::check("adv", "edit_episode")) {
-								$rButtons = "<a href=\"stream_view?id=" . $rRow["stream_id"] . "\"><button title=\"View Episode\" type=\"button\" class=\"btn btn-light waves-effect waves-light btn-xs tooltip\"><i class=\"mdi mdi-eye\"></i></button></a>";
+								$rButtons .= "<a href=\"stream_view?id=" . (int) $rRow["stream_id"] . "\"><button title=\"View Episode\" type=\"button\" class=\"btn btn-light waves-effect waves-light btn-xs tooltip\"><i class=\"mdi mdi-eye\"></i></button></a>";
 							}
 						}
 						if (1 < $rRow["status"] && $rRow["type"] == 1) {
 							$rButtons .= "<a href=\"movie?path=" . urlencode("s:" . $rRow["server_id"] . ":" . $rRow["filename"]) . "\"><button type=\"button\" title=\"Manual Match\" class=\"btn btn-light waves-effect waves-light btn-xs tooltip\"><i class=\"mdi mdi-plus\"></i></button></a>";
 						}
-						$rButtons .= "<button type=\"button\" title=\"Delete\" class=\"btn btn-light waves-effect waves-light btn-xs tooltip\" onClick=\"api(" . $rRow["id"] . ", 'delete');\"><i class=\"mdi mdi-close\"></i></button>";
+						$rButtons .= "<button type=\"button\" title=\"Delete\" class=\"btn btn-light waves-effect waves-light btn-xs tooltip\" onClick=\"api(" . (int) $rRow["id"] . ", 'delete');\"><i class=\"mdi mdi-close\"></i></button>";
 						$rButtons .= "</div>";
+						$rSafeServerName = htmlspecialchars((string) ($rRow["server_name"] ?? ("Server #" . (int) $rRow["server_id"])), ENT_QUOTES);
 						if (Authorization::check("adv", "servers")) {
-							$rServer = "<a href='server_view?id=" . $rRow["server_id"] . "'>" . $rRow["server_name"] . "</a>";
+							$rServer = "<a href='server_view?id=" . (int) $rRow["server_id"] . "'>" . $rSafeServerName . "</a>";
 						} else {
-							$rServer = $rRow["server_name"];
+							$rServer = $rSafeServerName;
 						}
-						$rReturn["data"][] = [$rRow["id"], ["1" => "Movies", "2" => "Series"][$rRow["type"]], $rServer, $rRow["filename"], $rWatchStatusArray[$rRow["status"]], $rRow["dateadded"], $rButtons];
+						$rTypeLabel = ["1" => "Movies", "2" => "Series"][(string) $rRow["type"]] ?? "";
+						$rStatusBadge = $rStatusBadges[(int) $rRow["status"]] ?? "";
+						$rReturn["data"][] = [$rRow["id"], $rTypeLabel, $rServer, $rRow["filename"], $rStatusBadge, $rRow["dateadded"], $rButtons];
 					}
 				}
 			}

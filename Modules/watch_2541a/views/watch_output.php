@@ -1,3 +1,18 @@
+<div class="wrapper"<?php
+if (!empty($_SERVER['HTTP_X_REQUESTED_WITH']) && strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) === 'xmlhttprequest') {
+	echo ' style="display: none;"';
+} ?>>
+	<div class="container-fluid">
+		<div class="row">
+			<div class="col-12">
+				<div class="page-title-box">
+					<div class="page-title-right">
+						<?php include MAIN_HOME . 'Public/Views/admin/topbar.php'; ?>
+					</div>
+					<h4 class="page-title">Watch Folder Logs</h4>
+				</div>
+			</div>
+		</div>
 <div class="card">
 	<div class="card-body border-bottom">
 		<form id="series_form">
@@ -11,7 +26,7 @@
 					<select id="result_server" class="form-control">
 						<option value="" selected>All Servers</option>
 						<?php foreach ((is_array($rServers ?? null) ? $rServers : []) as $rServer) : ?>
-							<option value="<?= $rServer['id']; ?>"><?= $rServer['server_name']; ?></option>
+							<option value="<?= intval($rServer['id']); ?>"><?= htmlspecialchars((string) $rServer['server_name'], ENT_QUOTES); ?></option>
 						<?php endforeach; ?>
 					</select>
 				</div>
@@ -87,5 +102,7 @@
 				<button type="button" class="btn btn-danger" id="clear_logs">Clear Logs</button>
 			</div>
 		</div>
+	</div>
+</div>
 	</div>
 </div>

@@ -1,9 +1,16 @@
-<script>
+<script id="scripts">
     (function () {
         var $ = window.jQuery;
         if (!$) {
             return;
         }
+        var toast = function (msg, type) {
+            if (window.xcToast) {
+                window.xcToast(msg, type);
+            } else if ($.toast) {
+                $.toast({ text: String(msg || ''), icon: (type === 'error' ? 'error' : (type || 'success')) });
+            }
+        };
 
         // Lightweight input filter (the legacy shell helper is gone in the new UI).
         $.fn.inputFilter = function (inputFilter) {
@@ -54,18 +61,16 @@
                                 });
                                 $("#library_id").append(new Option(data.data[i]["@attributes"]["title"], data.data[i]["@attributes"]["key"])).trigger('change');
                             }
-                            window.xcToast("Libraries have been scanned and added to the list.");
+                            toast("Libraries have been scanned and added to the list.");
                         } else {
-                            window.xcToast("Failed to get libraries! Check your server credentials.", "error");
+                            toast("Failed to get libraries! Check your server credentials.", "error");
                         }
                         $("#libraries").val(JSON.stringify(rLibraries));
                     }).fail(function (rXHR) {
-                        // Silent before: no toast, no console entry, so a 502 or an
-                        // expired session looked like a button that does nothing.
-                        window.xcToast("Request failed (" + rXHR.status + "). Check the panel log.", "error");
+                        toast("Request failed (" + rXHR.status + "). Check the panel log.", "error");
                     });
                 } else {
-                    window.xcToast("Please fill in all Plex server information and credentials.", "warning");
+                    toast("Please fill in all Plex server information and credentials.", "warning");
                 }
             });
             $("#direct_proxy").change(function () {
@@ -76,20 +81,17 @@
                 e.preventDefault();
                 var rButtons = $(':input[type="submit"]');
                 rButtons.prop('disabled', true);
-                // New-UI submit: the legacy submitForm()/rCurrentPage globals are not
-                // loaded by the Bootstrap 5 shell — POST straight to post.php (action
-                // plex_add → PlexService::processPlexSync) and follow its JSON.
                 fetch('post.php?action=plex_add', { method: 'POST', body: new FormData($("form")[0]), headers: { 'X-Requested-With': 'XMLHttpRequest' } })
                     .then(function (r) { return r.text(); })
                     .then(function (txt) {
                         var d; try { d = JSON.parse(txt); } catch (err) { d = { result: false }; }
                         if (d && d.result && d.location) { window.location.href = d.location; return; }
                         rButtons.prop('disabled', false);
-                        if (window.xcToast) { xcToast('An error occurred while processing your request.', 'error'); }
+                        toast('An error occurred while processing your request.', 'error');
                     })
                     .catch(function () {
                         rButtons.prop('disabled', false);
-                        if (window.xcToast) { xcToast('An error occurred while processing your request.', 'error'); }
+                        toast('An error occurred while processing your request.', 'error');
                     });
             });
             $("#plex_port").inputFilter(function (value) {
@@ -98,3 +100,5 @@
         });
     })();
 </script>
+</body>
+</html>

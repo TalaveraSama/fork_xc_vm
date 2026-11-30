@@ -10,10 +10,21 @@
 use XcVm\Domain\Stream\CategoryService;
 
 ?>
-
-<div class="d-flex align-items-center mb-4">
-    <h4 class="mb-0">Plex Settings</h4>
-</div>
+<div class="wrapper"<?php
+if (!empty($_SERVER['HTTP_X_REQUESTED_WITH']) && strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) === 'xmlhttprequest') {
+    echo ' style="display: none;"';
+} ?>>
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-12">
+                <div class="page-title-box">
+                    <div class="page-title-right">
+                        <?php include MAIN_HOME . 'Public/Views/admin/topbar.php'; ?>
+                    </div>
+                    <h4 class="page-title">Plex Settings</h4>
+                </div>
+            </div>
+        </div>
 
 <?php if (isset($_STATUS) && $_STATUS == STATUS_SUCCESS): ?>
     <div class="alert alert-success alert-dismissible fade show" role="alert">
@@ -123,9 +134,11 @@ use XcVm\Domain\Stream\CategoryService;
                 </div>
             </div>
 
-            <div class="text-end mt-4">
+            <div class="text-right mt-4">
                 <button type="submit" name="submit_settings" id="save-settings" class="btn btn-primary">Save Changes</button>
             </div>
         </form>
+    </div>
+</div>
     </div>
 </div>

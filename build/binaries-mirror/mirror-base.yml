@@ -116,5 +116,7 @@ jobs:
           not depend on upstream staying reachable. Not a panel release -- see the
           version-tagged ones for those." \
               --prerelease
+          else
+            gh release edit "$TAG" --draft=false --prerelease=true
           fi
           gh release upload "$TAG" dl/* --clobber

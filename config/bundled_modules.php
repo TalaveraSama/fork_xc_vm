@@ -38,7 +38,7 @@ return [
         'hash_id'    => '2541abe329f151202d7a3c4ecfb17db4',
         'name'       => 'watch',
         'source'     => 'git',
-        'repository' => 'https://github.com/Vateron-Media/Module_Watch',
+        'repository' => 'https://github.com/Vateron-Media/Module_Watchfolder',
         'channel'    => 'stable',
     ],
     [

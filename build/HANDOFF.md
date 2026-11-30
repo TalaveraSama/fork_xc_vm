@@ -864,7 +864,7 @@ that crashes on a pyOpenSSL mismatch — never assume the GitHub CLI.
 import the chosen ones as real panel channels in `streams`. Protocol is chosen
 per server in the UI (HLS, LL-HLS, MPEG-TS, DASH, RTMP, RTSP). Adds
 `flussonic_servers` and `flussonic_streams`, plus a `*/5 * * * *` sync job.
-`modules_archives/flussonic_1.0.0.zip` installs it standalone on an existing
+`modules_archives/flussonic_1.0.2.zip` installs it standalone on an existing
 panel. `Modules/flussonic_1f4a9/dev/` is an offline preview harness, excluded
 from releases but still linted.
 

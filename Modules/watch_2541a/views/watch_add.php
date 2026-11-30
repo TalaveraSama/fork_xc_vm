@@ -5,11 +5,21 @@ use XcVm\Domain\Stream\CategoryService;
 use XcVm\Domain\Stream\StreamConfigRepository;
 
 ?>
-
-<div class="d-flex align-items-center mb-4">
-    <a href="watch" class="btn btn-outline-secondary mr-3"><i class="mdi mdi-arrow-left"></i></a>
-    <h4 class="mb-0"><?= isset($rFolder) ? 'Edit' : 'Add'; ?> Folder</h4>
-</div>
+<div class="wrapper"<?php
+if (!empty($_SERVER['HTTP_X_REQUESTED_WITH']) && strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) === 'xmlhttprequest') {
+    echo ' style="display: none;"';
+} ?>>
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-12">
+                <div class="page-title-box">
+                    <div class="page-title-right">
+                        <?php include MAIN_HOME . 'Public/Views/admin/topbar.php'; ?>
+                    </div>
+                    <h4 class="page-title"><?= isset($rFolder) ? 'Edit' : 'Add'; ?> Folder</h4>
+                </div>
+            </div>
+        </div>
 
 <form action="#" method="POST" id="watch-form" autocomplete="off">
     <?php if (isset($rFolder)) : ?>
@@ -282,3 +292,5 @@ use XcVm\Domain\Stream\StreamConfigRepository;
         <input name="submit_folder" type="submit" class="btn btn-primary" value="<?= isset($rFolder) ? 'Edit' : 'Add'; ?>" />
     </div>
 </form>
+    </div>
+</div>

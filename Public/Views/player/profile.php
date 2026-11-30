@@ -177,5 +177,12 @@ if (SettingsManager::getAll()['player_allow_bouquet']): ?>
 			</div>
 			<?php endif; ?>
 		</div>
+		<?php if (\XcVm\Domain\Branding\BrandingService::supportVisibleFor('user')) : ?>
+		<div class="row" style="margin-top: 24px;">
+			<div class="col-12">
+				<?= \XcVm\Domain\Branding\BrandingService::renderSupportCard($language ?? null) ?>
+			</div>
+		</div>
+		<?php endif; ?>
 	</div>
 </div>

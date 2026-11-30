@@ -101,31 +101,52 @@ jobs:
           # for: a release whose runtime layer came from Vateron-Media is a
           # release that still depends on them, and the old order fell through
           # to upstream silently, so nothing on the release page said so.
-          if gh release download "base-$version" --repo "$GITHUB_REPOSITORY" \
-               --pattern 'xc_vm.tar.gz' --dir "$RUNNER_TEMP" 2>/dev/null; then
-            echo "args=--base-tar $RUNNER_TEMP/xc_vm.tar.gz" >> "$GITHUB_OUTPUT"
-            echo "origin=$GITHUB_REPOSITORY @ base-$version" >> "$GITHUB_OUTPUT"
-            echo "base archive from this fork: base-$version"
-            # Which upstream version that layer was taken from -- not always
-            # $version, since this fork's numbering can run ahead. Base releases
-            # made before this file existed get the old assumption, which is
-            # exactly what they were built on.
-            gh release download "base-$version" --repo "$GITHUB_REPOSITORY" \
-              --pattern 'upstream-tag.txt' --dir "$RUNNER_TEMP" 2>/dev/null || true
-            if [ -s "$RUNNER_TEMP/upstream-tag.txt" ]; then
-              up=$(tr -d '\r\n' < "$RUNNER_TEMP/upstream-tag.txt")
-            else
-              # Base releases predating that asset. Ask the manifest rather
-              # than assuming $version: the two are different facts, and
-              # upstream's 2.4.x tags exist as prereleases, so the assumption
-              # would credit a tree nobody built against.
-              up=$(grep -vE '^[[:space:]]*(#|$)' .github/upstream-base.txt 2>/dev/null \
-                   | head -1 | tr -d '[:space:]' || true)
-              [ -n "$up" ] || up="$version"
-            fi
-            echo "upstream_version=$up" >> "$GITHUB_OUTPUT"
-            ls -la "$RUNNER_TEMP/xc_vm.tar.gz"; exit 0
+          manifest_up=$(grep -vE '^[[:space:]]*(#|$)' .github/upstream-base.txt 2>/dev/null \
+                        | head -1 | tr -d '[:space:]' || true)
+
+          base_candidates="base-$version"
+          if [ -n "$manifest_up" ] && [ "base-$manifest_up" != "base-$version" ]; then
+            base_candidates="$base_candidates base-$manifest_up"
           fi
+          # Also consider recent base-* mirrors in this repo whose upstream-tag.txt
+          # matches .github/upstream-base.txt so patch bumps (e.g. 2.7.17 -> 2.7.18)
+          # reuse the already-mirrored 2.3.9 layer without touching upstream.
+          if [ -n "$manifest_up" ]; then
+            extra_bases=$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" \
+              --jq '.[] | select((.draft | not) and (.tag_name | startswith("base-"))) | .tag_name' 2>/dev/null || true)
+            for btag in $extra_bases; do
+              case " $base_candidates " in *" $btag "*) continue ;; esac
+              base_candidates="$base_candidates $btag"
+            done
+          fi
+
+          for btag in $base_candidates; do
+            rm -f "$RUNNER_TEMP/xc_vm.tar.gz" "$RUNNER_TEMP/upstream-tag.txt"
+            if [ "$btag" != "base-$version" ] && [ -n "$manifest_up" ]; then
+              gh release download "$btag" --repo "$GITHUB_REPOSITORY" \
+                --pattern 'upstream-tag.txt' --dir "$RUNNER_TEMP" 2>/dev/null || continue
+              [ -s "$RUNNER_TEMP/upstream-tag.txt" ] || continue
+              cand_up=$(tr -d '\r\n' < "$RUNNER_TEMP/upstream-tag.txt")
+              [ "$cand_up" = "$manifest_up" ] || continue
+            fi
+            if gh release download "$btag" --repo "$GITHUB_REPOSITORY" \
+                 --pattern 'xc_vm.tar.gz' --dir "$RUNNER_TEMP" 2>/dev/null; then
+              echo "args=--base-tar $RUNNER_TEMP/xc_vm.tar.gz" >> "$GITHUB_OUTPUT"
+              echo "origin=$GITHUB_REPOSITORY @ $btag" >> "$GITHUB_OUTPUT"
+              echo "base archive from this fork: $btag"
+              if [ ! -s "$RUNNER_TEMP/upstream-tag.txt" ]; then
+                gh release download "$btag" --repo "$GITHUB_REPOSITORY" \
+                  --pattern 'upstream-tag.txt' --dir "$RUNNER_TEMP" 2>/dev/null || true
+              fi
+              if [ -s "$RUNNER_TEMP/upstream-tag.txt" ]; then
+                up=$(tr -d '\r\n' < "$RUNNER_TEMP/upstream-tag.txt")
+              else
+                up="${manifest_up:-$version}"
+              fi
+              echo "upstream_version=$up" >> "$GITHUB_OUTPUT"
+              ls -la "$RUNNER_TEMP/xc_vm.tar.gz"; exit 0
+            fi
+          done
 
           if [ "$ALLOW_UPSTREAM" != "true" ]; then
             echo "::error::no base layer in $GITHUB_REPOSITORY (release base-$version with xc_vm.tar.gz)."
@@ -184,12 +205,17 @@ jobs:
           [ "$entries" -gt 0 ] || { echo "::error::$manifest lists no files"; exit 1; }
           [ "$missing" -eq 0 ] || exit 1
 
-          # Everything the fork adds of its own. dev/ is an offline preview
-          # harness excluded from releases, but a parse error there still means
-          # a broken commit, so it is linted too.
-          if [ -d Modules/flussonic_1f4a9 ]; then
-            find Modules/flussonic_1f4a9 -type f -name '*.php' >> "$files"
-          fi
+          # Everything the fork adds or maintains of its own. dev/ is an offline
+          # preview harness excluded from releases, but a parse error there still
+          # means a broken commit, so it is linted too.
+          for dir in Modules Domain/Branding; do
+            if [ -d "$dir" ]; then
+              find "$dir" -type f -name '*.php' >> "$files"
+            fi
+          done
+          for extra in Public/Controllers/Admin/BrandingController.php Public/Views/admin/branding.php; do
+            [ -f "$extra" ] && printf '%s\n' "$extra" >> "$files"
+          done
 
           sort -u -o "$files" "$files"
           count=$(wc -l < "$files")
@@ -209,6 +235,19 @@ jobs:
               fail=1
             fi
           done < "$files"
+
+          for ini in resources/langs/*.ini; do
+            [ -f "$ini" ] || continue
+            if php -r '
+              $r = @parse_ini_file($argv[1], false, INI_SCANNER_RAW);
+              if (!is_array($r) || empty($r)) { exit(1); }
+            ' "$ini"; then
+              echo "OK            $ini"
+            else
+              echo "INI ERROR     $ini"
+              fail=1
+            fi
+          done
 
           echo "linted $count file(s)"
           exit $fail

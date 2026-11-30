@@ -161,6 +161,8 @@ jobs:
           a release here does not depend on upstream staying reachable. Not a panel release
           -- see the version-tagged ones for those." \
               --prerelease
+          else
+            gh release edit "$TAG" --draft=false --prerelease=true
           fi
           # Machine-readable, right next to the archive: build-release quotes
           # the upstream version in the panel release notes, and that claim has

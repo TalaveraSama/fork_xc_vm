@@ -169,6 +169,17 @@ class StatusCommand implements CommandInterface {
 	}
 
 	private function fixNginxConfig(bool $rReload): bool {
+		$rMainNginx = MAIN_HOME . 'bin/nginx/conf/nginx.conf';
+		if (is_file($rMainNginx)) {
+			$rNginxConf = file_get_contents($rMainNginx);
+			if ($rNginxConf !== false && stripos($rNginxConf, 'client_max_body_size 8m;') !== false) {
+				$rNginxConf = str_ireplace('client_max_body_size 8m;', 'client_max_body_size 64m;', $rNginxConf);
+				$rNginxConf = str_ireplace('client_body_timeout 13s;', 'client_body_timeout 60s;', $rNginxConf);
+				file_put_contents($rMainNginx, $rNginxConf);
+				$rReload = true;
+			}
+		}
+
 		$rSSLConfig = file_get_contents(MAIN_HOME . 'bin/nginx/conf/ssl.conf');
 
 		if (stripos($rSSLConfig, "\nssl_stapling on;\nssl_stapling_verify on;") !== false || stripos($rSSLConfig, "\r\nssl_stapling on;\r\nssl_stapling_verify on;") !== false) {
@@ -203,6 +214,16 @@ class StatusCommand implements CommandInterface {
 		$rWrite = false;
 		$rOutput = array();
 		exec('sudo crontab -l', $rOutput);
+
+		$rFiltered = array();
+		foreach ($rOutput as $rLine) {
+			if (substr($rLine, -8) === ' # XC_VM' && !in_array($rLine, $rCrons, true)) {
+				$rWrite = true;
+				continue;
+			}
+			$rFiltered[] = $rLine;
+		}
+		$rOutput = $rFiltered;
 
 		foreach ($rCrons as $rCron) {
 			if (!in_array($rCron, $rOutput)) {

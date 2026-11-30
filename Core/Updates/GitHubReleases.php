@@ -161,30 +161,17 @@ class GitHubReleases {
     /**
      * Fetch all release versions (tags) from the GitHub repository, using cache if valid.
      *
+     * Delegates to getRawReleases() so the shared cache file always stores the
+     * full paginated /releases list rather than a 30-item first page.
+     *
      * @return array List of version tags in descending order (latest first).
      * @throws \Exception If the request fails.
      */
     public function getReleases(): array {
-        if ($this->isCacheValid()) {
-            error_log("Using cached releases (channel: {$this->channel}) from {$this->cache_file}");
-            $cache = $this->loadCache();
-            if ($cache !== null) {
-                $releases = $this->filterReleasesByChannel($cache);
-                return array_values(array_map(fn($r) => $r['tag_name'], $releases));
-            }
-        }
-
         try {
             error_log("Fetching releases for {$this->owner}/{$this->repo} (channel: {$this->channel})");
-            $response = $this->makeRequest($this->api_url);
-            $data = json_decode($response, true);
-            if ($data === null) {
-                throw new \Exception("Failed to parse API response: " . json_last_error_msg());
-            }
-
+            $data = $this->getRawReleases();
             $filtered = $this->filterReleasesByChannel($data);
-            $this->saveCache($data); // Сохраняем полные данные, фильтруем при использовании
-
             $releases = array_values(array_map(fn($r) => $r['tag_name'], $filtered));
             error_log("Retrieved " . count($releases) . " releases for channel '{$this->channel}'");
             return $releases;
@@ -264,6 +251,25 @@ class GitHubReleases {
      */
     public function getBinariesTag(): ?string {
         $releases = $this->getRawReleases();
+        $pinned = defined('COMPATIBLE_BINARIES_TAG') ? trim((string) COMPATIBLE_BINARIES_TAG) : '';
+
+        if ($pinned !== '') {
+            $candidates = (strncmp($pinned, 'binaries-', 9) === 0)
+                ? [$pinned, substr($pinned, 9)]
+                : ['binaries-' . $pinned, $pinned];
+
+            foreach ($candidates as $wanted) {
+                foreach ($releases as $release) {
+                    if (!empty($release['draft'])) {
+                        continue;
+                    }
+                    $tag = trim((string) ($release['tag_name'] ?? ''));
+                    if ($tag === $wanted) {
+                        return $tag;
+                    }
+                }
+            }
+        }
 
         foreach ($releases as $release) {
             if (!empty($release['draft'])) {
@@ -280,7 +286,7 @@ class GitHubReleases {
                 continue;
             }
             $tag = trim((string) ($release['tag_name'] ?? ''));
-            if ($tag !== '') {
+            if ($tag !== '' && strncmp($tag, 'base-', 5) !== 0) {
                 return $tag;
             }
         }
@@ -622,14 +628,25 @@ class GitHubReleases {
      * @return array Filtered releases
      */
     private function filterReleasesByChannel(array $releases): array {
-        if ($this->channel === 'unstable') {
-            return $releases; // Все релизы
-        }
+        return array_values(array_filter($releases, function ($release) {
+            if (!empty($release['draft'])) {
+                return false;
+            }
 
-        // stable: только не pre-release
-        return array_filter($releases, function ($release) {
+            // Mirror and build-layer tags live alongside panel releases in this
+            // repository; never expose them as installable panel/data versions
+            // even on the unstable channel or if a base-* tag lost --prerelease.
+            $tag = trim((string) ($release['tag_name'] ?? ''));
+            if ($tag === '' || strncmp($tag, 'binaries-', 9) === 0 || strncmp($tag, 'base-', 5) === 0) {
+                return false;
+            }
+
+            if ($this->channel === 'unstable') {
+                return true;
+            }
+
             return empty($release['prerelease']);
-        });
+        }));
     }
 
     /**

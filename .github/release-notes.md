@@ -2,12 +2,27 @@ XC_VM **@@VERSION@@** with the **Flussonic** module built in.
 
 ## Cambios en esta version
 
-- **Texto del pie configurable** (menu de usuario -> *Branding* -> campo **Texto del pie**):
-  sustituye el `© 2026 XC_VM Admin Panel. All rights reserved.` del login y el
-  `© 2025-2026 [logo] vX.Y.Z` del pie del panel de administracion, que hasta ahora
-  estaban fijos en el codigo (`Public/Views/admin/login.php` y
-  `Core/Util/AdminHelpers.php`). Si se deja vacio se mantiene el texto original; el logo
-  y la version se siguen mostrando detras del texto propio.
+- **Binarios fijados al runtime compatible (`binaries-29062026`) y caché paginada**:
+  `AppConfig.php`, `GitHubReleases.php`, `build/install` y `mirror.yml` fijan la capa
+  de binarios en `29062026` (PHP 8.1 + `xcvm_core.so`), evitando descargar compilaciones
+  posteriores de PHP 8.3 incompatibles con el core `2.3.9`. La consulta de releases usa
+  paginación completa y excluye siempre tags internos (`binaries-*`, `base-*`, `draft`).
+- **Seguridad, CSRF y soporte multi-panel en Branding + Nginx**:
+  añadida verificación CSRF por HMAC de sesión, saneado de URLs y enlaces de soporte,
+  validación MIME real en subidas (sin `.svg`), replicación automática de logos/favicon
+  en los ámbitos `admin`, `reseller` y `player`, bloque de soporte visible en el perfil
+  del reproductor cuando está habilitado para usuarios, y aumento de `client_max_body_size`
+  de `8m` a `64m` en Nginx para permitir fondos de vídeo en el login.
+- **Compatibilidad UI `2.3.9` y crons en módulos `Watch`, `Plex` y `Flussonic`**:
+  corregidos el layout `.wrapper` + `topbar.php`, cierre de documento, `id="scripts"`,
+  modales Bootstrap 4, renderizado de `watch_output` (`TableController` + DataTables) y
+  helpers `window.xcToast` / `window.xcConfirm`. Los crons de módulos se ejecutan como
+  `sudo -u xc_vm`, limpian entradas obsoletas al actualizar el crontab, registran
+  `cron:plex` y sincronizan versiones y archivos `.zip` en `modules_archives/`.
+- **Corrección de los 7 archivos de idioma (`resources/langs/*.ini`)**:
+  reparadas comillas sin escapar, cadenas truncadas y claves corruptas en `en`, `es`,
+  `de`, `fr`, `pt`, `ru` y `bg`, añadiendo validación automática con `parse_ini_file()`
+  en el flujo de CI de releases.
 ## Install
 
 ```bash
@@ -142,7 +157,7 @@ Two tables are added, `flussonic_servers` and `flussonic_streams`. Uninstalling
 drops them; channels already imported stay, as ordinary panel streams.
 
 The module is also attached to the repository as a standalone
-`flussonic_1.0.0.zip` for **Modules → Upload module** on an existing panel.
+`flussonic_1.0.2.zip` for **Modules → Upload module** on an existing panel.
 
 ## A clean install, not a clone
 

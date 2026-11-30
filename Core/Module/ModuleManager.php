@@ -2005,23 +2005,29 @@ class ModuleManager {
         throw new \RuntimeException('Cannot extract .zip: install the PHP zip extension or the `unzip` command (or upload a .tar.gz).');
     }
 
-    /** Detect a tar/tar.gz archive by extension, or gzip magic bytes for tmp uploads. */
+    /** Detect a tar/tar.gz archive by magic bytes first (archivePathFor uses .zip for all stored uploads), then extension. */
     private function looksLikeTar(string $path): bool {
-        $lower = strtolower($path);
-        if (str_ends_with($lower, '.tar.gz') || str_ends_with($lower, '.tgz') || str_ends_with($lower, '.tar')) {
-            return true;
-        }
-        if (str_ends_with($lower, '.zip')) {
-            return false;
-        }
-        // Extension-less (uploaded tmp file): sniff magic. gzip = 1f 8b.
         $fh = @fopen($path, 'rb');
-        if ($fh === false) {
-            return false;
+        if ($fh !== false) {
+            $header = fread($fh, 262);
+            fclose($fh);
+            if ($header !== false && strlen($header) >= 2) {
+                // gzip magic = 1f 8b
+                if (ord($header[0]) === 0x1f && ord($header[1]) === 0x8b) {
+                    return true;
+                }
+                // ZIP magic = PK\x03\x04 or PK\x05\x06 (empty zip)
+                if ($header[0] === 'P' && $header[1] === 'K') {
+                    return false;
+                }
+                // POSIX ustar magic at offset 257
+                if (strlen($header) >= 262 && substr($header, 257, 5) === 'ustar') {
+                    return true;
+                }
+            }
         }
-        $magic = fread($fh, 3);
-        fclose($fh);
-        return strlen($magic) >= 2 && ord($magic[0]) === 0x1f && ord($magic[1]) === 0x8b;
+        $lower = strtolower($path);
+        return str_ends_with($lower, '.tar.gz') || str_ends_with($lower, '.tgz') || str_ends_with($lower, '.tar');
     }
 
     /** Extract .tar/.tar.gz via PharData (no PHP extension needed) or the `tar` CLI. */

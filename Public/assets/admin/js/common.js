@@ -46,6 +46,27 @@
 		});
 	};
 
+	// Compatibility shims for >= 2.5.0 modules running on the 2.3.9 admin shell.
+	window.xcToast = window.xcToast || function (rText, rType) {
+		var icon = (rType === 'error' || rType === 'danger') ? 'error' : (rType || 'success');
+		if (window.jQuery && window.jQuery.toast) {
+			var opts = {
+				text: String(rText == null ? '' : rText),
+				icon: icon,
+				loader: true,
+				hideAfter: (icon === 'error' || icon === 'warning') ? 8000 : 5000
+			};
+			if (icon === 'error' || icon === 'warning') {
+				opts.loaderBg = '#c62828';
+			}
+			window.jQuery.toast(opts);
+		}
+	};
+
+	window.xcConfirm = window.xcConfirm || function (rMessage) {
+		return Promise.resolve(window.confirm(rMessage));
+	};
+
 	window.findRowByID = function (rTable, rColumn, rID) {
 		for (var rRow in rTable.rows()[0]) {
 			if ($(rTable.row(rRow).data()[rColumn]).data("id") == rID) {

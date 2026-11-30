@@ -7,9 +7,9 @@ use XcVm\Core\Util\NetworkUtils;
 use XcVm\Domain\Security\BlocklistService;
 
 // Branding (logo, video de fondo y textos configurables desde Ajustes -> Branding).
-$rLoginVideo      = (string) \XcVm\Domain\Branding\BrandingService::get('login_video', '');
-$rLoginVideoWebm  = (string) \XcVm\Domain\Branding\BrandingService::get('login_video_webm', '');
-$rLoginImage      = (string) \XcVm\Domain\Branding\BrandingService::get('login_image', '');
+$rLoginVideo      = \XcVm\Domain\Branding\BrandingService::sanitizeAssetUrl((string) \XcVm\Domain\Branding\BrandingService::get('login_video', ''));
+$rLoginVideoWebm  = \XcVm\Domain\Branding\BrandingService::sanitizeAssetUrl((string) \XcVm\Domain\Branding\BrandingService::get('login_video_webm', ''));
+$rLoginImage      = \XcVm\Domain\Branding\BrandingService::sanitizeAssetUrl((string) \XcVm\Domain\Branding\BrandingService::get('login_image', ''));
 
 include 'functions.php';
 
@@ -81,10 +81,10 @@ if (!isset($_SESSION['hash'])) {
 
     <head>
         <meta charset="utf-8">
-        <title data-id="login">XC_VM | <?= $language::get('login') ?></title>
+        <title data-id="login"><?= htmlspecialchars(\XcVm\Domain\Branding\BrandingService::panelName(), ENT_QUOTES); ?> | <?= $language::get('login') ?></title>
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <meta http-equiv="X-UA-Compatible" content="IE=edge">
-        <link rel="shortcut icon" href="assets/images/favicon.ico">
+        <link rel="shortcut icon" href="<?= htmlspecialchars(\XcVm\Domain\Branding\BrandingService::asset('favicon', 'admin'), ENT_QUOTES); ?>">
         <link href="assets/css/icons.css" rel="stylesheet">
         <?php if (isset($_COOKIE['theme']) && $_COOKIE['theme'] == 1): ?>
             <link href="assets/css/bootstrap.dark.css" rel="stylesheet">
@@ -300,9 +300,11 @@ if (!isset($_SESSION['hash'])) {
     <body>
         <div class="login-container">
             <div class="video-section">
-                <?php if ($rLoginVideo !== '') : ?>
+                <?php if ($rLoginVideo !== '') :
+                    $rLoginVideoMime = preg_match('/\.webm(?:[?#].*)?$/i', $rLoginVideo) ? 'video/webm' : 'video/mp4';
+                ?>
                     <video class="background-video" autoplay muted loop>
-                        <source src="<?= htmlspecialchars($rLoginVideo, ENT_QUOTES); ?>" type="video/mp4">
+                        <source src="<?= htmlspecialchars($rLoginVideo, ENT_QUOTES); ?>" type="<?= $rLoginVideoMime; ?>">
 <?php if ($rLoginVideoWebm !== '') : ?>
                         <source src="<?= htmlspecialchars($rLoginVideoWebm, ENT_QUOTES); ?>" type="video/webm">
 <?php endif; ?>
@@ -316,7 +318,7 @@ if (!isset($_SESSION['hash'])) {
                 <div class="login-content">
                     <div class="login-form-wrapper">
                         <div class="logo-section">
-                            <img src="<?= \XcVm\Domain\Branding\BrandingService::asset('logo_login'); ?>" alt="<?= htmlspecialchars(\XcVm\Domain\Branding\BrandingService::panelName(), ENT_QUOTES); ?> Logo">
+                            <img src="<?= htmlspecialchars(\XcVm\Domain\Branding\BrandingService::asset('logo_login'), ENT_QUOTES); ?>" alt="<?= htmlspecialchars(\XcVm\Domain\Branding\BrandingService::panelName(), ENT_QUOTES); ?> Logo">
                             <div class="login-title"><?= htmlspecialchars(\XcVm\Domain\Branding\BrandingService::loginTitle(), ENT_QUOTES); ?></div>
                             <div class="login-subtitle"><?= htmlspecialchars(\XcVm\Domain\Branding\BrandingService::loginSubtitle(), ENT_QUOTES); ?></div>
                         </div>

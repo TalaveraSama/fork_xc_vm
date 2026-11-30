@@ -62,7 +62,7 @@ class PlexModule extends BaseModule {
     }
 
     public function getVersion(): string {
-        return '1.0.2';
+        return '1.0.4';
     }
 
     /**
@@ -146,6 +146,10 @@ class PlexModule extends BaseModule {
     public function registerCommands(CommandRegistry $registry): void {
         $registry->register(new PlexCronJob());
         $registry->register(new PlexItemCommand());
+    }
+
+    public function getCronEntries(): array {
+        return ['* * * * *' => 'cron:plex'];
     }
 
     public function registerNavbar(NavbarRegistry $registry): void {

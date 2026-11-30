@@ -307,7 +307,7 @@ class ModuleLoader {
                 continue;
             }
             foreach ($module->getCronEntries() as $expression => $command) {
-                $lines[] = $expression . ' ' . PHP_BIN . ' ' . MAIN_HOME . 'console.php ' . $command . ' # XC_VM';
+                $lines[] = $expression . ' sudo -u xc_vm ' . PHP_BIN . ' ' . MAIN_HOME . 'console.php ' . $command . ' # XC_VM';
             }
         }
         return $lines;

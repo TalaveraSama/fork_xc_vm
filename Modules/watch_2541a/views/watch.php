@@ -29,6 +29,21 @@ if (!is_array($rWatchFolders)) {
 }
 
 ?>
+<div class="wrapper"<?php
+if (!empty($_SERVER['HTTP_X_REQUESTED_WITH']) && strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) === 'xmlhttprequest') {
+	echo ' style="display: none;"';
+} ?>>
+	<div class="container-fluid">
+		<div class="row">
+			<div class="col-12">
+				<div class="page-title-box">
+					<div class="page-title-right">
+						<?php include MAIN_HOME . 'Public/Views/admin/topbar.php'; ?>
+					</div>
+					<h4 class="page-title">Watch Folders</h4>
+				</div>
+			</div>
+		</div>
 <?php if (isset($_STATUS) && $_STATUS == STATUS_SUCCESS) : ?>
 	<div class="alert alert-success alert-dismissible fade show" role="alert">
 		The folder is now being watched. It will be scanned during the next Watch Folder run.
@@ -104,5 +119,7 @@ if (!is_array($rWatchFolders)) {
 				<?php endforeach; ?>
 			</tbody>
 		</table>
+	</div>
+</div>
 	</div>
 </div>
