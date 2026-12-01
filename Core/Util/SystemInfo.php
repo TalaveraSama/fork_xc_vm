@@ -50,6 +50,7 @@ class SystemInfo {
         $rJSON['bytes_received_total'] = 0;
         $rJSON['network_speed'] = 0;
         $rJSON['interfaces'] = self::getNetworkInterfaces();
+        $rJSON['interface_details'] = self::getInterfaceDetails();
         $rJSON['network_speed'] = 0;
         if ($rJSON['cpu'] > 100) {
             $rJSON['cpu'] = 100;
@@ -180,7 +181,7 @@ class SystemInfo {
     }
 
     /**
-     * List network interfaces (excluding lo and bond*).
+     * List network interfaces (including Ethernet, bond*, and VLANs; excluding lo and virtual container bridges).
      *
      * @return string[]
      */
@@ -190,12 +191,74 @@ class SystemInfo {
         @exec('ls /sys/class/net/', $rOutput, $rReturnVar);
         foreach ($rOutput as $rInterface) {
             $rInterface = trim(rtrim($rInterface, ':'));
-            if (!($rInterface != 'lo' && substr($rInterface, 0, 4) != 'bond')) {
-            } else {
+            if (
+                $rInterface !== ''
+                && $rInterface !== 'lo'
+                && substr($rInterface, 0, 4) !== 'veth'
+                && substr($rInterface, 0, 6) !== 'docker'
+                && substr($rInterface, 0, 3) !== 'br-'
+                && substr($rInterface, 0, 5) !== 'virbr'
+            ) {
                 $rReturn[] = $rInterface;
             }
         }
         return $rReturn;
+    }
+
+    /**
+     * Discover detailed Ethernet / Bond / VLAN interface metadata (IPv4s, MAC, link state, speed)
+     * for Astra Cesbo-style per-NIC UDP output binding.
+     *
+     * @return array<string, array{name: string, ips: string[], mac: string, operstate: string, speed: int}>
+     */
+    public static function getInterfaceDetails(): array {
+        $details = array();
+        $interfaces = self::getNetworkInterfaces();
+        foreach ($interfaces as $ifName) {
+            $mac = is_readable('/sys/class/net/' . $ifName . '/address')
+                ? trim((string) @file_get_contents('/sys/class/net/' . $ifName . '/address'))
+                : '';
+            $operstate = is_readable('/sys/class/net/' . $ifName . '/operstate')
+                ? trim((string) @file_get_contents('/sys/class/net/' . $ifName . '/operstate'))
+                : '';
+            $speed = is_readable('/sys/class/net/' . $ifName . '/speed')
+                ? max(0, intval(@file_get_contents('/sys/class/net/' . $ifName . '/speed')))
+                : 0;
+            $details[$ifName] = array(
+                'name'      => $ifName,
+                'ips'       => array(),
+                'mac'       => $mac,
+                'operstate' => $operstate,
+                'speed'     => $speed,
+            );
+        }
+
+        $ipOut = @shell_exec('/sbin/ip -4 -o addr show 2>/dev/null || ip -4 -o addr show 2>/dev/null');
+        if (is_string($ipOut) && $ipOut !== '') {
+            foreach (explode("\n", trim($ipOut)) as $line) {
+                if (preg_match('/^\d+:\s+([^\s:@]+)(?:@\S+)?\s+inet\s+([0-9]{1,3}(?:\.[0-9]{1,3}){3})\b/', trim($line), $m)) {
+                    $ifName = $m[1];
+                    $ipAddr = $m[2];
+                    if ($ifName === 'lo' || !filter_var($ipAddr, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4)) {
+                        continue;
+                    }
+                    if (!isset($details[$ifName])) {
+                        $details[$ifName] = array(
+                            'name'      => $ifName,
+                            'ips'       => array(),
+                            'mac'       => '',
+                            'operstate' => 'up',
+                            'speed'     => 0,
+                        );
+                    }
+                    if (!in_array($ipAddr, $details[$ifName]['ips'], true)) {
+                        $details[$ifName]['ips'][] = $ipAddr;
+                    }
+                }
+            }
+        }
+
+        return $details;
     }
 
     /**

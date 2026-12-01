@@ -104,7 +104,9 @@ class ConnectionTracker {
 		} else {
 			if ($rSettings['split_by'] == 'maxclients') {
 				foreach ($rRows as $rServerID => $rRow) {
-					$rRows[$rServerID]['capacity'] = (float) ($rRow['online_clients'] / (($rServers[$rServerID]['total_clients'] ?: 1)));
+					$rMaxTotal = intval($rServers[$rServerID]['total_clients'] ?? 0);
+					$rDenominator = ($rMaxTotal > 0 ? $rMaxTotal : 1000000);
+					$rRows[$rServerID]['capacity'] = (float) ($rRow['online_clients'] / $rDenominator);
 				}
 			} else {
 				if ($rSettings['split_by'] == 'guar_band') {

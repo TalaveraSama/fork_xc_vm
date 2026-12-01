@@ -127,7 +127,7 @@ if (!empty($_SERVER['HTTP_X_REQUESTED_WITH']) && strtolower($_SERVER['HTTP_X_REQ
                                                 }
                                                 echo $rClients;
                                                 ?>
-                                                <br /><small>of <?= number_format($rServer['total_clients'], 0) ?></small>
+                                                <br /><small>of <?= intval($rServer['total_clients']) > 0 ? number_format($rServer['total_clients'], 0) : '&infin; (Unlimited)' ?></small>
                                             </td>
                                             <td class="text-center">
                                                 <button type="button" class="btn btn-dark bg-animate btn-xs waves-effect waves-light no-border">

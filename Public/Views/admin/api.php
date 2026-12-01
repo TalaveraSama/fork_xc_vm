@@ -60,6 +60,41 @@ if (isset($_SESSION['hash'])) {
 	}
 
 	if (isset(RequestManager::getAll()['action'])) {
+		if (RequestManager::getAll()['action'] == 'get_server_nics') {
+			header('Content-Type: application/json');
+			if (!Authorization::check('adv', 'edit_stream') && !Authorization::check('adv', 'add_stream') && !Authorization::check('adv', 'edit_cchannel') && !Authorization::check('adv', 'create_channel')) {
+				echo json_encode(array('result' => false, 'interfaces' => array()));
+				exit();
+			}
+			$rTargetServerID = intval(RequestManager::getAll()['server_id'] ?? SERVER_ID);
+			$rAllServers = ServerRepository::getAll();
+			if (!isset($rAllServers[$rTargetServerID])) {
+				echo json_encode(array('result' => false, 'interfaces' => array()));
+				exit();
+			}
+			$rLocalDetails = array();
+			if ($rTargetServerID === intval(SERVER_ID)) {
+				$rLocalDetails = \Yaxun\Core\Util\SystemInfo::getInterfaceDetails();
+			} else {
+				$rRemoteResp = ApiClient::systemRequest($rTargetServerID, array('action' => 'get_interfaces'));
+				$rRemoteData = is_string($rRemoteResp) ? json_decode($rRemoteResp, true) : $rRemoteResp;
+				if (is_array($rRemoteData) && !empty($rRemoteData['interface_details']) && is_array($rRemoteData['interface_details'])) {
+					$rLocalDetails = $rRemoteData['interface_details'];
+					$rAllServers[$rTargetServerID]['watchdog']['interface_details'] = $rLocalDetails;
+				}
+			}
+			$rMap = \Yaxun\Domain\Stream\UdpOutputService::buildServerInterfacesMap(
+				array($rTargetServerID => $rAllServers[$rTargetServerID]),
+				$rTargetServerID === intval(SERVER_ID) ? $rLocalDetails : array()
+			);
+			echo json_encode(array(
+				'result'     => true,
+				'server_id'  => $rTargetServerID,
+				'interfaces' => $rMap[$rTargetServerID] ?? array(),
+			));
+			exit();
+		}
+
 		if (RequestManager::getAll()['action'] == 'stream') {
 			if (Authorization::check('adv', 'edit_stream')) {
 				$rStreamID = intval(RequestManager::getAll()['stream_id']);

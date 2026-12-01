@@ -108,8 +108,10 @@ if (empty($_SERVER['HTTP_X_REQUESTED_WITH']) || strtolower($_SERVER['HTTP_X_REQU
                                                     <div class="col-md-2">
                                                         <input type="text" class="form-control text-center"
                                                             id="total_clients" name="total_clients"
+                                                            placeholder="0 = ∞"
                                                             value="<?php echo htmlspecialchars($rServerArr['total_clients']); ?>"
                                                             required data-parsley-trigger="change">
+                                                        <small class="text-muted d-block text-center">0 = Ilimitado (&infin;)</small>
                                                     </div>
                                                     <label class="col-md-4 col-form-label"
                                                         for="timeshift_only">Timeshift Only <i

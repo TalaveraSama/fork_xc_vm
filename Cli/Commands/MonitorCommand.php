@@ -324,7 +324,7 @@ class MonitorCommand implements CommandInterface {
 					file_put_contents(STREAMS_PATH . $rStreamID . '_.monitor', getmypid());
 					$rOffset = 0;
 					$rTotalCalls++;
-					if ((0 < $rStreamInfo['parent_id']) && SettingsManager::getAll()['php_loopback']) {
+					if ((0 < $rStreamInfo['parent_id']) && SettingsManager::getAll()['php_loopback'] && !\Yaxun\Domain\Stream\UdpOutputService::serverNeedsFfmpegOnEdge($rStreamInfo, intval(SERVER_ID))) {
 						$rData = StreamProcess::startLoopback($rStreamID);
 					} elseif ((0 < $rStreamInfo['llod']) && $rStreamInfo['on_demand'] && $rFirstRun && $rStreamInfo['type'] != 3) {
 						if ($rStreamInfo['llod'] == 1) {

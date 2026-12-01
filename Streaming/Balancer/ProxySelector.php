@@ -27,7 +27,8 @@ class ProxySelector {
 			if ($rOnlineClients == 0) {
 				$rServerCapacity[$rServerID]['capacity'] = 0;
 			}
-			$rAcceptServers[$rServerID] = (0 < $rServers[$rServerID]['total_clients'] && $rOnlineClients < $rServers[$rServerID]['total_clients'] ? $rServerCapacity[$rServerID]['capacity'] : false);
+			$rMaxProxyClients = intval($rServers[$rServerID]['total_clients'] ?? 0);
+			$rAcceptServers[$rServerID] = (($rMaxProxyClients <= 0 || $rOnlineClients < $rMaxProxyClients) ? ($rServerCapacity[$rServerID]['capacity'] ?? 0) : false);
 		}
 		$rAcceptServers = array_filter($rAcceptServers, 'is_numeric');
 		if (empty($rAcceptServers)) {

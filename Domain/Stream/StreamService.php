@@ -36,6 +36,8 @@ class StreamService {
 		ini_set('max_execution_time', 0);
 		ini_set('default_socket_timeout', 0);
 
+		UdpOutputService::ensureSchema($db);
+
 		if (isset($rData['edit'])) {
 			if (Authorization::check('adv', 'edit_stream')) {
 				$rArray = AdminHelpers::overwriteData(StreamRepository::getById($rData['edit']), $rData);
@@ -64,12 +66,17 @@ class StreamService {
 			$rArray['auto_restart'] = '';
 		}
 
-		foreach (array('fps_restart', 'gen_timestamps', 'allow_record', 'rtmp_output', 'stream_all', 'direct_source', 'direct_proxy', 'read_native') as $rKey) {
+		foreach (array('fps_restart', 'gen_timestamps', 'allow_record', 'rtmp_output', 'llhls_enabled', 'stream_all', 'direct_source', 'direct_proxy', 'read_native') as $rKey) {
 			if (isset($rData[$rKey])) {
 				$rArray[$rKey] = 1;
 			} else {
 				$rArray[$rKey] = 0;
 			}
+		}
+
+		if (isset($rData['udp_push'])) {
+			$rNormalizedUdp = UdpOutputService::normalizeUdpPush($rData['udp_push']);
+			$rArray['udp_push'] = empty($rNormalizedUdp) ? '' : json_encode($rNormalizedUdp);
 		}
 
 		if (!$rArray['transcode_profile_id']) {

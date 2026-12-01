@@ -83,6 +83,16 @@ class InternalApiController {
 
 				break;
 
+			case 'get_interfaces':
+				header('Content-Type: application/json');
+				echo json_encode(array(
+					'result'            => true,
+					'server_id'         => SERVER_ID,
+					'interfaces'        => SystemInfo::getNetworkInterfaces(),
+					'interface_details' => SystemInfo::getInterfaceDetails(),
+				));
+				exit();
+
 			case 'reload_epg':
 				shell_exec(PHP_BIN . ' ' . MAIN_HOME . 'console.php cron:epg >/dev/null 2>/dev/null &');
 

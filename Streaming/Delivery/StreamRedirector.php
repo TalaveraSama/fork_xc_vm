@@ -71,7 +71,8 @@ class StreamRedirector {
 			if ($rOnlineClients == 0) {
 				$rServerCapacity[$rServerID]['capacity'] = 0;
 			}
-			$rAcceptServers[$rServerID] = (0 < $rServers[$rServerID]['total_clients'] && $rOnlineClients < $rServers[$rServerID]['total_clients'] ? $rServerCapacity[$rServerID]['capacity'] : false);
+			$rMaxClients = intval($rServers[$rServerID]['total_clients'] ?? 0);
+			$rAcceptServers[$rServerID] = (($rMaxClients <= 0 || $rOnlineClients < $rMaxClients) ? ($rServerCapacity[$rServerID]['capacity'] ?? 0) : false);
 		}
 		$rAcceptServers = array_filter($rAcceptServers, 'is_numeric');
 		if (empty($rAcceptServers)) {

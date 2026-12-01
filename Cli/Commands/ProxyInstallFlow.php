@@ -4,8 +4,15 @@ namespace Yaxun\Cli\Commands;
 
 class ProxyInstallFlow {
 
-	public static function getPackages(): array {
-		return array('iproute2', 'net-tools', 'libcurl4', 'libcurl3-gnutls', 'libxslt1-dev', 'libonig-dev', 'e2fsprogs', 'wget', 'sysstat', 'mcrypt', 'python3', 'certbot', 'iptables-persistent', 'libjpeg-dev', 'libpng-dev', 'libssh2-1', 'xz-utils', 'zip', 'unzip', 'cron');
+	public static function getPackages(string $rDistID = 'ubuntu', string $rVersion = '22.04'): array {
+		$rDist = strtolower(trim($rDistID));
+		if (in_array($rDist, array('centos', 'rhel', 'rocky', 'almalinux', 'fedora'), true)) {
+			return array('epel-release', 'iproute', 'net-tools', 'curl', 'libcurl', 'libxslt', 'oniguruma', 'e2fsprogs', 'wget', 'sysstat', 'python3', 'certbot', 'libjpeg-turbo', 'libpng', 'libssh2', 'xz', 'zip', 'unzip', 'cronie', 'ca-certificates');
+		}
+		if (($rDist === 'ubuntu' && version_compare($rVersion, '24.04', '>=')) || ($rDist === 'debian' && version_compare($rVersion, '13', '>='))) {
+			return array('iproute2', 'net-tools', 'libcurl4t64', 'libxslt1.1', 'libonig5', 'e2fsprogs', 'wget', 'ca-certificates', 'sysstat', 'python3', 'certbot', 'iptables-persistent', 'libjpeg-dev', 'libpng-dev', 'libssh2-1t64', 'xz-utils', 'zip', 'unzip', 'cron');
+		}
+		return array('iproute2', 'net-tools', 'libcurl4', 'libxslt1-dev', 'libonig-dev', 'e2fsprogs', 'wget', 'ca-certificates', 'sysstat', 'mcrypt', 'python3', 'certbot', 'iptables-persistent', 'libjpeg-dev', 'libpng-dev', 'libssh2-1', 'xz-utils', 'zip', 'unzip', 'cron');
 	}
 
 	public static function getInstallFile(): string {

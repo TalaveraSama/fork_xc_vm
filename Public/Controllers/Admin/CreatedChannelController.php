@@ -4,9 +4,11 @@ namespace Yaxun\Public\Controllers\Admin;
 
 use Yaxun\Core\Http\RequestManager;
 use Yaxun\Core\Util\AdminHelpers;
+use Yaxun\Core\Util\SystemInfo;
 use Yaxun\Domain\Stream\CategoryService;
 use Yaxun\Domain\Stream\StreamConfigRepository;
 use Yaxun\Domain\Stream\StreamRepository;
+use Yaxun\Domain\Stream\UdpOutputService;
 
 /**
  * CreatedChannelController — редактирование/добавление канала.
@@ -25,6 +27,8 @@ class CreatedChannelController extends BaseAdminController {
         $this->requirePermission();
 
         global $db, $rServers;
+
+        UdpOutputService::ensureSchema($db);
 
         $rCategories = CategoryService::getAllByType('live');
         $rTranscodeProfiles = StreamConfigRepository::getTranscodeProfiles();
@@ -99,6 +103,9 @@ class CreatedChannelController extends BaseAdminController {
             }
         }
 
+        $rServerInterfaces = UdpOutputService::buildServerInterfacesMap($rServers, SystemInfo::getInterfaceDetails());
+        $rUdpModes = UdpOutputService::MODES;
+
         $this->setTitle('Created Channel');
         $this->render('created_channel', compact(
             'rCategories',
@@ -107,7 +114,9 @@ class CreatedChannelController extends BaseAdminController {
             'rOnDemand',
             'rServerTree',
             'rProperties',
-            'rChannelSys'
+            'rChannelSys',
+            'rServerInterfaces',
+            'rUdpModes'
         ));
     }
 }

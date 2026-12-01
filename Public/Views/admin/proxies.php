@@ -108,7 +108,7 @@ if (!empty($_SERVER['HTTP_X_REQUESTED_WITH']) && strtolower($_SERVER['HTTP_X_REQ
 
 										echo $rClients;
 										echo "\t\t\t\t\t\t\t\t\t" . '<br/><small>of ';
-										echo number_format($rServer['total_clients'], 0);
+										echo intval($rServer['total_clients']) > 0 ? number_format($rServer['total_clients'], 0) : '&infin; (Unlimited)';
 										echo '</small>' . "\n" . '                                    </td>' . "\n\t\t\t\t\t\t\t\t\t" . '<td class="text-center">' . "\n" . '                                        <button type="button" class="btn btn-dark bg-animate btn-xs waves-effect waves-light no-border"><span id="header_streams_up">';
 										echo number_format($rWatchDog['bytes_sent'] / 125000, 0);
 										echo '</span> <i class="mdi mdi-arrow-up-thick"></i> &nbsp; <span id="header_streams_down">';
