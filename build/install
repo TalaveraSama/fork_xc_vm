@@ -401,10 +401,10 @@ max_allowed_packet              = 16M
 [isamchk]
 key_buffer_size                 = 8M"""
 rConfig = """\
-; XC_VM Configuration
+; Yaxun Configuration
 ; -----------------
 ; To change your username or password, modify BOTH
-; below and XC_VM will read and re-encrypt them.
+; below and Yaxun will read and re-encrypt them.
 
 [XC_VM]
 hostname    =   "127.0.0.1"
@@ -417,7 +417,7 @@ username    =   "%s"
 password    =   "%s"
 """
 rSysCtl = """\
-# XC_VM
+# Yaxun
 
 net.ipv4.tcp_congestion_control = bbr
 net.core.default_qdisc = fq
@@ -452,7 +452,7 @@ net.ipv6.route.flush = 1"""
 rSystemd = """\
 [Unit]
 SourcePath=/home/xc_vm/service
-Description=XC_VM Service
+Description=Yaxun Service
 After=network.target
 StartLimitIntervalSec=0
 
@@ -494,7 +494,6 @@ COMPATIBLE_BINARIES_TAG = "29062026"
 # fixes in this tree, and the in-panel updater pointed back at upstream.
 PANEL_SOURCES = [
     ("TalaveraSama", "fork_xc_vm"),
-    ("Vateron-Media", "XC_VM"),
 ]
 
 # Set by the database step; the final banner reports failure instead of
@@ -602,7 +601,7 @@ def download_release_hash(repo, release_tag, file_name, owner="Vateron-Media"):
     hash_url = f"https://github.com/{owner}/{repo}/releases/download/{release_tag}/hashes.md5"
     try:
         req = urllib.request.Request(hash_url)
-        req.add_header("User-Agent", "XC_VM-Installer/1.0")
+        req.add_header("User-Agent", "Yaxun-Installer/1.0")
         with urllib.request.urlopen(req, timeout=15) as response:
             content = response.read().decode().strip()
             for line in content.split("\n"):
@@ -624,7 +623,7 @@ def _fetch_all_releases(owner, repo, max_pages=20):
         req = urllib.request.Request(
             f"https://api.github.com/repos/{owner}/{repo}/releases?per_page=100&page={page}"
         )
-        req.add_header("User-Agent", "XC_VM-Installer/1.0")
+        req.add_header("User-Agent", "Yaxun-Installer/1.0")
         with urllib.request.urlopen(req, timeout=15) as response:
             chunk = json.loads(response.read().decode())
         if not isinstance(chunk, list) or not chunk:
@@ -1141,7 +1140,7 @@ def assert_package_manager_sane(dist_info):
         return
 
     printc("CRITICAL: apt cannot install anything on this host yet", col.FAIL)
-    printc("This is not a fault in the XC_VM package -- the archive downloaded", col.WARNING)
+    printc("This is not a fault in the Yaxun package -- the archive downloaded", col.WARNING)
     printc("and unpacked fine. Packages already installed have unmet", col.WARNING)
     printc("dependencies, and apt refuses every new install until that clears:", col.WARNING)
     print()
@@ -1169,7 +1168,7 @@ def generate_self_signed_cert():
     conf_dir = "/home/xc_vm/bin/nginx/conf"
     key_path = conf_dir + "/server.key"
     crt_path = conf_dir + "/server.crt"
-    common_name = socket.gethostname() or "xc_vm"
+    common_name = socket.gethostname() or "yaxun"
 
     printc("Generating a unique self-signed TLS certificate...", col.OKBLUE)
     rc, _, err = run_command(
@@ -1245,62 +1244,57 @@ def get_latest_panel_tag(owner, repo):
 
 
 def fetch_panel_zip(owner, repo, tag):
-    """Download and verify XC_VM.zip from one source. True only if usable."""
-    url = f"https://github.com/{owner}/{repo}/releases/download/{tag}/XC_VM.zip"
-    printc(f"Downloading: {url}", col.OKBLUE)
+    """Download and verify Yaxun.zip (or fallback XC_VM.zip) from one source."""
+    for asset_name in ("Yaxun.zip", "XC_VM.zip"):
+        url = f"https://github.com/{owner}/{repo}/releases/download/{tag}/{asset_name}"
+        printc(f"Downloading: {url}", col.OKBLUE)
 
-    try:
-        urllib.request.urlretrieve(url, "XC_VM.zip")
-    except Exception as e:
-        printc(f"Download error: {e}", col.FAIL)
-        return False
+        try:
+            urllib.request.urlretrieve(url, asset_name)
+        except Exception as e:
+            printc(f"Download error ({asset_name}): {e}", col.WARNING)
+            continue
 
-    if not (os.path.exists("XC_VM.zip") and os.path.getsize("XC_VM.zip") > 0):
-        printc("Download failed or file is empty", col.FAIL)
-        return False
+        if not (os.path.exists(asset_name) and os.path.getsize(asset_name) > 0):
+            continue
 
-    printc(
-        f"Download successful: XC_VM.zip ({os.path.getsize('XC_VM.zip')} bytes)",
-        col.OKGREEN,
-    )
-
-    # Checked against the hashes.md5 of the same release, not a fixed owner:
-    # verifying a fork download against upstream's checksum would always fail.
-    expected_hash = download_release_hash(repo, tag, "XC_VM.zip", owner)
-    if expected_hash:
-        actual_hash = compute_md5("XC_VM.zip")
-        if actual_hash != expected_hash:
-            printc(
-                f"MD5 verification failed for XC_VM.zip: expected {expected_hash}, got {actual_hash}",
-                col.FAIL,
-            )
-            os.remove("XC_VM.zip")
-            return False
-        printc("MD5 verification passed for XC_VM.zip", col.OKGREEN)
-    else:
         printc(
-            "Warning: Could not retrieve MD5 hash for XC_VM.zip, skipping verification",
-            col.WARNING,
+            f"Download successful: {asset_name} ({os.path.getsize(asset_name)} bytes)",
+            col.OKGREEN,
         )
 
-    if is_valid_zip("XC_VM.zip"):
-        printc("ZIP archive validated successfully", col.OKGREEN)
-        return True
+        expected_hash = download_release_hash(repo, tag, asset_name, owner)
+        if expected_hash:
+            actual_hash = compute_md5(asset_name)
+            if actual_hash != expected_hash:
+                printc(
+                    f"MD5 verification failed for {asset_name}: expected {expected_hash}, got {actual_hash}",
+                    col.FAIL,
+                )
+                os.remove(asset_name)
+                continue
+            printc(f"MD5 verification passed for {asset_name}", col.OKGREEN)
 
-    printc("Downloaded file is not a valid ZIP archive", col.WARNING)
-    os.remove("XC_VM.zip")
+        if is_valid_zip(asset_name):
+            printc("ZIP archive validated successfully", col.OKGREEN)
+            return True
+
+        os.remove(asset_name)
     return False
 
 
 def download_xc_vm():
     """Find XC_VM.zip locally, or download it preferring this fork."""
-    printc("Checking for XC_VM installation files...", col.OKBLUE)
+    printc("Checking for Yaxun installation files...", col.OKBLUE)
 
     # Check if valid files already exist locally
     if os.path.exists("./xc_vm.tar.gz") and is_valid_tar("./xc_vm.tar.gz"):
         printc("Valid xc_vm.tar.gz found locally", col.OKGREEN)
         return True
 
+    if os.path.exists("./Yaxun.zip") and is_valid_zip("./Yaxun.zip"):
+        printc("Valid Yaxun.zip found locally", col.OKGREEN)
+        return True
     if os.path.exists("./XC_VM.zip") and is_valid_zip("./XC_VM.zip"):
         printc("Valid XC_VM.zip found locally", col.OKGREEN)
         return True
@@ -1317,9 +1311,9 @@ def download_xc_vm():
         if fetch_panel_zip(owner, repo, tag):
             return True
 
-        printc(f"{owner}/{repo} @ {tag} gave no usable XC_VM.zip", col.WARNING)
+        printc(f"{owner}/{repo} @ {tag} gave no usable Yaxun.zip", col.WARNING)
 
-    printc("Could not obtain XC_VM.zip from any source", col.FAIL)
+    printc("Could not obtain Yaxun.zip from any source", col.FAIL)
     return False
 
 
@@ -1939,7 +1933,7 @@ def disable_unreachable_apt_sources():
                 out.append(line)
             else:
                 printc(f"Disabling unreachable apt source: {host}", col.WARNING)
-                out.append("# disabled by XC_VM installer (host does not resolve): " + line)
+                out.append("# disabled by Yaxun installer (host does not resolve): " + line)
                 changed = True
                 disabled_any = True
 
@@ -2115,7 +2109,7 @@ if __name__ == "__main__":
     # START                                          #
     ##################################################
 
-    printc("XC_VM Multi-Distribution Installer", col.OKGREEN, 2)
+    printc("Yaxun Multi-Distribution Installer", col.OKGREEN, 2)
 
     # Check root
     check_root()
@@ -2149,6 +2143,10 @@ if __name__ == "__main__":
         has_valid_archive = True
         archive_path = "./xc_vm.tar.gz"
         printc("Found valid xc_vm.tar.gz", col.OKGREEN)
+    elif os.path.exists("./Yaxun.zip") and is_valid_zip("./Yaxun.zip"):
+        has_valid_archive = True
+        archive_path = "./Yaxun.zip"
+        printc("Found valid Yaxun.zip", col.OKGREEN)
     elif os.path.exists("./XC_VM.zip") and is_valid_zip("./XC_VM.zip"):
         has_valid_archive = True
         archive_path = "./XC_VM.zip"
@@ -2161,13 +2159,16 @@ if __name__ == "__main__":
             if os.path.exists("./xc_vm.tar.gz") and is_valid_tar("./xc_vm.tar.gz"):
                 has_valid_archive = True
                 archive_path = "./xc_vm.tar.gz"
+            elif os.path.exists("./Yaxun.zip") and is_valid_zip("./Yaxun.zip"):
+                has_valid_archive = True
+                archive_path = "./Yaxun.zip"
             elif os.path.exists("./XC_VM.zip") and is_valid_zip("./XC_VM.zip"):
                 has_valid_archive = True
                 archive_path = "./XC_VM.zip"
 
     if not has_valid_archive or not archive_path:
         printc(
-            "XC_VM package not found or invalid. Please download manually.", col.FAIL
+            "Yaxun package not found or invalid. Please download manually.", col.FAIL
         )
         printc(
             "You can download from: https://github.com/TalaveraSama/fork_xc_vm/releases",
@@ -2221,7 +2222,7 @@ if __name__ == "__main__":
             printc("Using provided root password", col.OKGREEN)
 
     if os.path.exists("/home/xc_vm/"):
-        printc("XC_VM Directory Exists!", col.WARNING)
+        printc("Yaxun Directory Exists!", col.WARNING)
         while True:
             rAnswer = input("Continue and overwrite? (Y / N) : ").strip().upper()
             if rAnswer in ["Y", "N"]:
@@ -2408,7 +2409,7 @@ if __name__ == "__main__":
     # INSTALL XC_VM                                  #
     ##################################################
 
-    printc("Installing XC_VM", col.OKBLUE)
+    printc("Installing Yaxun", col.OKBLUE)
 
     # Extract the archive
     if not extract_archive(archive_path):
@@ -2420,7 +2421,7 @@ if __name__ == "__main__":
         printc("Extraction failed: /home/xc_vm/console.php not found", col.FAIL)
         sys.exit(1)
     else:
-        printc("XC_VM extracted successfully", col.OKGREEN)
+        printc("Yaxun extracted successfully", col.OKGREEN)
 
     # Replace the shipped placeholder cert with a unique per-install one
     # (before nginx is started further below).
@@ -2605,7 +2606,7 @@ if __name__ == "__main__":
         printc("Database verification FAILED - the panel has no working database", col.FAIL)
 
     # Write XC_VM configuration
-    printc("Writing XC_VM configuration", col.OKBLUE)
+    printc("Writing Yaxun configuration", col.OKBLUE)
     os.makedirs(os.path.dirname(rConfigPath), exist_ok=True)
     rConfigData = rConfig % (rUsername, rPassword)
     with io.open(rConfigPath, "w", encoding="utf-8") as rFile:
@@ -2856,8 +2857,8 @@ if __name__ == "__main__":
         rFile.write("MariaDB Root \n")
         rFile.write("Username: root\n")
         rFile.write(f"Password: {root_password}\n\n")
-        rFile.write(f"XC_VM Username: {rUsername}\n")
-        rFile.write(f"XC_VM Password: {rPassword}\n")
+        rFile.write(f"Yaxun Username: {rUsername}\n")
+        rFile.write(f"Yaxun Password: {rPassword}\n")
         rFile.write(f"Database: {rDatabase}\n")
 
     # Also save to installer directory (like original install script)
@@ -2886,7 +2887,7 @@ if __name__ == "__main__":
     run_command("systemctl start xc_vm")
 
     # Post-install startup
-    printc("Starting XC_VM processes...", col.OKBLUE)
+    printc("Starting Yaxun processes...", col.OKBLUE)
     time.sleep(10)
 
     # Run status command (root by design: root crontab, system limits, DB

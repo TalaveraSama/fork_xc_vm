@@ -10,7 +10,7 @@ use Yaxun\Domain\Line\PackageService;/**
  *
  * @package Yaxun_Public_Controllers_Reseller
  * @author  Divarion_D <https://github.com/Divarion-D>
- * @copyright 2025-2026 Vateron Media
+ * @copyright 2025-2026 Yaxun
  * @link    https://github.com/TalaveraSama/fork_xc_vm
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */

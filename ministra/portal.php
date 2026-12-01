@@ -1,14 +1,14 @@
 <?php
 
-use XcVm\Core\GeoIP\GeoIPService;
-use XcVm\Core\Util\Encryption;
-use XcVm\Core\Util\ImageUtils;
-use XcVm\Core\Util\TimeUtils;
-use XcVm\Domain\Stream\CategoryService;
-use XcVm\Domain\Stream\StreamSorter;
-use XcVm\Domain\User\UserRepository;
-use XcVm\Infrastructure\Cache\CacheReader;
-use XcVm\Module\Ministra\PortalHandler;
+use Yaxun\Core\GeoIP\GeoIPService;
+use Yaxun\Core\Util\Encryption;
+use Yaxun\Core\Util\ImageUtils;
+use Yaxun\Core\Util\TimeUtils;
+use Yaxun\Domain\Stream\CategoryService;
+use Yaxun\Domain\Stream\StreamSorter;
+use Yaxun\Domain\User\UserRepository;
+use Yaxun\Infrastructure\Cache\CacheReader;
+use Yaxun\Module\Ministra\PortalHandler;
 
 header('Cache-Control: no-store, no-cache, must-revalidate');
 header('Cache-Control: post-check=0, pre-check=0', false);

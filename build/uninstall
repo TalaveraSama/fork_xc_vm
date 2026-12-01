@@ -1,6 +1,6 @@
 #!/usr/bin/python3
 """
-Uninstall XC_VM.
+Uninstall Yaxun.
 
 Reverses what `install` does, in the order that keeps the box usable at every
 step: stop the service, detach the tmpfs mounts, drop the databases, then
@@ -115,7 +115,7 @@ def read_credentials():
     m = re.search(r"^Password:\s*(.+)$", text, re.M)
     if m:
         creds["root_password"] = m.group(1).strip()
-    m = re.search(r"^XC_VM Username:\s*(.+)$", text, re.M)
+    m = re.search(r"^(?:Yaxun|XC_VM) Username:\s*(.+)$", text, re.M)
     if m:
         creds["db_user"] = m.group(1).strip()
     m = re.search(r"^Database:\s*(.+)$", text, re.M)
@@ -212,7 +212,7 @@ def fstab_lines():
 
 
 def survey():
-    """What of XC_VM is actually on this box."""
+    """What of Yaxun is actually on this box."""
     found = {
         "tree": os.path.isdir(HOME),
         "user": user_exists(USER),
@@ -540,7 +540,7 @@ def main():
 
     ap = argparse.ArgumentParser(
         prog="uninstall",
-        description="Remove XC_VM from this server.",
+        description="Remove Yaxun from this server.",
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
     ap.add_argument("--yes", "-y", action="store_true", help="do not ask for confirmation")
@@ -555,7 +555,7 @@ def main():
         say("Run this as root:  sudo python3 uninstall", col.FAIL)
         return 1
 
-    print(col.BOLD + "\nXC_VM uninstaller" + col.END)
+    print(col.BOLD + "\nYaxun uninstaller" + col.END)
     if ARGS.dry_run:
         say("Dry run — nothing will be changed.", col.WARN)
 
@@ -567,7 +567,7 @@ def main():
         found["mounts"], found["fstab"], found["databases"],
     ])
     if nothing:
-        say("\nNothing to remove — XC_VM does not appear to be installed.", col.OK)
+        say("\nNothing to remove — Yaxun does not appear to be installed.", col.OK)
         return 0
 
     if not ARGS.yes and not ARGS.dry_run:

@@ -37,7 +37,7 @@ use Yaxun\Core\Module\ModuleLoader;
  *
  * @package Yaxun_Core_Http_Pipeline
  * @author  Divarion_D <https://github.com/Divarion-D>
- * @copyright 2025-2026 Vateron Media
+ * @copyright 2025-2026 Yaxun
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 final class StreamPipeline {

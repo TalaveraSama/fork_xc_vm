@@ -10,7 +10,7 @@ Yaxun **@@VERSION@@** con los módulos **Flussonic**, **Plex**, **Watch** y **Mi
   detección dual en caliente, cabeceras `X-Yaxun-Detect` / `X-Yaxun-Prebuffer`, objeto JS
   `window.Yaxun`, los 7 idiomas (`resources/langs/*.ini`), nuevos logotipos vectoriales
   RGBA **YAXUN** + `favicon.ico` en `admin`, `reseller` y `player`, y paquete instalable
-  `Yaxun.zip` (junto con `XC_VM.zip` y `xc_vm.tar.gz` por retrocompatibilidad).
+  `Yaxun.zip` y `xc_vm.tar.gz`.
 - **Auditoría y endurecimiento integral de seguridad del panel**:
   `Core/Security/RequestSecurity.php` (cookies `HttpOnly` + `SameSite=Lax` + `Secure`,
   regeneración de sesión post-login, protección Same-Origin anti-CSRF en mutaciones,

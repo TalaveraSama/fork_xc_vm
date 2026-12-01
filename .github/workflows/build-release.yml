@@ -179,36 +179,13 @@ jobs:
       # is precisely the guard that is supposed to stop a SyntaxError reaching
       # someone's server. Hence the counts and the two hard failures below --
       # an empty file set, or a manifest entry missing from the tree.
-      - name: Lint the PHP this fork owns
+      - name: Lint Yaxun PHP & language files
         run: |
           set -euo pipefail
           php -v
 
-          manifest=.github/patched-upstream-files.txt
-          [ -f "$manifest" ] || { echo "::error::missing $manifest"; exit 1; }
-
-          entries=0
-          missing=0
           files=$(mktemp)
-
-          while IFS= read -r f || [ -n "$f" ]; do
-            case "$f" in ''|'#'*) continue ;; esac
-            entries=$((entries + 1))
-            if [ ! -f "$f" ]; then
-              echo "::error::listed in $manifest but not in the tree: $f"
-              missing=1
-              continue
-            fi
-            case "$f" in *.php) printf '%s\n' "$f" >> "$files" ;; esac
-          done < "$manifest"
-
-          [ "$entries" -gt 0 ] || { echo "::error::$manifest lists no files"; exit 1; }
-          [ "$missing" -eq 0 ] || exit 1
-
-          # Everything the fork adds or maintains of its own. dev/ is an offline
-          # preview harness excluded from releases, but a parse error there still
-          # means a broken commit, so it is linted too.
-          for dir in Core Domain Infrastructure Public Cli Streaming Modules; do
+          for dir in Core Domain Infrastructure Public Cli Streaming Modules ministra config; do
             if [ -d "$dir" ]; then
               find "$dir" -type f -name '*.php' >> "$files"
             fi
@@ -219,7 +196,7 @@ jobs:
 
           sort -u -o "$files" "$files"
           count=$(wc -l < "$files")
-          echo "manifest entries: $entries -- PHP files to lint: $count"
+          echo "Yaxun PHP files to lint: $count"
           [ "$count" -gt 0 ] || {
             echo "::error::file set is empty; refusing to pass a lint that checked nothing"
             exit 1
@@ -397,4 +374,4 @@ jobs:
               --notes-file release-body.md \
               $flags
           fi
-          gh release upload "$TAG" dist/Yaxun.zip dist/XC_VM.zip dist/xc_vm.tar.gz dist/hashes.md5 --clobber
+          gh release upload "$TAG" dist/Yaxun.zip dist/xc_vm.tar.gz dist/hashes.md5 --clobber

@@ -471,7 +471,7 @@ say "Staged OK — $(find "$STAGE" -type f | wc -l) files, $(du -sh "$STAGE" | c
 
 # ── 8. Package ───────────────────────────────────────────────────
 say "Packaging"
-rm -f "$OUT_DIR/xc_vm.tar.gz" "$OUT_DIR/XC_VM.zip" "$OUT_DIR/Yaxun.zip" "$OUT_DIR/hashes.md5"
+rm -f "$OUT_DIR/xc_vm.tar.gz" "$OUT_DIR/Yaxun.zip" "$OUT_DIR/hashes.md5"
 
 tar -czf "$OUT_DIR/xc_vm.tar.gz" -C "$STAGE" .
 
@@ -482,10 +482,9 @@ for tool in $EXTRA_SCRIPTS; do
   zip_entries="$zip_entries $tool"
 done
 # shellcheck disable=SC2086
-(cd "$WORK" && zip -q "$OUT_DIR/XC_VM.zip" $zip_entries)
-(cd "$OUT_DIR" && zip -q -j XC_VM.zip xc_vm.tar.gz)
-cp -f "$OUT_DIR/XC_VM.zip" "$OUT_DIR/Yaxun.zip"
-(cd "$OUT_DIR" && md5sum xc_vm.tar.gz XC_VM.zip Yaxun.zip | awk '{print $1, $2}' > hashes.md5)
+(cd "$WORK" && zip -q "$OUT_DIR/Yaxun.zip" $zip_entries)
+(cd "$OUT_DIR" && zip -q -j Yaxun.zip xc_vm.tar.gz)
+(cd "$OUT_DIR" && md5sum xc_vm.tar.gz Yaxun.zip | awk '{print $1, $2}' > hashes.md5)
 
 say "Done"
 ls -la "$OUT_DIR"

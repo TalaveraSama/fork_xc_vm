@@ -1,6 +1,6 @@
 #!/usr/bin/python3
 """
-Diagnose a live XC_VM install and finish what the installer left undone.
+Diagnose a live Yaxun install and finish what the installer left undone.
 
 `install` treats several late steps as non-fatal: a failed schema migration is
 "not recorded — will retry on next run", and a bundled module that fails to
@@ -430,7 +430,7 @@ def repair(cfg):
 
 def main():
     ap = argparse.ArgumentParser(prog="doctor",
-                                 description="Check, and optionally repair, an XC_VM install.")
+                                 description="Check, and optionally repair, a Yaxun install.")
     ap.add_argument("--check", action="store_true", help="report only, change nothing")
     args = ap.parse_args()
 
@@ -438,7 +438,7 @@ def main():
         say("Run this as root:  sudo python3 doctor", col.FAIL)
         return 1
 
-    print(col.BOLD + "\nXC_VM doctor" + col.END)
+    print(col.BOLD + "\nYaxun doctor" + col.END)
 
     if not os.path.isdir(HOME):
         say("\n%s does not exist — the panel is not installed." % HOME, col.FAIL)

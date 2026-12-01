@@ -159,7 +159,7 @@ jobs:
           set -euo pipefail
           if ! gh release view "$MIRROR_TAG" > /dev/null 2>&1; then
             gh release create "$MIRROR_TAG" \
-              --title "XC_VM binaries $TAG" \
+              --title "Yaxun binaries $TAG" \
               --notes "Mirror of [\`$UPSTREAM\` $TAG](https://github.com/$UPSTREAM/releases/tag/$TAG), verified against its \`hashes.md5\`.
 
           Published here so panel installs do not depend on the upstream repository. Contents are unmodified." \
