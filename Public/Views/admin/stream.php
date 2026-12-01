@@ -53,6 +53,7 @@ if (!empty($_SERVER['HTTP_X_REQUESTED_WITH']) && strtolower($_SERVER['HTTP_X_REQ
 							<input type="hidden" name="server_tree_data" id="server_tree_data" value="" />
 							<input type="hidden" name="od_tree_data" id="od_tree_data" value="" />
 							<input type="hidden" name="external_push" id="external_push" value="" />
+							<input type="hidden" name="udp_push" id="udp_push" value="" />
 							<input type="hidden" name="bouquet_create_list" id="bouquet_create_list" value="" />
 
 							<input type="hidden" name="category_create_list" id="category_create_list" value="" />
@@ -75,6 +76,7 @@ if (!empty($_SERVER['HTTP_X_REQUESTED_WITH']) && strtolower($_SERVER['HTTP_X_REQ
 										if (!$rMobile) {
 											echo ' <li class="nav-item"><a href="#rtmp-push" data-toggle="tab" class="nav-link rounded-0 pt-2 pb-2"><i class="mdi mdi-upload-network-outline mr-1"></i><span class="d-none d-sm-inline">' . $language::get('rtmp_push') . '</span></a></li> ';
 										}
+										echo ' <li class="nav-item"><a href="#udp-output" data-toggle="tab" class="nav-link rounded-0 pt-2 pb-2"><i class="mdi mdi-lan-connect mr-1"></i><span class="d-none d-sm-inline">UDP / WK2500 CBR</span></a></li> ';
 									}
 									?>
 
@@ -728,6 +730,7 @@ if (!empty($_SERVER['HTTP_X_REQUESTED_WITH']) && strtolower($_SERVER['HTTP_X_REQ
 										}
 									}
 									echo '                                                    </tbody>                                                </table>                                            </div>                                        </div>                                        <ul class="list-inline wizard mb-0" style="padding-top: 30px;"><li class="prevb list-inline-item"><a href="javascript: void(0);" class="btn btn-secondary">' . $language::get('prev') . '</a>                                            </li><li class="list-inline-item float-right">                                                <a onClick="addRTMP();" class="btn btn-info btn-pointer">' . $language::get('add_rtmp_url') . '</a><a href="javascript: void(0);" class="btn nextb btn-secondary">' . $language::get('next') . '</a></li></ul>                                    </div>';
+									include __DIR__ . '/partials/udp_output_tab.php';
 								}
 
 								echo '<div class="tab-pane" id="load-balancing"><div class="row"><div class="col-12"><div class="form-group row mb-4"><label class="col-md-3 col-form-label" for="servers">' . $language::get('server_tree') . '</label><div class="col-md-9"><div id="server_tree"></div></div></div><div class="form-group row mb-4">                                                    <label class="col-md-3 col-form-label" for="on_demand">' . $language::get('on_demand_servers') . '</label><div class="col-md-3">                                                        <select name="on_demand[]" id="on_demand" class="form-control select2-multiple" data-toggle="select2" multiple="multiple" data-placeholder="' . $language::get('choose_placeholder') . '">' . "\n\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t";
@@ -1000,6 +1003,9 @@ renderUnifiedLayoutFooter('admin'); ?>
 		echo "\t\t\t\t" . 'if ($("#m3u_file").val().length == 0) {' . "\r\n\t\t\t\t\t" . '$.toast("Please select a M3U file to upload.");' . "\r\n" . '                    rSubmit = false;' . "\r\n\t\t\t\t" . '}' . "\r\n\t\t\t\t";
 	}
 
+	if (!isset(RequestManager::getAll()['import'])) {
+		echo '                if (window.YaxunUdpOutput && !window.YaxunUdpOutput.serializeBeforeSubmit()) { rSubmit = false; }' . "\r\n";
+	}
 	echo "\t\t\t\t" . "\$(\"#server_tree_data\").val(JSON.stringify(\$('#server_tree').jstree(true).get_json('source', {flat:true})));";
 
 	if (!isset(RequestManager::getAll()['import'])) {

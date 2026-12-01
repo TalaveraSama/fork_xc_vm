@@ -78,14 +78,15 @@ class ServerInstallCommand implements CommandInterface {
 		$rInstallDir = BIN_PATH . 'install/';
 
 		if ($rType == 1) {
-			$rPackages = ProxyInstallFlow::getPackages();
+			$rPackages = array();
 			$rInstallFiles = ProxyInstallFlow::getInstallFile();
 			ProxyInstallFlow::writeInstallMetadata($rInstallDir, $rServerID, $rUsername, $rPassword, $rPort, $rHTTPPort, $rHTTPSPort, $rParentIDs);
 
-			// proxy.tar.gz is fetched from Yaxun_Proxy releases (not shipped in LFS) and
+			// proxy.tar.gz is fetched from Yaxun_Proxy releases (or fallback mirrors) and
 			// kept fresh by cron:proxy. Self-heal here so a brand-new panel that has not
 			// run the cron yet still gets a valid local archive before shipping it to the node.
-			$rProxyRepo = new GitHubReleases(GIT_OWNER_PROXY, GIT_REPO_PROXY, SettingsManager::getAll()['update_channel']);
+			$rProxyRepo = GitHubReleases::locate([GIT_OWNER_PROXY, GIT_OWNER, 'Vateron-Media'], GIT_REPO_PROXY, SettingsManager::getAll()['update_channel'])
+				?? new GitHubReleases(GIT_OWNER_PROXY, GIT_REPO_PROXY, SettingsManager::getAll()['update_channel']);
 			$rProxyResult = (new ProxyArchiveUpdater($rProxyRepo))->ensure(false, !empty(SettingsManager::getAll()['proxy_force_local']));
 			if ($rProxyResult['action'] === 'error' && !is_file($rInstallDir . $rInstallFiles)) {
 				$db->query('UPDATE `servers` SET `status` = 4 WHERE `id` = ?;', $rServerID);
@@ -137,8 +138,10 @@ class ServerInstallCommand implements CommandInterface {
 		$rDistID = strtolower(trim($this->runSSH($rConn, 'lsb_release -is 2>/dev/null || (. /etc/os-release && echo $ID)')['output']));
 		echo "\nRemote OS: {$rDistID} {$rVersion}\n";
 
-		// LB package list is distribution/version-specific, so resolve it after OS detection.
-		if ($rType == 2) {
+		// Package list is distribution/version-specific for both Proxy and Edge (LB) nodes.
+		if ($rType == 1) {
+			$rPackages = ProxyInstallFlow::getPackages($rDistID, $rVersion);
+		} elseif ($rType == 2) {
 			$rPackages = LbInstallFlow::getPackages($rDistID, $rVersion);
 		}
 

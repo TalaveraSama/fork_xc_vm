@@ -47,6 +47,10 @@ class PlaylistGenerator {
 		if ($rOutputKey == 'hls') {
 			$rOutputKey = 'm3u8';
 		}
+		if ($rOutputKey == 'll-hls' || $rOutputKey == 'lowlatency') {
+			$rOutputKey = 'llhls';
+		}
+		UdpOutputService::ensureSchema($db);
 
 		if (empty($rOutputKey)) {
 			$db->query('SELECT t1.output_ext FROM `output_formats` t1 INNER JOIN `output_devices` t2 ON t2.default_output = t1.access_output_id AND `device_key` = ?', $rDeviceKey);

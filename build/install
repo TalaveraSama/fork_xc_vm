@@ -2928,6 +2928,10 @@ if __name__ == "__main__":
     # bin/install/proxy_version.json index. Runs as xc_vm (owner of bin/install/);
     # non-fatal — run_command never raises, so a download failure won't abort install.
     if os.path.exists(startup_cmd):
+        printc("Applying Yaxun database migrations...", col.OKBLUE)
+        run_command(
+            f"/home/xc_vm/bin/php/bin/php {startup_cmd} db:migrate"
+        )
         printc("Downloading proxy node archive...", col.OKBLUE)
         run_command(
             f"sudo -u xc_vm /home/xc_vm/bin/php/bin/php {startup_cmd} cron:proxy --force"

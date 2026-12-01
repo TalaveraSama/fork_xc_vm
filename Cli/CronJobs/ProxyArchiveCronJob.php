@@ -55,9 +55,9 @@ class ProxyArchiveCronJob implements CommandInterface {
 		$rForce      = in_array('--force', $rArgs, true);
 
 		// Fork mirror first, upstream as a safety net -- see MaxMindCronJob.
-		$rRepo = GitHubReleases::locate([GIT_OWNER_PROXY, GIT_OWNER], GIT_REPO_PROXY, $rSettings['update_channel']);
+		$rRepo = GitHubReleases::locate([GIT_OWNER_PROXY, GIT_OWNER, 'Vateron-Media'], GIT_REPO_PROXY, $rSettings['update_channel']);
 		if ($rRepo === null) {
-			echo '[ERROR] proxy.tar.gz: no mirror reachable (tried ' . GIT_OWNER_PROXY . ' and ' . GIT_OWNER . '/' . GIT_REPO_PROXY . ")\n";
+			echo '[ERROR] proxy.tar.gz: no mirror reachable (tried ' . GIT_OWNER_PROXY . ', ' . GIT_OWNER . ', and Vateron-Media/' . GIT_REPO_PROXY . ")\n";
 			return 1;
 		}
 		if ($rForce) {

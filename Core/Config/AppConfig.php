@@ -28,7 +28,7 @@ define('DEV_MODE', false);
 
 // ── Version & Git Configuration ────────────────────────────────
 
-define('YAXUN_VERSION', '2.7.20');
+define('YAXUN_VERSION', '2.7.21');
 if (!defined('XC_VM_VERSION')) {
     define('XC_VM_VERSION', YAXUN_VERSION);
 }

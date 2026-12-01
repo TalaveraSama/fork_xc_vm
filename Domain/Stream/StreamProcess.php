@@ -812,6 +812,12 @@ class StreamProcess {
 					$rFFMPEG .= $rOutputCommand;
 				}
 			}
+
+			if (!empty($rUdpOutputs)) {
+				foreach ($rUdpOutputs as $rUdpOutputCmd) {
+					$rFFMPEG .= $rUdpOutputCmd;
+				}
+			}
 		} else {
 			$rFFMPEG .= implode(' ', StreamUtils::parseTranscode($rStream['stream_info']['transcode_attributes'])) . ' ';
 			$rFFMPEG .= '{MAP} -individual_header_trailer 0 -f hls -hls_time ' . intval($rSegmentSettings['seg_time']) . ' -hls_list_size ' . intval($rStream['stream_info']['delay_minutes']) * 6 . ' -hls_delete_threshold 4 -start_number ' . $rSegmentStart . ' -hls_flags delete_segments+discont_start+omit_endlist -hls_segment_type mpegts -hls_segment_filename "' . DELAY_PATH . intval($rStreamID) . '_%d.ts" "' . DELAY_PATH . intval($rStreamID) . '_.m3u8" ';

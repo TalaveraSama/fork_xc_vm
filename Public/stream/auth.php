@@ -405,7 +405,12 @@ if ($rExtension) {
 			}
 
 			if ($rType == 'live') {
-				if (!in_array($rExtension, $rUserInfo['output_formats'])) {
+				if ($rExtension === 'm3u8' && !empty($rRequest['llhls'])) {
+					$rExtension = 'llhls';
+				}
+				$rAllowedFormat = in_array($rExtension, $rUserInfo['output_formats'])
+					|| ($rExtension === 'llhls' && in_array('m3u8', $rUserInfo['output_formats']));
+				if (!$rAllowedFormat) {
 					DatabaseLogger::clientLog($rStreamID, $rUserInfo['id'], 'USER_DISALLOW_EXT', $rIP);
 					generateError('USER_DISALLOW_EXT');
 				}
@@ -468,6 +473,7 @@ if ($rExtension) {
 
 				switch ($rExtension) {
 					case 'm3u8':
+					case 'llhls':
 						if (($rSettings['disable_hls'] && (!$rUserInfo['is_restreamer'] || !$rSettings['disable_hls_allow_restream']))) {
 							generateError('HLS_DISABLED');
 						}

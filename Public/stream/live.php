@@ -259,6 +259,29 @@ if ($rChannelInfo) {
 
     switch ($rExtension) {
         case "m3u8":
+        case "llhls":
+            $rIsLowLatency = ($rExtension === "llhls");
+            if ($rIsLowLatency && file_exists(STREAMS_PATH . $rStreamID . "_ll.m3u8")) {
+                $rPlaylist = STREAMS_PATH . $rStreamID . "_ll.m3u8";
+            }
+
+            // RFC 8216bis Low-Latency HLS Blocking Playlist Reload (_HLS_msn)
+            if ($rIsLowLatency && isset($_GET["_HLS_msn"]) && is_numeric($_GET["_HLS_msn"])) {
+                $rTargetMsn = max(0, intval($_GET["_HLS_msn"]));
+                for ($rWaitIter = 0; $rWaitIter < 40; $rWaitIter++) {
+                    $rRawManifest = @file_get_contents($rPlaylist);
+                    if (is_string($rRawManifest) && preg_match('/#EXT-X-MEDIA-SEQUENCE:(\d+)/', $rRawManifest, $rSeqM)) {
+                        $rMediaSeq = intval($rSeqM[1]);
+                        $rSegCount = preg_match_all('/#EXTINF:/', $rRawManifest);
+                        $rLastAvailableMsn = $rMediaSeq + max(0, $rSegCount - 1);
+                        if ($rLastAvailableMsn >= $rTargetMsn) {
+                            break;
+                        }
+                    }
+                    AsyncFileOperations::efficientSleep(50000); // 50ms check interval (max 2.0s)
+                }
+            }
+
             $rConnection = ConnectionTracker::lookupLive($rSettings, $rConnCtx, "hls", false, true, true);
             if (!isset($rConnection)) {
                 if (time() > $rExpiresAt) {
@@ -290,12 +313,12 @@ if ($rChannelInfo) {
                 DatabaseFactory::close();
             }
 
-            $rHLS = HLSGenerator::generateHLS($rSettings, $rPlaylist, (isset($rUsername) ? $rUsername : NULL), (isset($rPassword) ? $rPassword : NULL), $rStreamID, $rTokenData["uuid"], $rIP, $rIsHMAC, $rIdentifier, $rVideoCodec, intval($rChannelInfo["on_demand"]), $rServerID, $rProxyID);
+            $rHLS = HLSGenerator::generateHLS($rSettings, $rPlaylist, (isset($rUsername) ? $rUsername : NULL), (isset($rPassword) ? $rPassword : NULL), $rStreamID, $rTokenData["uuid"], $rIP, $rIsHMAC, $rIdentifier, $rVideoCodec, intval($rChannelInfo["on_demand"]), $rServerID, $rProxyID, $rIsLowLatency);
 
             if ($rHLS) {
                 touch(CONS_TMP_PATH . $rTokenData["uuid"]);
                 ob_end_clean();
-                header("Content-Type: application/x-mpegurl");
+                header("Content-Type: application/vnd.apple.mpegurl");
                 header("Content-Length: " . strlen($rHLS));
                 header("Cache-Control: no-store, no-cache, must-revalidate");
                 echo $rHLS;

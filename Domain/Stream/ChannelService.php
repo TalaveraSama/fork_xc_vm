@@ -31,6 +31,7 @@ class ChannelService {
 	public static function process($rData) {
 		global $rSettings;
 		$db = self::db();
+		UdpOutputService::ensureSchema($db);
 		if (isset($rData['edit'])) {
 			if (Authorization::check('adv', 'edit_cchannel')) {
 				$rArray = AdminHelpers::overwriteData(StreamRepository::getById($rData['edit']), $rData);
@@ -60,12 +61,16 @@ class ChannelService {
 			$rReencode = false;
 		}
 
-		foreach (array('allow_record', 'rtmp_output') as $rKey) {
+		foreach (array('allow_record', 'rtmp_output', 'llhls_enabled') as $rKey) {
 			if (isset($rData[$rKey])) {
 				$rArray[$rKey] = 1;
 			} else {
 				$rArray[$rKey] = 0;
 			}
+		}
+		if (isset($rData['udp_push'])) {
+			$rNormalizedUdp = UdpOutputService::normalizeUdpPush($rData['udp_push']);
+			$rArray['udp_push'] = empty($rNormalizedUdp) ? '' : json_encode($rNormalizedUdp);
 		}
 		$rArray['movie_properties'] = array('type' => intval($rData['channel_type']));
 

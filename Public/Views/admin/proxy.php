@@ -59,7 +59,8 @@ if (!empty($_SERVER['HTTP_X_REQUESTED_WITH']) && strtolower($_SERVER['HTTP_X_REQ
                                                 <div class="form-group row mb-4">
                                                     <label class="col-md-4 col-form-label" for="total_clients">Max Clients <i title="<?= $language::get('maximum_number_of_simultaneous_connections_tooltip') ?>" class="tooltip text-secondary far fa-circle"></i></label>
                                                     <div class="col-md-2">
-                                                        <input type="text" class="form-control text-center" id="total_clients" name="total_clients" value="<?= htmlspecialchars($rServerArr['total_clients']); ?>" required data-parsley-trigger="change">
+                                                        <input type="text" class="form-control text-center" id="total_clients" name="total_clients" placeholder="0 = ∞" value="<?= htmlspecialchars($rServerArr['total_clients']); ?>" required data-parsley-trigger="change">
+                                                        <small class="text-muted d-block text-center">0 = Ilimitado (&infin;)</small>
                                                     </div>
                                                     <label class="col-md-4 col-form-label" for="enabled">Enabled <i title="<?= $language::get('utilise_this_server_for_connections_and_streams') ?>" class="tooltip text-secondary far fa-circle"></i></label>
                                                     <div class="col-md-2">

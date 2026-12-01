@@ -4,9 +4,11 @@ namespace Yaxun\Public\Controllers\Admin;
 
 use Yaxun\Core\Auth\Authorization;
 use Yaxun\Core\Http\RequestManager;
+use Yaxun\Core\Util\SystemInfo;
 use Yaxun\Domain\Epg\EpgService;
 use Yaxun\Domain\Stream\StreamConfigRepository;
 use Yaxun\Domain\Stream\StreamRepository;
+use Yaxun\Domain\Stream\UdpOutputService;
 
 /**
  * StreamController — редактирование/добавление стрима.
@@ -25,6 +27,8 @@ class StreamController extends BaseAdminController {
         $this->requirePermission();
 
         global $db, $rServers;
+
+        UdpOutputService::ensureSchema($db);
 
         $rStream = null;
 
@@ -91,6 +95,9 @@ class StreamController extends BaseAdminController {
             }
         }
 
+        $rServerInterfaces = UdpOutputService::buildServerInterfacesMap($rServers, SystemInfo::getInterfaceDetails());
+        $rUdpModes = UdpOutputService::MODES;
+
         $this->setTitle('Stream');
         $this->render('stream', compact(
             'rStream',
@@ -103,7 +110,9 @@ class StreamController extends BaseAdminController {
             'rAudioDevices',
             'rVideoDevices',
             'rStreamOptions',
-            'rStreamSys'
+            'rStreamSys',
+            'rServerInterfaces',
+            'rUdpModes'
         ));
     }
 }
