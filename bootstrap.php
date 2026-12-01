@@ -32,46 +32,46 @@
  *
  *   // In an admin controller:
  *   require_once '/home/xc_vm/bootstrap.php';
- *   XC_Bootstrap::boot(XC_Bootstrap::CONTEXT_ADMIN);
+ *   Yaxun_Bootstrap::boot(Yaxun_Bootstrap::CONTEXT_ADMIN);
  *
  *   // In a cron job:
  *   require_once '/home/xc_vm/bootstrap.php';
- *   XC_Bootstrap::boot(XC_Bootstrap::CONTEXT_CLI);
+ *   Yaxun_Bootstrap::boot(Yaxun_Bootstrap::CONTEXT_CLI);
  *
  *   // In a streaming endpoint:
  *   require_once '/home/xc_vm/bootstrap.php';
- *   XC_Bootstrap::boot(XC_Bootstrap::CONTEXT_STREAM, ['cached' => true]);
+ *   Yaxun_Bootstrap::boot(Yaxun_Bootstrap::CONTEXT_STREAM, ['cached' => true]);
  *
  *   // Constants only (no DB):
  *   require_once '/home/xc_vm/bootstrap.php';
- *   XC_Bootstrap::boot(XC_Bootstrap::CONTEXT_MINIMAL);
+ *   Yaxun_Bootstrap::boot(Yaxun_Bootstrap::CONTEXT_MINIMAL);
  *
- * @package XC_VM
+ * @package Yaxun
  * @author  Divarion_D <https://github.com/Divarion-D>
  * @copyright 2025-2026 Vateron Media
- * @link    https://github.com/Vateron-Media/XC_VM
+ * @link    https://github.com/TalaveraSama/fork_xc_vm
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 
 declare(strict_types=0);
-use XcVm\Core\Config\ConfigReader;
-use XcVm\Core\Config\SettingsManager;
-use XcVm\Core\Container\ServiceContainer;
-use XcVm\Core\Database\Database;
-use XcVm\Core\Database\DatabaseHandler;
-use XcVm\Core\Enum\BootContext;
-use XcVm\Core\Events\EventDispatcher;
-use XcVm\Core\Init\LegacyInitializer;
-use XcVm\Core\Localization\Translator;
-use XcVm\Core\Logging\Logger;
-use XcVm\Core\Util\GeoIP;
-use XcVm\Domain\Bouquet\BouquetService;
-use XcVm\Domain\Server\ServerRepository;
-use XcVm\Domain\Stream\CategoryService;
-use XcVm\Domain\User\ResellerAPI;
-use XcVm\Domain\User\UserRepository;
-use XcVm\Infrastructure\Database\DatabaseFactory;
-use XcVm\Infrastructure\Redis\RedisManager;
+use Yaxun\Core\Config\ConfigReader;
+use Yaxun\Core\Config\SettingsManager;
+use Yaxun\Core\Container\ServiceContainer;
+use Yaxun\Core\Database\Database;
+use Yaxun\Core\Database\DatabaseHandler;
+use Yaxun\Core\Enum\BootContext;
+use Yaxun\Core\Events\EventDispatcher;
+use Yaxun\Core\Init\LegacyInitializer;
+use Yaxun\Core\Localization\Translator;
+use Yaxun\Core\Logging\Logger;
+use Yaxun\Core\Util\GeoIP;
+use Yaxun\Domain\Bouquet\BouquetService;
+use Yaxun\Domain\Server\ServerRepository;
+use Yaxun\Domain\Stream\CategoryService;
+use Yaxun\Domain\User\ResellerAPI;
+use Yaxun\Domain\User\UserRepository;
+use Yaxun\Infrastructure\Database\DatabaseFactory;
+use Yaxun\Infrastructure\Redis\RedisManager;
 
 // ─────────────────────────────────────────────────────────────────
 //  1. Class autoloader
@@ -84,7 +84,7 @@ if (!defined('MAIN_HOME')) {
 	define('MAIN_HOME', __DIR__ . '/');
 }
 
-// Composer PSR-4 autoloader — resolves every XcVm\* class; modules load via
+// Composer PSR-4 autoloader — resolves every Yaxun\* class; modules load via
 // ModuleLoader's PSR-4 resolver.
 require_once __DIR__ . '/vendor/autoload.php';
 // After this: MAIN_HOME is defined and the Composer autoloader is registered.
@@ -114,10 +114,10 @@ if (!function_exists('getallheaders')) {
 
 
 // ─────────────────────────────────────────────────────────────────
-//  3. XC_Bootstrap class
+//  3. Yaxun_Bootstrap class (with XC_Bootstrap alias for compatibility)
 // ─────────────────────────────────────────────────────────────────
 
-class XC_Bootstrap {
+class Yaxun_Bootstrap {
 
     // ── Contexts (kept for backward compatibility — prefer BootContext enum) ──
     /** @deprecated Use BootContext::Minimal */
@@ -591,7 +591,7 @@ class XC_Bootstrap {
         }
 
         // Translator
-        if (class_exists(\XcVm\Core\Localization\Translator::class, false) && Translator::available()) {
+        if (class_exists(\Yaxun\Core\Localization\Translator::class, false) && Translator::available()) {
             $container->set('translator', Translator::class);
         }
 
@@ -609,10 +609,10 @@ class XC_Bootstrap {
      * the injected instance; db() returns it. Calling this method removes the
      * need for the global $db fallback inside each db() helper.
      *
-     * @param \XcVm\Core\Database\DatabaseHandler $db DatabaseHandler instance
+     * @param \Yaxun\Core\Database\DatabaseHandler $db DatabaseHandler instance
      */
     private static function wireDomainDatabase(object $db): void {
-        \XcVm\Infrastructure\Bootstrap\DomainDatabaseWiring::wire($db);
+        \Yaxun\Infrastructure\Bootstrap\DomainDatabaseWiring::wire($db);
     }
 
     /**
@@ -829,3 +829,8 @@ class XC_Bootstrap {
         define('STATUS_NO_SOURCE', 48);
     }
 }
+
+if (!class_exists('XC_Bootstrap', false)) {
+    class_alias('Yaxun_Bootstrap', 'XC_Bootstrap');
+}
+

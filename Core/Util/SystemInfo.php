@@ -1,6 +1,6 @@
 <?php
 
-namespace XcVm\Core\Util;
+namespace Yaxun\Core\Util;
 
 /**
  * System Information
@@ -8,10 +8,10 @@ namespace XcVm\Core\Util;
  * Collects server hardware/OS metrics: CPU, memory, disk, network,
  * GPU, I/O, audio/video devices.
  *
- * @package XC_VM_Core_Util
+ * @package Yaxun_Core_Util
  * @author  Divarion_D <https://github.com/Divarion-D>
- * @copyright 2025-2026 Vateron Media
- * @link    https://github.com/Vateron-Media/XC_VM
+ * @copyright 2025-2026 Yaxun
+ * @link    https://github.com/TalaveraSama/fork_xc_vm
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 
@@ -21,7 +21,7 @@ class SystemInfo {
      * Aggregate server statistics.
      *
      * Collects CPU, memory, disk, network, GPU, I/O, audio/video devices.
-     * Requires \XcVm\Domain\Server\ServerRepository::getAll()[SERVER_ID] for network interface selection.
+     * Requires \Yaxun\Domain\Server\ServerRepository::getAll()[SERVER_ID] for network interface selection.
      *
      * @return array<string, mixed>
      */
@@ -61,12 +61,12 @@ class SystemInfo {
             $rJSON['total_mem_used_percent'] = 100;
         }
 
-        // Network interface selection: delegate to \XcVm\Domain\Server\ServerRepository for backward compat
+        // Network interface selection: delegate to \Yaxun\Domain\Server\ServerRepository for backward compat
         $rNetworkInterface = null;
-        if (defined('SERVER_ID') && isset(\XcVm\Domain\Server\ServerRepository::getAll()[SERVER_ID]['network_interface'])) {
-            $rNetworkInterface = \XcVm\Domain\Server\ServerRepository::getAll()[SERVER_ID]['network_interface'] == 'auto'
+        if (defined('SERVER_ID') && isset(\Yaxun\Domain\Server\ServerRepository::getAll()[SERVER_ID]['network_interface'])) {
+            $rNetworkInterface = \Yaxun\Domain\Server\ServerRepository::getAll()[SERVER_ID]['network_interface'] == 'auto'
                 ? null
-                : \XcVm\Domain\Server\ServerRepository::getAll()[SERVER_ID]['network_interface'];
+                : \Yaxun\Domain\Server\ServerRepository::getAll()[SERVER_ID]['network_interface'];
         }
         $rJSON['network_info'] = self::getNetwork($rNetworkInterface);
 

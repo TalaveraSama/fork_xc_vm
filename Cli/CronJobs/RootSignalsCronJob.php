@@ -1,21 +1,21 @@
 <?php
 
-namespace XcVm\Cli\CronJobs;
+namespace Yaxun\Cli\CronJobs;
 
-use XcVm\Cli\CommandInterface;
-use XcVm\Cli\CronTrait;
-use XcVm\Core\Config\SettingsManager;
-use XcVm\Core\Process\ProcessManager;
-use XcVm\Core\Util\Encryption;
-use XcVm\Domain\Server\ServerRepository;
+use Yaxun\Cli\CommandInterface;
+use Yaxun\Cli\CronTrait;
+use Yaxun\Core\Config\SettingsManager;
+use Yaxun\Core\Process\ProcessManager;
+use Yaxun\Core\Util\Encryption;
+use Yaxun\Domain\Server\ServerRepository;
 
 /**
  * RootSignalsCronJob — root signals cron job
  *
- * @package XC_VM_CLI_CronJobs
+ * @package Yaxun_CLI_CronJobs
  * @author  Divarion_D <https://github.com/Divarion-D>
- * @copyright 2025-2026 Vateron Media
- * @link    https://github.com/Vateron-Media/XC_VM
+ * @copyright 2025-2026 Yaxun
+ * @link    https://github.com/TalaveraSama/fork_xc_vm
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 
@@ -46,11 +46,16 @@ class RootSignalsCronJob implements CommandInterface {
         $this->rIdentifier = CRONS_TMP_PATH . md5(Encryption::generateUniqueCode(SettingsManager::getAll()['live_streaming_pass']) . static::class);
         ProcessManager::acquireCronLock($this->rIdentifier);
 
-        $pids = shell_exec("pgrep -f 'XC_VM\[Signals\]'");
+        $pids = shell_exec("pgrep -u root -f '(Yaxun|XC_VM)\\[(Root)?Signals\\]'");
         if (!empty($pids)) {
-            shell_exec("sudo kill -9 $pids");
+            $rSelf = intval(getmypid());
+            foreach (preg_split('/\s+/', trim($pids)) as $rOldPid) {
+                if (is_numeric($rOldPid) && intval($rOldPid) > 0 && intval($rOldPid) !== $rSelf) {
+                    shell_exec('sudo kill -9 ' . intval($rOldPid));
+                }
+            }
         }
-        cli_set_process_title('XC_VM[Signals]');
+        cli_set_process_title('Yaxun[RootSignals]');
         file_put_contents(CONFIG_PATH . 'signals.last', time());
 
         $this->loadCron();
@@ -59,51 +64,59 @@ class RootSignalsCronJob implements CommandInterface {
     }
 
     private function blockip($rIP): bool {
+        $rIP = trim((string) $rIP);
         $isPrivate = false;
+        $isValid = false;
 
         if (filter_var($rIP, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4)) {
-            $isPrivate = filter_var($rIP, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4 | FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE);
-            $isPrivate = !$isPrivate;
+            $isValid = true;
+            $isPrivate = !filter_var($rIP, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4 | FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE);
 
             if (!$isPrivate) {
                 $isPrivate = (strpos($rIP, '127.') === 0) || ($rIP === '0.0.0.0');
             }
 
             if (!$isPrivate) {
-                exec('sudo iptables -I INPUT -s ' . escapeshellcmd($rIP) . ' -j DROP');
+                exec('sudo iptables -I INPUT -s ' . escapeshellarg($rIP) . ' -j DROP');
             }
         } elseif (filter_var($rIP, FILTER_VALIDATE_IP, FILTER_FLAG_IPV6)) {
+            $isValid = true;
+            $lowerIP = strtolower($rIP);
             $isPrivate = (
-                strpos($rIP, 'fc') === 0 ||
-                strpos($rIP, 'fd') === 0 ||
-                strpos($rIP, 'fe80') === 0 ||
-                $rIP === '::1' ||
-                strpos($rIP, '2001:db8') === 0
+                strpos($lowerIP, 'fc') === 0 ||
+                strpos($lowerIP, 'fd') === 0 ||
+                strpos($lowerIP, 'fe80') === 0 ||
+                $lowerIP === '::1' ||
+                strpos($lowerIP, '2001:db8') === 0
             );
 
             if (!$isPrivate) {
-                exec('sudo ip6tables -I INPUT -s ' . escapeshellcmd($rIP) . ' -j DROP');
+                exec('sudo ip6tables -I INPUT -s ' . escapeshellarg($rIP) . ' -j DROP');
             }
         }
 
-        if (!$isPrivate && $rIP) {
+        if ($isValid && !$isPrivate) {
             touch(FLOOD_TMP_PATH . 'block_' . $rIP);
             return true;
-        } elseif ($isPrivate) {
-            error_log("Block attempt denied for private IP: " . $rIP);
-            return false;
+        }
+        if ($isPrivate) {
+            error_log('Block attempt denied for private IP: ' . $rIP);
         }
 
         return false;
     }
 
     private function unblockip($rIP): void {
+        $rIP = trim((string) $rIP);
+        $isValid = false;
         if (filter_var($rIP, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4)) {
-            exec('sudo iptables -D INPUT -s ' . escapeshellcmd($rIP) . ' -j DROP');
+            $isValid = true;
+            exec('sudo iptables -D INPUT -s ' . escapeshellarg($rIP) . ' -j DROP');
         } elseif (filter_var($rIP, FILTER_VALIDATE_IP, FILTER_FLAG_IPV6)) {
-            exec('sudo ip6tables -D INPUT -s ' . escapeshellcmd($rIP) . ' -j DROP');
+            $isValid = true;
+            exec('sudo ip6tables -D INPUT -s ' . escapeshellarg($rIP) . ' -j DROP');
         }
-        if (file_exists(FLOOD_TMP_PATH . 'block_' . $rIP)) {
+        if ($isValid && file_exists(FLOOD_TMP_PATH . 'block_' . $rIP)) {
             unlink(FLOOD_TMP_PATH . 'block_' . $rIP);
         }
     }
@@ -261,7 +274,7 @@ class RootSignalsCronJob implements CommandInterface {
         $rXC_VMList = trim(implode("\n", array_unique($rXC_VMList)));
         $rCurrentList = (trim(file_get_contents(BIN_PATH . 'nginx/conf/realip_xc_vm.conf')) ?: '');
         if ($rXC_VMList != $rCurrentList) {
-            echo 'Updating \XC_VM IP List...' . "\n";
+            echo 'Updating Yaxun IP List...' . "\n";
             file_put_contents(BIN_PATH . 'nginx/conf/realip_xc_vm.conf', $rXC_VMList);
             $rReload = true;
         }
@@ -449,7 +462,7 @@ class RootSignalsCronJob implements CommandInterface {
                 $rJobs = [];
                 $db->query('SELECT * FROM `crontab` WHERE `enabled` = 1;');
                 foreach ($db->get_rows() as $rRow) {
-                    $rJobs[] = $rRow['time'] . ' ' . PHP_BIN . ' ' . MAIN_HOME . 'console.php cron:' . $rRow['filename'] . ' # \XC_VM';
+                    $rJobs[] = $rRow['time'] . ' ' . PHP_BIN . ' ' . MAIN_HOME . 'console.php cron:' . $rRow['filename'] . ' # Yaxun';
                 }
                 $rActualCron = trim(implode("\n", $rJobs));
                 if ($rCurrentCron != $rActualCron) {
@@ -460,10 +473,11 @@ class RootSignalsCronJob implements CommandInterface {
                 }
             }
             if (file_exists(CONFIG_PATH . 'sysctl.on')) {
-                if (strtoupper(substr(explode("\n", file_get_contents('/etc/sysctl.conf'))[0], 0, 9)) != '# \XC_VM') {
+                $rFirstSysctlLine = strtoupper(trim(explode("\n", (string) @file_get_contents('/etc/sysctl.conf'))[0] ?? ''));
+                if (!in_array($rFirstSysctlLine, ['# YAXUN', '# XC_VM', '# \\XC_VM'], true)) {
                     echo 'Sysctl missing! Writing it.' . "\n";
                     exec('sudo modprobe ip_conntrack');
-                    file_put_contents('/etc/sysctl.conf', implode(PHP_EOL, ['# \XC_VM', '', 'net.core.somaxconn = 655350', 'net.ipv4.route.flush=1', 'net.ipv4.tcp_no_metrics_save=1', 'net.ipv4.tcp_moderate_rcvbuf = 1', 'fs.file-max = 6815744', 'fs.aio-max-nr = 6815744', 'fs.nr_open = 6815744', 'net.ipv4.ip_local_port_range = 1024 65000', 'net.ipv4.tcp_sack = 1', 'net.ipv4.tcp_rmem = 10000000 10000000 10000000', 'net.ipv4.tcp_wmem = 10000000 10000000 10000000', 'net.ipv4.tcp_mem = 10000000 10000000 10000000', 'net.core.rmem_max = 524287', 'net.core.wmem_max = 524287', 'net.core.rmem_default = 524287', 'net.core.wmem_default = 524287', 'net.core.optmem_max = 524287', 'net.core.netdev_max_backlog = 300000', 'net.ipv4.tcp_max_syn_backlog = 300000', 'net.netfilter.nf_conntrack_max=1215196608', 'net.ipv4.tcp_window_scaling = 1', 'vm.max_map_count = 655300', 'net.ipv4.tcp_max_tw_buckets = 50000', 'net.ipv6.conf.all.disable_ipv6 = 1', 'net.ipv6.conf.default.disable_ipv6 = 1', 'net.ipv6.conf.lo.disable_ipv6 = 1', 'kernel.shmmax=134217728', 'kernel.shmall=134217728', 'vm.overcommit_memory = 1', 'net.ipv4.tcp_tw_reuse=1']));
+                    file_put_contents('/etc/sysctl.conf', implode(PHP_EOL, ['# Yaxun', '', 'net.core.somaxconn = 655350', 'net.ipv4.route.flush=1', 'net.ipv4.tcp_no_metrics_save=1', 'net.ipv4.tcp_moderate_rcvbuf = 1', 'fs.file-max = 6815744', 'fs.aio-max-nr = 6815744', 'fs.nr_open = 6815744', 'net.ipv4.ip_local_port_range = 1024 65000', 'net.ipv4.tcp_sack = 1', 'net.ipv4.tcp_rmem = 10000000 10000000 10000000', 'net.ipv4.tcp_wmem = 10000000 10000000 10000000', 'net.ipv4.tcp_mem = 10000000 10000000 10000000', 'net.core.rmem_max = 524287', 'net.core.wmem_max = 524287', 'net.core.rmem_default = 524287', 'net.core.wmem_default = 524287', 'net.core.optmem_max = 524287', 'net.core.netdev_max_backlog = 300000', 'net.ipv4.tcp_max_syn_backlog = 300000', 'net.netfilter.nf_conntrack_max=1215196608', 'net.ipv4.tcp_window_scaling = 1', 'vm.max_map_count = 655300', 'net.ipv4.tcp_max_tw_buckets = 50000', 'net.ipv6.conf.all.disable_ipv6 = 1', 'net.ipv6.conf.default.disable_ipv6 = 1', 'net.ipv6.conf.lo.disable_ipv6 = 1', 'kernel.shmmax=134217728', 'kernel.shmall=134217728', 'vm.overcommit_memory = 1', 'net.ipv4.tcp_tw_reuse=1']));
                     exec('sudo sysctl -p > /dev/null');
                 }
             }
@@ -482,13 +496,13 @@ class RootSignalsCronJob implements CommandInterface {
                             break;
                         case 'restart_services':
                             echo 'Restarting services...' . "\n";
-                            $db->query("INSERT INTO `mysql_syslog`(`server_id`, `type`, `error`, `username`, `ip`, `database`, `date`) VALUES(?, 'RESTART', 'XC_VM services restarted on request.', 'root', 'localhost', NULL, ?);", SERVER_ID, time());
+                            $db->query("INSERT INTO `mysql_syslog`(`server_id`, `type`, `error`, `username`, `ip`, `database`, `date`) VALUES(?, 'RESTART', 'Yaxun services restarted on request.', 'root', 'localhost', NULL, ?);", SERVER_ID, time());
                             shell_exec('sudo systemctl stop xc_vm');
                             shell_exec('sudo systemctl start xc_vm');
                             break;
                         case 'stop_services':
                             echo 'Stopping services...' . "\n";
-                            $db->query("INSERT INTO `mysql_syslog`(`server_id`, `type`, `error`, `username`, `ip`, `database`, `date`) VALUES(?, 'STOP', 'XC_VM services stopped on request.', 'root', 'localhost', NULL, ?);", SERVER_ID, time());
+                            $db->query("INSERT INTO `mysql_syslog`(`server_id`, `type`, `error`, `username`, `ip`, `database`, `date`) VALUES(?, 'STOP', 'Yaxun services stopped on request.', 'root', 'localhost', NULL, ?);", SERVER_ID, time());
                             shell_exec('sudo systemctl stop xc_vm');
                             break;
                         case 'reload_nginx':
@@ -532,7 +546,7 @@ class RootSignalsCronJob implements CommandInterface {
                             break;
                         case 'update_binaries':
                             echo 'Updating binaries...' . "\n";
-                            $db->query("INSERT INTO `mysql_syslog`(`server_id`, `type`, `error`, `username`, `ip`, `database`, `date`) VALUES(?, 'BINARIES', 'Updating \XC_VM binaries from \XC_VM server...', 'root', 'localhost', NULL, ?);", SERVER_ID, time());
+                            $db->query("INSERT INTO `mysql_syslog`(`server_id`, `type`, `error`, `username`, `ip`, `database`, `date`) VALUES(?, 'BINARIES', 'Updating Yaxun binaries...', 'root', 'localhost', NULL, ?);", SERVER_ID, time());
                             shell_exec('sudo ' . PHP_BIN . ' ' . MAIN_HOME . 'console.php binaries 2>&1 &');
                             break;
                         case 'install_module':
@@ -547,7 +561,7 @@ class RootSignalsCronJob implements CommandInterface {
                             break;
                         case 'update':
                             echo 'Updating...' . "\n";
-                            $db->query("INSERT INTO `mysql_syslog`(`server_id`, `type`, `error`, `username`, `ip`, `database`, `date`) VALUES(?, 'UPDATE', 'Updating \XC_VM...', 'root', 'localhost', NULL, ?);", SERVER_ID, time());
+                            $db->query("INSERT INTO `mysql_syslog`(`server_id`, `type`, `error`, `username`, `ip`, `database`, `date`) VALUES(?, 'UPDATE', 'Updating Yaxun...', 'root', 'localhost', NULL, ?);", SERVER_ID, time());
                             shell_exec('sudo ' . PHP_BIN . ' ' . MAIN_HOME . 'console.php update update 2>&1 &');
                             break;
                         case 'set_services':

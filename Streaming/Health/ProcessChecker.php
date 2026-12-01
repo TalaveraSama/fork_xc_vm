@@ -1,16 +1,16 @@
 <?php
 
-namespace XcVm\Streaming\Health;
+namespace Yaxun\Streaming\Health;
 
-use XcVm\Core\Http\CurlClient;
+use Yaxun\Core\Http\CurlClient;
 
 /**
  * ProcessChecker — process checker
  *
- * @package XC_VM_Streaming_Health
+ * @package Yaxun_Streaming_Health
  * @author  Divarion_D <https://github.com/Divarion-D>
- * @copyright 2025-2026 Vateron Media
- * @link    https://github.com/Vateron-Media/XC_VM
+ * @copyright 2025-2026 Yaxun
+ * @link    https://github.com/TalaveraSama/fork_xc_vm
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 

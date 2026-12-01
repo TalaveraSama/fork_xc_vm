@@ -1,35 +1,35 @@
 <?php
 
-use XcVm\Core\Http\Router;
-use XcVm\Public\Controllers\Reseller\ResellerApiController;
-use XcVm\Public\Controllers\Reseller\ResellerCreatedChannelsController;
-use XcVm\Public\Controllers\Reseller\ResellerDashboardController;
-use XcVm\Public\Controllers\Reseller\ResellerEditProfileController;
-use XcVm\Public\Controllers\Reseller\ResellerEnigmaController;
-use XcVm\Public\Controllers\Reseller\ResellerEnigmasController;
-use XcVm\Public\Controllers\Reseller\ResellerEpgViewController;
-use XcVm\Public\Controllers\Reseller\ResellerEpisodesController;
-use XcVm\Public\Controllers\Reseller\ResellerLineActivityController;
-use XcVm\Public\Controllers\Reseller\ResellerLineController;
-use XcVm\Public\Controllers\Reseller\ResellerLinesController;
-use XcVm\Public\Controllers\Reseller\ResellerLiveConnectionsController;
-use XcVm\Public\Controllers\Reseller\ResellerLoginController;
-use XcVm\Public\Controllers\Reseller\ResellerLogoutController;
-use XcVm\Public\Controllers\Reseller\ResellerMagController;
-use XcVm\Public\Controllers\Reseller\ResellerMagsController;
-use XcVm\Public\Controllers\Reseller\ResellerMoviesController;
-use XcVm\Public\Controllers\Reseller\ResellerPostController;
-use XcVm\Public\Controllers\Reseller\ResellerRadiosController;
-use XcVm\Public\Controllers\Reseller\ResellerResizeController;
-use XcVm\Public\Controllers\Reseller\ResellerSessionController;
-use XcVm\Public\Controllers\Reseller\ResellerStreamsController;
-use XcVm\Public\Controllers\Reseller\ResellerTableController;
-use XcVm\Public\Controllers\Reseller\ResellerTicketController;
-use XcVm\Public\Controllers\Reseller\ResellerTicketsController;
-use XcVm\Public\Controllers\Reseller\ResellerTicketViewController;
-use XcVm\Public\Controllers\Reseller\ResellerUserController;
-use XcVm\Public\Controllers\Reseller\ResellerUserLogsController;
-use XcVm\Public\Controllers\Reseller\ResellerUsersController;
+use Yaxun\Core\Http\Router;
+use Yaxun\Public\Controllers\Reseller\ResellerApiController;
+use Yaxun\Public\Controllers\Reseller\ResellerCreatedChannelsController;
+use Yaxun\Public\Controllers\Reseller\ResellerDashboardController;
+use Yaxun\Public\Controllers\Reseller\ResellerEditProfileController;
+use Yaxun\Public\Controllers\Reseller\ResellerEnigmaController;
+use Yaxun\Public\Controllers\Reseller\ResellerEnigmasController;
+use Yaxun\Public\Controllers\Reseller\ResellerEpgViewController;
+use Yaxun\Public\Controllers\Reseller\ResellerEpisodesController;
+use Yaxun\Public\Controllers\Reseller\ResellerLineActivityController;
+use Yaxun\Public\Controllers\Reseller\ResellerLineController;
+use Yaxun\Public\Controllers\Reseller\ResellerLinesController;
+use Yaxun\Public\Controllers\Reseller\ResellerLiveConnectionsController;
+use Yaxun\Public\Controllers\Reseller\ResellerLoginController;
+use Yaxun\Public\Controllers\Reseller\ResellerLogoutController;
+use Yaxun\Public\Controllers\Reseller\ResellerMagController;
+use Yaxun\Public\Controllers\Reseller\ResellerMagsController;
+use Yaxun\Public\Controllers\Reseller\ResellerMoviesController;
+use Yaxun\Public\Controllers\Reseller\ResellerPostController;
+use Yaxun\Public\Controllers\Reseller\ResellerRadiosController;
+use Yaxun\Public\Controllers\Reseller\ResellerResizeController;
+use Yaxun\Public\Controllers\Reseller\ResellerSessionController;
+use Yaxun\Public\Controllers\Reseller\ResellerStreamsController;
+use Yaxun\Public\Controllers\Reseller\ResellerTableController;
+use Yaxun\Public\Controllers\Reseller\ResellerTicketController;
+use Yaxun\Public\Controllers\Reseller\ResellerTicketsController;
+use Yaxun\Public\Controllers\Reseller\ResellerTicketViewController;
+use Yaxun\Public\Controllers\Reseller\ResellerUserController;
+use Yaxun\Public\Controllers\Reseller\ResellerUserLogsController;
+use Yaxun\Public\Controllers\Reseller\ResellerUsersController;
 
 /**
  * Reseller Routes
@@ -41,10 +41,10 @@ use XcVm\Public\Controllers\Reseller\ResellerUsersController;
  * @see public/index.php
  * @see core/Http/Router.php
  *
- * @package XC_VM_Public_Routes
+ * @package Yaxun_Public_Routes
  * @author  Divarion_D <https://github.com/Divarion-D>
- * @copyright 2025-2026 Vateron Media
- * @link    https://github.com/Vateron-Media/XC_VM
+ * @copyright 2025-2026 Yaxun
+ * @link    https://github.com/TalaveraSama/fork_xc_vm
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 

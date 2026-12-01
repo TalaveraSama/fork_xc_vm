@@ -1,5 +1,5 @@
 <?php 
-use XcVm\Core\Util\ImageUtils;
+use Yaxun\Core\Util\ImageUtils;
 
 if (count($rPopularNow) > 0): ?>
 <section class="home">

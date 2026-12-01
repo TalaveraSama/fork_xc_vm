@@ -1,8 +1,8 @@
 <?php
 
-use XcVm\Core\Config\SettingsManager;
-use XcVm\Domain\Line\PackageService;
-use XcVm\Domain\User\GroupService;
+use Yaxun\Core\Config\SettingsManager;
+use Yaxun\Domain\Line\PackageService;
+use Yaxun\Domain\User\GroupService;
 
 echo '<div class="wrapper boxed-layout"';
 

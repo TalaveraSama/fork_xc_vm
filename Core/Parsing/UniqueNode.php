@@ -1,6 +1,6 @@
 <?php
 
-namespace XcVm\Core\Parsing;
+namespace Yaxun\Core\Parsing;
 
 /**
  * The unique node parser starts at a given element name and flushes when its corresponding closing tag is found

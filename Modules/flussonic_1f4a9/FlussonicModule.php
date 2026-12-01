@@ -1,17 +1,17 @@
 <?php
 
-namespace XcVm\Module\Flussonic;
+namespace Yaxun\Module\Flussonic;
 
-use XcVm\Cli\CommandRegistry;
-use XcVm\Core\Container\ServiceContainer;
-use XcVm\Core\Http\Router;
-use XcVm\Core\Module\BaseModule;
-use XcVm\Core\Module\NavbarItem;
-use XcVm\Core\Module\NavbarRegistry;
-use XcVm\Infrastructure\Database\DatabaseFactory;
-use XcVm\Module\Flussonic\Service\FlussonicServerService;
-use XcVm\Module\Flussonic\Service\FlussonicStreamService;
-use XcVm\Module\Flussonic\Service\FlussonicSyncService;
+use Yaxun\Cli\CommandRegistry;
+use Yaxun\Core\Container\ServiceContainer;
+use Yaxun\Core\Http\Router;
+use Yaxun\Core\Module\BaseModule;
+use Yaxun\Core\Module\NavbarItem;
+use Yaxun\Core\Module\NavbarRegistry;
+use Yaxun\Infrastructure\Database\DatabaseFactory;
+use Yaxun\Module\Flussonic\Service\FlussonicServerService;
+use Yaxun\Module\Flussonic\Service\FlussonicStreamService;
+use Yaxun\Module\Flussonic\Service\FlussonicSyncService;
 
 /**
  * Flussonic Module
@@ -51,7 +51,7 @@ use XcVm\Module\Flussonic\Service\FlussonicSyncService;
  * @see FlussonicController
  * @see Service\FlussonicSyncService
  *
- * @package XC_VM_Module_Flussonic
+ * @package Yaxun_Module_Flussonic
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 class FlussonicModule extends BaseModule {
@@ -61,7 +61,7 @@ class FlussonicModule extends BaseModule {
 	}
 
 	public function getVersion(): string {
-		return '1.0.0';
+		return '1.0.2';
 	}
 
 	/**

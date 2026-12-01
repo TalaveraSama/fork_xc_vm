@@ -1,6 +1,12 @@
 <script id="scripts">
 	(function() {
-		var toast = window.xcToast || function() {};
+		var toast = function(msg, type) {
+			if (window.xcToast) {
+				window.xcToast(msg, type);
+			} else if (window.jQuery && window.jQuery.toast) {
+				window.jQuery.toast({ text: String(msg || ''), icon: (type === 'error' ? 'error' : (type || 'success')) });
+			}
+		};
 		var confirmDialog = window.xcConfirm || function(msg) {
 			return Promise.resolve(confirm(msg));
 		};
@@ -13,9 +19,7 @@
 				$.getJSON('./api?action=disable_watch', function() {
 					toast('Folders have been disabled.');
 				}).fail(function (rXHR) {
-				    // Silent before: no toast, no console entry, so a 502 or an
-				    // expired session looked like a button that does nothing.
-				    window.xcToast("Request failed (" + rXHR.status + "). Check the panel log.", "error");
+				    toast("Request failed (" + rXHR.status + "). Check the panel log.", "error");
 				});
 			});
 		};
@@ -28,9 +32,7 @@
 				$.getJSON('./api?action=enable_watch', function() {
 					toast('Folders have been enabled.');
 				}).fail(function (rXHR) {
-				    // Silent before: no toast, no console entry, so a 502 or an
-				    // expired session looked like a button that does nothing.
-				    window.xcToast("Request failed (" + rXHR.status + "). Check the panel log.", "error");
+				    toast("Request failed (" + rXHR.status + "). Check the panel log.", "error");
 				});
 			});
 		};
@@ -43,9 +45,7 @@
 				$.getJSON('./api?action=kill_watch', function() {
 					toast('Watch folder processes have been killed.');
 				}).fail(function (rXHR) {
-				    // Silent before: no toast, no console entry, so a 502 or an
-				    // expired session looked like a button that does nothing.
-				    window.xcToast("Request failed (" + rXHR.status + "). Check the panel log.", "error");
+				    toast("Request failed (" + rXHR.status + "). Check the panel log.", "error");
 				});
 			});
 		};
@@ -102,3 +102,5 @@
 		});
 	})();
 </script>
+</body>
+</html>

@@ -1,7 +1,7 @@
 <div class="wrapper" <?php 
-use XcVm\Core\Auth\Authorization;
-use XcVm\Core\Config\SettingsManager;
-use XcVm\Domain\Stream\ConnectionTracker;
+use Yaxun\Core\Auth\Authorization;
+use Yaxun\Core\Config\SettingsManager;
+use Yaxun\Domain\Stream\ConnectionTracker;
 
 if (!empty($_SERVER['HTTP_X_REQUESTED_WITH']) && strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) == 'xmlhttprequest') echo 'style="display: none;"' ?>>
 	<div class="container-fluid">
@@ -553,7 +553,7 @@ renderUnifiedLayoutFooter('admin');
 			$(".bs-server-modal-center").modal("hide");
 			$.getJSON("./api?action=restart_services&server_id=" + $(".bs-server-modal-center").data("id"), function(data) {
 				if (data.result === true) {
-					$.toast("XC_VM will be restarted shortly.");
+					$.toast("Yaxun will be restarted shortly.");
 				} else {
 					$.toast("An error occured while processing your request.");
 				}

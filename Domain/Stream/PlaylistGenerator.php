@@ -1,23 +1,23 @@
 <?php
 
-namespace XcVm\Domain\Stream;
+namespace Yaxun\Domain\Stream;
 
-use XcVm\Core\Config\DomainResolver;
-use XcVm\Core\Util\Encryption;
-use XcVm\Core\Util\ImageUtils;
+use Yaxun\Core\Config\DomainResolver;
+use Yaxun\Core\Util\Encryption;
+use Yaxun\Core\Util\ImageUtils;
 
 /**
  * PlaylistGenerator — playlist generator
  *
- * @package XC_VM_Domain_Stream
+ * @package Yaxun_Domain_Stream
  * @author  Divarion_D <https://github.com/Divarion-D>
- * @copyright 2025-2026 Vateron Media
- * @link    https://github.com/Vateron-Media/XC_VM
+ * @copyright 2025-2026 Yaxun
+ * @link    https://github.com/TalaveraSama/fork_xc_vm
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 
 class PlaylistGenerator {
-	use \XcVm\Infrastructure\Database\DatabaseAware;
+	use \Yaxun\Infrastructure\Database\DatabaseAware;
 	/**
 	 * Generate a playlist (M3U) for a user/device.
 	 *
@@ -294,7 +294,7 @@ class PlaylistGenerator {
 				if ($isM3UFormat && strpos($rDeviceInfo['device_header'], 'x-tvg-url') === false) {
 					$rDeviceInfo['device_header'] = str_replace('#EXTM3U', '#EXTM3U x-tvg-url="' . $epgUrl . '"', $rDeviceInfo['device_header']);
 				}
-				$rAppend = ($isM3UFormat ? "\n" . '#EXT-X-SESSION-DATA:DATA-ID="com.xc_vm.' . str_replace('.', '_', XC_VM_VERSION) . '"' : '');
+				$rAppend = ($isM3UFormat ? "\n" . '#EXT-X-SESSION-DATA:DATA-ID="com.xc_vm.' . str_replace('.', '_', YAXUN_VERSION) . '"' : '');
 				$rData = str_replace(array('&lt;', '&gt;'), array('<', '>'), str_replace(array('{BOUQUET_NAME}', '{USERNAME}', '{PASSWORD}', '{SERVER_URL}', '{OUTPUT_KEY}'), array($rSettings['server_name'], $rUserInfo['username'], $rUserInfo['password'], $rDomainName, $rOutputKey), $rDeviceInfo['device_header'] . $rAppend)) . "\n";
 				if ($rOutputFile) {
 					fwrite($rOutputFile, $rData);

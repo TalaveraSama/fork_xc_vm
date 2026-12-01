@@ -1,18 +1,18 @@
 <?php
 
-namespace XcVm\Core\Module;
+namespace Yaxun\Core\Module;
 
-use XcVm\Cli\Commands\StartupCommand;
-use XcVm\Cli\Commands\StatusCommand;
-use XcVm\Core\Http\Pipeline\StreamMiddlewareInterface;
-use XcVm\Core\Http\Pipeline\StreamPipeline;
-use XcVm\Core\Http\Router;
-use XcVm\Core\Module\Contract\CommandProviderInterface;
-use XcVm\Core\Module\Contract\CronProviderInterface;
-use XcVm\Core\Module\Contract\NavbarProviderInterface;
-use XcVm\Core\Module\Contract\RouteProviderInterface;
-use XcVm\Core\Module\Contract\ServiceProviderInterface;
-use XcVm\Core\Module\Contract\StreamMiddlewareProviderInterface;
+use Yaxun\Cli\Commands\StartupCommand;
+use Yaxun\Cli\Commands\StatusCommand;
+use Yaxun\Core\Http\Pipeline\StreamMiddlewareInterface;
+use Yaxun\Core\Http\Pipeline\StreamPipeline;
+use Yaxun\Core\Http\Router;
+use Yaxun\Core\Module\Contract\CommandProviderInterface;
+use Yaxun\Core\Module\Contract\CronProviderInterface;
+use Yaxun\Core\Module\Contract\NavbarProviderInterface;
+use Yaxun\Core\Module\Contract\RouteProviderInterface;
+use Yaxun\Core\Module\Contract\ServiceProviderInterface;
+use Yaxun\Core\Module\Contract\StreamMiddlewareProviderInterface;
 
 /**
  * ModuleLoader — automatic system module loader and dependency resolver.
@@ -30,9 +30,9 @@ use XcVm\Core\Module\Contract\StreamMiddlewareProviderInterface;
  * - Fail-fast validation of manifests
  * - Module booting and command registration
  *
- * @package XC_VM_Core_Module
+ * @package Yaxun_Core_Module
  * @author  Divarion_D <https://github.com/Divarion-D>
- * @copyright 2025-2026 Vateron Media
+ * @copyright 2025-2026 Yaxun
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 
@@ -157,14 +157,14 @@ class ModuleLoader {
         // Resolve the class from the module's OWN manifest name, not the passed
         // $name. Platform installs use the marketplace slug (e.g. "watch-d2bho")
         // as the directory, but the module's class follows its canonical manifest
-        // name (e.g. "watch" -> XcVm\Module\Watch\WatchModule). This mirrors
+        // name (e.g. "watch" -> Yaxun\Module\Watch\WatchModule). This mirrors
         // discoverModules(), which already keys class resolution on manifest name.
         $className = $this->resolveClassName($this->manifestName($modulePath, $name));
 
         // Register a PSR-4 autoloader for this module's namespace before loading,
         // so multi-file modules (including encrypted ones) can reference their own
         // classes. The base namespace is the module FQCN minus its short class name
-        // (e.g. XcVm\Module\Watch), mapped onto $modulePath.
+        // (e.g. Yaxun\Module\Watch), mapped onto $modulePath.
         $baseNamespace = ($nsPos = strrpos($className, '\\')) !== false ? substr($className, 0, $nsPos) : '';
         $this->registerModuleAutoloader($modulePath, $baseNamespace);
 
@@ -186,6 +186,13 @@ class ModuleLoader {
                     return false;
                 }
                 require_once $classFile;
+            }
+
+            if (!class_exists($className, false)) {
+                $legacyClassName = preg_replace('/^Yaxun\\\\/', 'XcVm\\', $className);
+                if (is_string($legacyClassName) && $legacyClassName !== $className && class_exists($legacyClassName, false)) {
+                    @class_alias($legacyClassName, $className);
+                }
             }
 
             if (!class_exists($className, false)) {
@@ -211,12 +218,12 @@ class ModuleLoader {
      * Checks each sub-interface via instanceof so modules can implement
      * only the contracts they need. Core navbar is registered first.
      *
-     * @param \XcVm\Core\Container\ServiceContainer $container Service container for dependency injection.
+     * @param \Yaxun\Core\Container\ServiceContainer $container Service container for dependency injection.
      * @param Router|null $router Optional router for module route registration.
      * @param StreamPipeline|null $pipeline Optional stream pipeline for middleware registration.
      * @return void
      */
-    public function bootAll(\XcVm\Core\Container\ServiceContainer $container, ?Router $router = null, ?StreamPipeline $pipeline = null): void {
+    public function bootAll(\Yaxun\Core\Container\ServiceContainer $container, ?Router $router = null, ?StreamPipeline $pipeline = null): void {
         $navbarRegistry = new NavbarRegistry();
         (new CoreNavbarProvider())->registerNavbar($navbarRegistry);
 
@@ -246,10 +253,10 @@ class ModuleLoader {
      * Only calls registerCommands() on modules implementing CommandProviderInterface.
      * Used in CLI context (console.php).
      *
-     * @param \XcVm\Cli\CommandRegistry $registry Command registry for registering module commands.
+     * @param \Yaxun\Cli\CommandRegistry $registry Command registry for registering module commands.
      * @return void
      */
-    public function registerAllCommands(\XcVm\Cli\CommandRegistry $registry): void {
+    public function registerAllCommands(\Yaxun\Cli\CommandRegistry $registry): void {
         foreach ($this->modules as $name => $module) {
             if (!$module instanceof CommandProviderInterface) {
                 continue;
@@ -307,7 +314,7 @@ class ModuleLoader {
                 continue;
             }
             foreach ($module->getCronEntries() as $expression => $command) {
-                $lines[] = $expression . ' ' . PHP_BIN . ' ' . MAIN_HOME . 'console.php ' . $command . ' # XC_VM';
+                $lines[] = $expression . ' sudo -u xc_vm ' . PHP_BIN . ' ' . MAIN_HOME . 'console.php ' . $command . ' # Yaxun';
             }
         }
         return $lines;
@@ -400,11 +407,11 @@ class ModuleLoader {
      * with their paths and normalized manifest data.
      *
      * @param array           $jsonFiles          Array of full paths to module.json files.
-     * @param \XcVm\Core\Enum\ServerEnvironment $currentEnvironment Current server environment.
+     * @param \Yaxun\Core\Enum\ServerEnvironment $currentEnvironment Current server environment.
      * @return array Associative array of discovered modules: name => [path, manifest].
      * @throws \RuntimeException If manifest has invalid environment value or JSON is malformed.
      */
-    protected function discoverModules(array $jsonFiles, \XcVm\Core\Enum\ServerEnvironment $currentEnvironment): array {
+    protected function discoverModules(array $jsonFiles, \Yaxun\Core\Enum\ServerEnvironment $currentEnvironment): array {
         $discovered = [];
 
         foreach ($jsonFiles as $jsonFile) {
@@ -427,7 +434,7 @@ class ModuleLoader {
             }
 
             if (!in_array($manifest['environment'], ['main', 'lb', 'any'], true)) {
-                throw new \XcVm\Core\Exception\Module\ModuleManifestException("ModuleLoader: invalid environment in module.json for module {$name}");
+                throw new \Yaxun\Core\Exception\Module\ModuleManifestException("ModuleLoader: invalid environment in module.json for module {$name}");
             }
 
             // Filter by environment: skip if module is for different environment (skip lb-only on main, etc)
@@ -461,7 +468,7 @@ class ModuleLoader {
             // Override must be an FQN. If it's a bare class name, build the FQN using convention.
             if (!str_contains($class, '\\')) {
                 $pascal = implode('', array_map('ucfirst', explode('-', $name)));
-                return 'XcVm\\Module\\' . $pascal . '\\' . $class;
+                return 'Yaxun\\Module\\' . $pascal . '\\' . $class;
             }
             return $class;
         }
@@ -470,8 +477,8 @@ class ModuleLoader {
         $parts  = explode('-', $name);
         $pascal = implode('', array_map('ucfirst', $parts));
 
-        // Return fully-qualified class name: XcVm\Module\{Pascal}\{Pascal}Module
-        return 'XcVm\\Module\\' . $pascal . '\\' . $pascal . 'Module';
+        // Return fully-qualified class name: Yaxun\Module\{Pascal}\{Pascal}Module
+        return 'Yaxun\\Module\\' . $pascal . '\\' . $pascal . 'Module';
     }
 
     /**
@@ -503,11 +510,11 @@ class ModuleLoader {
      *
      * Checks SERVER_TYPE constant. Returns LoadBalancer if set to 'lb' (case-insensitive), else Main.
      */
-    protected function getCurrentEnvironment(): \XcVm\Core\Enum\ServerEnvironment {
+    protected function getCurrentEnvironment(): \Yaxun\Core\Enum\ServerEnvironment {
         if (defined('SERVER_TYPE') && strtolower((string) constant('SERVER_TYPE')) === 'lb') {
-            return \XcVm\Core\Enum\ServerEnvironment::LoadBalancer;
+            return \Yaxun\Core\Enum\ServerEnvironment::LoadBalancer;
         }
-        return \XcVm\Core\Enum\ServerEnvironment::Main;
+        return \Yaxun\Core\Enum\ServerEnvironment::Main;
     }
 
     /**
@@ -531,17 +538,17 @@ class ModuleLoader {
         $manifest = json_decode((string) $raw, true);
 
         if (!is_array($manifest)) {
-            throw new \XcVm\Core\Exception\Module\ModuleManifestException("ModuleLoader: invalid JSON in module manifest for module {$name}");
+            throw new \Yaxun\Core\Exception\Module\ModuleManifestException("ModuleLoader: invalid JSON in module manifest for module {$name}");
         }
 
         $normalizeDepArray = function (mixed $raw, string $field) use ($name): array {
             if (!is_array($raw)) {
-                throw new \XcVm\Core\Exception\Module\ModuleManifestException("ModuleLoader: {$field} must be array for module {$name}");
+                throw new \Yaxun\Core\Exception\Module\ModuleManifestException("ModuleLoader: {$field} must be array for module {$name}");
             }
             $result = [];
             foreach ($raw as $dep) {
                 if (!is_string($dep) || trim($dep) === '') {
-                    throw new \XcVm\Core\Exception\Module\ModuleManifestException("ModuleLoader: {$field} names must be non-empty strings for module {$name}");
+                    throw new \Yaxun\Core\Exception\Module\ModuleManifestException("ModuleLoader: {$field} names must be non-empty strings for module {$name}");
                 }
                 $result[] = trim($dep);
             }
@@ -727,12 +734,12 @@ class ModuleLoader {
                 // Currently visiting = cycle detected
                 $cycle = array_slice($stack, array_search($name, $stack, true) ?: 0);
                 $cycle[] = $name;
-                throw new \XcVm\Core\Exception\Module\ModuleCycleException('ModuleLoader: cyclic module dependency detected: ' . implode(' -> ', $cycle));
+                throw new \Yaxun\Core\Exception\Module\ModuleCycleException('ModuleLoader: cyclic module dependency detected: ' . implode(' -> ', $cycle));
             }
         }
 
         if (!isset($discovered[$name])) {
-            throw new \XcVm\Core\Exception\Module\ModuleLoadException("ModuleLoader: unknown module in dependency graph: {$name}");
+            throw new \Yaxun\Core\Exception\Module\ModuleLoadException("ModuleLoader: unknown module in dependency graph: {$name}");
         }
 
         // Mark as currently visiting
@@ -742,7 +749,7 @@ class ModuleLoader {
         // Required dependencies — throw if missing
         foreach ($discovered[$name]['manifest']['dependencies'] as $dependency) {
             if (!isset($discovered[$dependency])) {
-                throw new \XcVm\Core\Exception\Module\ModuleNotFoundException("ModuleLoader: module {$name} requires missing dependency {$dependency}");
+                throw new \Yaxun\Core\Exception\Module\ModuleNotFoundException("ModuleLoader: module {$name} requires missing dependency {$dependency}");
             }
             $this->visitDependencyNode($dependency, $discovered, $state, $order, $stack);
         }
@@ -767,23 +774,23 @@ class ModuleLoader {
      *   1. getEventSubscribers() — legacy array API:
      *        ['EventClass' => callable]  or  ['EventClass' => [callable, $priority]]
      *
-     *   2. #[\XcVm\Core\Events\ListensTo] attribute — declarative PHP 8.1 attribute on public methods:
-     *        #[\XcVm\Core\Events\ListensTo(SomeEvent::class, priority: 10)]
+     *   2. #[\Yaxun\Core\Events\ListensTo] attribute — declarative PHP 8.1 attribute on public methods:
+     *        #[\Yaxun\Core\Events\ListensTo(SomeEvent::class, priority: 10)]
      *        public function onSome(SomeEvent $e): void { ... }
      *
      * Both paths are additive — using one does not disable the other.
      *
-     * If the event class named in a #[\XcVm\Core\Events\ListensTo] attribute does not exist at
+     * If the event class named in a #[\Yaxun\Core\Events\ListensTo] attribute does not exist at
      * registration time the listener is silently skipped (graceful degradation).
      *
      * @param ServiceProviderInterface $module
-     * @param \XcVm\Core\Container\ServiceContainer $container
+     * @param \Yaxun\Core\Container\ServiceContainer $container
      * @return void
      */
-    private function registerEventSubscribers(ServiceProviderInterface $module, \XcVm\Core\Container\ServiceContainer $container): void {
-        // Verify the container holds an actual \XcVm\Core\Events\EventDispatcher instance (not just the class name).
-        // Static calls below route to the same instance via \XcVm\Core\Events\EventDispatcher::getInstance().
-        if (!$container->has('events') || !$container->get('events') instanceof \XcVm\Core\Events\EventDispatcher) {
+    private function registerEventSubscribers(ServiceProviderInterface $module, \Yaxun\Core\Container\ServiceContainer $container): void {
+        // Verify the container holds an actual \Yaxun\Core\Events\EventDispatcher instance (not just the class name).
+        // Static calls below route to the same instance via \Yaxun\Core\Events\EventDispatcher::getInstance().
+        if (!$container->has('events') || !$container->get('events') instanceof \Yaxun\Core\Events\EventDispatcher) {
             return;
         }
 
@@ -792,22 +799,22 @@ class ModuleLoader {
         foreach ($subscribers as $event => $handler) {
             if (is_array($handler) && isset($handler[0]) && is_callable($handler[0])) {
                 // [callable, int $priority] tuple — new PSR-14 style
-                \XcVm\Core\Events\EventDispatcher::listen($event, $handler[0], $handler[1] ?? 0);
+                \Yaxun\Core\Events\EventDispatcher::listen($event, $handler[0], $handler[1] ?? 0);
             } else {
                 // Legacy: string event name or class-string, plain callable
-                \XcVm\Core\Events\EventDispatcher::listen($event, $handler);
+                \Yaxun\Core\Events\EventDispatcher::listen($event, $handler);
             }
         }
 
-        // ── 2. #[\XcVm\Core\Events\ListensTo] attribute scan via Reflection ─────────────────
+        // ── 2. #[\Yaxun\Core\Events\ListensTo] attribute scan via Reflection ─────────────────
         $reflection = new \ReflectionClass($module);
         foreach ($reflection->getMethods(\ReflectionMethod::IS_PUBLIC) as $method) {
-            $attributes = $method->getAttributes(\XcVm\Core\Events\ListensTo::class);
+            $attributes = $method->getAttributes(\Yaxun\Core\Events\ListensTo::class);
             if (empty($attributes)) {
                 continue;
             }
             foreach ($attributes as $attribute) {
-                /** @var \XcVm\Core\Events\ListensTo $listensTo */
+                /** @var \Yaxun\Core\Events\ListensTo $listensTo */
                 $listensTo = $attribute->newInstance();
 
                 // Graceful degradation: skip if the event class is not (yet) loadable.
@@ -815,7 +822,7 @@ class ModuleLoader {
                     continue;
                 }
 
-                \XcVm\Core\Events\EventDispatcher::listen(
+                \Yaxun\Core\Events\EventDispatcher::listen(
                     $listensTo->eventClass,
                     [$module, $method->getName()],
                     $listensTo->priority,
@@ -847,12 +854,12 @@ class ModuleLoader {
     /**
      * Registers a PSR-4 autoloader for a single module's namespace (once per path).
      *
-     * The module's base namespace ({$baseNamespace}, e.g. XcVm\Module\Watch) is
+     * The module's base namespace ({$baseNamespace}, e.g. Yaxun\Module\Watch) is
      * mapped onto its directory ({$modulePath}). The namespace remainder becomes
      * the sub-path, exactly per PSR-4:
      *
-     *   XcVm\Module\Watch\WatchModule          → {modulePath}/WatchModule.php
-     *   XcVm\Module\Watch\Service\WatchService → {modulePath}/Service/WatchService.php
+     *   Yaxun\Module\Watch\WatchModule          → {modulePath}/WatchModule.php
+     *   Yaxun\Module\Watch\Service\WatchService → {modulePath}/Service/WatchService.php
      *
      * Classes outside the module's namespace (global legacy classes, other
      * modules, core) fall through to the next autoloader untouched — no short-name
@@ -870,44 +877,61 @@ class ModuleLoader {
 
         $prefix    = $baseNamespace . '\\';
         $prefixLen = strlen($prefix);
+        $legacyPrefix = (strncmp($prefix, 'Yaxun\\Module\\', 13) === 0)
+            ? 'XcVm\\Module\\' . substr($prefix, 13)
+            : null;
+        $legacyPrefixLen = $legacyPrefix !== null ? strlen($legacyPrefix) : 0;
 
-        spl_autoload_register(function (string $class) use ($modulePath, $prefix, $prefixLen): void {
-            // Only resolve classes under this module's namespace; everything else
-            // falls through to the next autoloader (Composer / legacy scanner).
-            if (strncmp($class, $prefix, $prefixLen) !== 0) {
+        spl_autoload_register(function (string $class) use ($modulePath, $prefix, $prefixLen, $legacyPrefix, $legacyPrefixLen): void {
+            // Resolve classes under Yaxun\Module\* (and legacy XcVm\Module\* fallback)
+            if (strncmp($class, $prefix, $prefixLen) === 0) {
+                $relative = str_replace('\\', '/', substr($class, $prefixLen));
+                $altClass = $legacyPrefix !== null ? $legacyPrefix . substr($class, $prefixLen) : null;
+            } elseif ($legacyPrefix !== null && strncmp($class, $legacyPrefix, $legacyPrefixLen) === 0) {
+                $relative = str_replace('\\', '/', substr($class, $legacyPrefixLen));
+                $altClass = $prefix . substr($class, $legacyPrefixLen);
+            } else {
                 return;
             }
-            $relative = str_replace('\\', '/', substr($class, $prefixLen));
-            $file     = $modulePath . '/' . $relative . '.php';
+            $file = $modulePath . '/' . $relative . '.php';
             if (is_file($file)) {
                 require_once $file;
+                if (
+                    $altClass !== null
+                    && !class_exists($class, false)
+                    && !interface_exists($class, false)
+                    && !trait_exists($class, false)
+                    && (class_exists($altClass, false) || interface_exists($altClass, false) || trait_exists($altClass, false))
+                ) {
+                    @class_alias($altClass, $class);
+                }
             }
         });
     }
 
     /**
-     * Resolve the effective \XcVm\Core\Enum\ModuleState for a module from its overrides entry.
+     * Resolve the effective \Yaxun\Core\Enum\ModuleState for a module from its overrides entry.
      *
      * Reads both the new 'state' key and the legacy 'enabled' bool key so that
      * existing config/modules.php files continue to work without migration.
      *
      * @param string $name Module name or directory name.
-     * @return \XcVm\Core\Enum\ModuleState
+     * @return \Yaxun\Core\Enum\ModuleState
      */
-    private function resolveState(string $name): \XcVm\Core\Enum\ModuleState {
+    private function resolveState(string $name): \Yaxun\Core\Enum\ModuleState {
         $entry = $this->overrides[$name] ?? null;
         if ($entry === null) {
-            return \XcVm\Core\Enum\ModuleState::Enabled;
+            return \Yaxun\Core\Enum\ModuleState::Enabled;
         }
         // New key takes precedence.
         if (isset($entry['state'])) {
-            return \XcVm\Core\Enum\ModuleState::fromRaw($entry['state']);
+            return \Yaxun\Core\Enum\ModuleState::fromRaw($entry['state']);
         }
         // Legacy bool key.
         if (array_key_exists('enabled', $entry)) {
-            return \XcVm\Core\Enum\ModuleState::fromRaw($entry['enabled']);
+            return \Yaxun\Core\Enum\ModuleState::fromRaw($entry['enabled']);
         }
-        return \XcVm\Core\Enum\ModuleState::Enabled;
+        return \Yaxun\Core\Enum\ModuleState::Enabled;
     }
 
     /**

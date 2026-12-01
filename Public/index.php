@@ -1,18 +1,19 @@
 <?php
 
-use XcVm\Core\Http\Router;
-use XcVm\Core\Module\ModuleLoader;
-use XcVm\Infrastructure\Bootstrap\StreamingRequestBootstrap;
-use XcVm\Infrastructure\Bootstrap\WebApiBootstrap;
-use XcVm\Public\Controllers\Admin\AjaxController;
-use XcVm\Public\Controllers\Api\AdminApiController;
-use XcVm\Public\Controllers\Api\Enigma2ApiController;
-use XcVm\Public\Controllers\Api\EpgApiController;
-use XcVm\Public\Controllers\Api\InternalApiController;
-use XcVm\Public\Controllers\Api\PlayerApiController;
-use XcVm\Public\Controllers\Api\PlaylistApiController;
-use XcVm\Public\Controllers\Api\ResellerRestApiController;
-use XcVm\Public\Controllers\Api\XPluginApiController;
+use Yaxun\Core\Http\Router;
+use Yaxun\Core\Module\ModuleLoader;
+use Yaxun\Core\Security\RequestSecurity;
+use Yaxun\Infrastructure\Bootstrap\StreamingRequestBootstrap;
+use Yaxun\Infrastructure\Bootstrap\WebApiBootstrap;
+use Yaxun\Public\Controllers\Admin\AjaxController;
+use Yaxun\Public\Controllers\Api\AdminApiController;
+use Yaxun\Public\Controllers\Api\Enigma2ApiController;
+use Yaxun\Public\Controllers\Api\EpgApiController;
+use Yaxun\Public\Controllers\Api\InternalApiController;
+use Yaxun\Public\Controllers\Api\PlayerApiController;
+use Yaxun\Public\Controllers\Api\PlaylistApiController;
+use Yaxun\Public\Controllers\Api\ResellerRestApiController;
+use Yaxun\Public\Controllers\Api\XPluginApiController;
 
 /**
  * Front Controller — единая точка входа для admin/reseller/player.
@@ -23,10 +24,10 @@ use XcVm\Public\Controllers\Api\XPluginApiController;
  * @see public/routes/admin.php
  * @see bin/nginx/conf/codes/template
  *
- * @package XC_VM_Public
+ * @package Yaxun_Public
  * @author  Divarion_D <https://github.com/Divarion-D>
- * @copyright 2025-2026 Vateron Media
- * @link    https://github.com/Vateron-Media/XC_VM
+ * @copyright 2025-2026 Yaxun
+ * @link    https://github.com/TalaveraSama/fork_xc_vm
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 
@@ -101,7 +102,7 @@ if ($pageName === '') {
 // 3. REST API (access code type 3/4) — dispatch до редиректа и роутера
 if (isset($rawScope) && in_array($rawScope, ['includes/api/admin', 'includes/api/reseller'], true)) {
     require_once MAIN_HOME . 'bootstrap.php';
-    XC_Bootstrap::boot(XC_Bootstrap::CONTEXT_ADMIN);
+    Yaxun_Bootstrap::boot(Yaxun_Bootstrap::CONTEXT_ADMIN);
     if ($rawScope === 'includes/api/admin') {
         $controller = new AdminApiController();
     } else {
@@ -180,6 +181,9 @@ if (isset($rawScope) && $rawScope === 'api' && !empty($_SERVER['XC_API'])) {
 }
 
 // 7. Scope bootstrap — working directory + session/functions files
+RequestSecurity::sendPanelSecurityHeaders();
+RequestSecurity::enforceSameOriginMutation();
+
 $adminDir = ($scope === 'admin') ? MAIN_HOME . 'Public/Views/admin/' : MAIN_HOME . $scope . '/';
 @chdir(is_dir($adminDir) ? $adminDir : MAIN_HOME);
 
@@ -243,7 +247,7 @@ if (in_array($scope, ['admin', 'reseller'], true) && class_exists(ModuleLoader::
     $moduleLoader = new ModuleLoader();
     $router->beginModuleRegistration();
     $moduleLoader->loadAll();
-    $moduleLoader->bootAll(XC_Bootstrap::getContainer(), $router);
+    $moduleLoader->bootAll(Yaxun_Bootstrap::getContainer(), $router);
     $router->endModuleRegistration();
 
     $routeCollisions = $router->drainRouteCollisions();

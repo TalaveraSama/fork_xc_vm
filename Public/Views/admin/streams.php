@@ -1,10 +1,10 @@
 <?php
 
-use XcVm\Core\Auth\Authorization;
-use XcVm\Core\Config\SettingsManager;
-use XcVm\Core\Http\RequestManager;
-use XcVm\Domain\Server\ServerRepository;
-use XcVm\Domain\Stream\CategoryService;
+use Yaxun\Core\Auth\Authorization;
+use Yaxun\Core\Config\SettingsManager;
+use Yaxun\Core\Http\RequestManager;
+use Yaxun\Domain\Server\ServerRepository;
+use Yaxun\Domain\Stream\CategoryService;
 
 echo '<div class="wrapper"';
 

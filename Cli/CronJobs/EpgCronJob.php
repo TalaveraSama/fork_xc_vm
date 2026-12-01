@@ -1,20 +1,20 @@
 <?php
 
-namespace XcVm\Cli\CronJobs;
+namespace Yaxun\Cli\CronJobs;
 
-use XcVm\Cli\CommandInterface;
-use XcVm\Cli\CronTrait;
-use XcVm\Core\Config\SettingsManager;
-use XcVm\Core\Util\ImageUtils;
-use XcVm\Domain\Epg\EPG;
+use Yaxun\Cli\CommandInterface;
+use Yaxun\Cli\CronTrait;
+use Yaxun\Core\Config\SettingsManager;
+use Yaxun\Core\Util\ImageUtils;
+use Yaxun\Domain\Epg\EPG;
 
 /**
  * EpgCronJob — epg cron job
  *
- * @package XC_VM_CLI_CronJobs
+ * @package Yaxun_CLI_CronJobs
  * @author  Divarion_D <https://github.com/Divarion-D>
- * @copyright 2025-2026 Vateron Media
- * @link    https://github.com/Vateron-Media/XC_VM
+ * @copyright 2025-2026 Yaxun
+ * @link    https://github.com/TalaveraSama/fork_xc_vm
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 
@@ -32,7 +32,7 @@ class EpgCronJob implements CommandInterface {
     }
 
     public function execute(array $rArgs): int {
-        if (!$this->assertRunAsXcVm()) {
+        if (!$this->assertRunAsSystemUser()) {
             return 1;
         }
 
@@ -41,7 +41,7 @@ class EpgCronJob implements CommandInterface {
             $rEPGID = intval($rArgs[0]);
         }
 
-        $this->printLog("=== XC_VM[EPG] Process started ===");
+        $this->printLog("=== Yaxun[EPG] Process started ===");
         $this->printLog("Mode: " . ($rEPGID ? "Single EPG ID: $rEPGID" : "Full update"));
 
         set_time_limit(0);
@@ -49,8 +49,8 @@ class EpgCronJob implements CommandInterface {
 
         require MAIN_HOME . 'Core/Parsing/XmlStringStreamer.php';
 
-        shell_exec('kill -9 `ps -ef | grep \'XC_VM\\[EPG\\]\' | grep -v grep | awk \'{print $2}\'`;');
-        cli_set_process_title('XC_VM[EPG]');
+        shell_exec('kill -9 `ps -ef | grep -E \'(Yaxun|XC_VM)\\[EPG\\]\' | grep -v grep | awk \'{print $2}\'`;');
+        cli_set_process_title('Yaxun[EPG]');
 
         global $db;
 

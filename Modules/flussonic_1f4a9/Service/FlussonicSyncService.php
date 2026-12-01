@@ -1,12 +1,12 @@
 <?php
 
-namespace XcVm\Module\Flussonic\Service;
+namespace Yaxun\Module\Flussonic\Service;
 
-use XcVm\Core\Http\ApiClient;
-use XcVm\Domain\Bouquet\BouquetService;
-use XcVm\Domain\Stream\StreamProcess;
-use XcVm\Domain\Stream\StreamRepository;
-use XcVm\Module\Flussonic\Exception\FlussonicApiException;
+use Yaxun\Core\Http\ApiClient;
+use Yaxun\Domain\Bouquet\BouquetService;
+use Yaxun\Domain\Stream\StreamProcess;
+use Yaxun\Domain\Stream\StreamRepository;
+use Yaxun\Module\Flussonic\Exception\FlussonicApiException;
 
 /**
  * FlussonicSyncService — discovery + import pipeline.
@@ -25,12 +25,12 @@ use XcVm\Module\Flussonic\Exception\FlussonicApiException;
  * which is what makes "every stream that appears on the origin shows up in the
  * panel" work unattended.
  *
- * @package XC_VM_Module_Flussonic
+ * @package Yaxun_Module_Flussonic
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 class FlussonicSyncService {
 
-	use \XcVm\Infrastructure\Database\DatabaseAware;
+	use \Yaxun\Infrastructure\Database\DatabaseAware;
 
 	/**
 	 * Sync every enabled server whose interval has elapsed.
@@ -438,11 +438,11 @@ class FlussonicSyncService {
 	}
 
 	/**
-	 * Bind a freshly created stream to the XC_VM streaming servers that should
+	 * Bind a freshly created stream to the Yaxun streaming servers that should
 	 * run it.
 	 *
 	 * @param int   $rStreamID  Panel stream id.
-	 * @param int[] $rServerIDs XC_VM `servers` ids.
+	 * @param int[] $rServerIDs Yaxun `servers` ids.
 	 * @return void
 	 */
 	private static function attachServers(int $rStreamID, array $rServerIDs): void {
@@ -536,7 +536,7 @@ class FlussonicSyncService {
 	}
 
 	/**
-	 * XC_VM streaming servers that should carry the imported channels.
+	 * Yaxun streaming servers that should carry the imported channels.
 	 *
 	 * Falls back to the MAIN server when the Flussonic row has no explicit
 	 * target, so an import is never orphaned without a runner.

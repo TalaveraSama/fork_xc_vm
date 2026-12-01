@@ -1,21 +1,34 @@
-XC_VM **@@VERSION@@** with the **Flussonic** module built in.
+Yaxun **@@VERSION@@** con los módulos **Flussonic**, **Plex**, **Watch** y **Ministra** integrados.
 
-## Cambios en esta version
+## Cambios en esta versión
 
-- **Texto del pie configurable** (menu de usuario -> *Branding* -> campo **Texto del pie**):
-  sustituye el `© 2026 XC_VM Admin Panel. All rights reserved.` del login y el
-  `© 2025-2026 [logo] vX.Y.Z` del pie del panel de administracion, que hasta ahora
-  estaban fijos en el codigo (`Public/Views/admin/login.php` y
-  `Core/Util/AdminHelpers.php`). Si se deja vacio se mantiene el texto original; el logo
-  y la version se siguen mostrando detras del texto propio.
+- **Rebranding integral de código y backend/UI a Yaxun (`Yaxun\`)**:
+  migración completa de los ~690 archivos PHP al namespace PSR-4 `Yaxun\` (con puente de
+  compatibilidad transparente `Core/Runtime/AutoloadBridge.php` para símbolos heredados
+  `XcVm\*` y adaptador `Core/Runtime/NativeRuntime.php` para `xcvm_core.so`), clase de
+  arranque `Yaxun_Bootstrap`, constante `YAXUN_VERSION`, daemons/crons `Yaxun[...]` con
+  detección dual en caliente, cabeceras `X-Yaxun-Detect` / `X-Yaxun-Prebuffer`, objeto JS
+  `window.Yaxun`, los 7 idiomas (`resources/langs/*.ini`), nuevos logotipos vectoriales
+  RGBA **YAXUN** + `favicon.ico` en `admin`, `reseller` y `player`, y paquete instalable
+  `Yaxun.zip` y `xc_vm.tar.gz`.
+- **Auditoría y endurecimiento integral de seguridad del panel**:
+  `Core/Security/RequestSecurity.php` (cookies `HttpOnly` + `SameSite=Lax` + `Secure`,
+  regeneración de sesión post-login, protección Same-Origin anti-CSRF en mutaciones,
+  cabeceras `X-Frame-Options: SAMEORIGIN` / `nosniff` / `Referrer-Policy` y saneado anti
+  *Open Redirect*), corrección de SQL en `BruteforceGuard`, bloqueo de `setup?update=1`
+  sin autenticación, desactivación por defecto de `run_query` en Admin API, comparación
+  `hash_equals` y protección anti-*path traversal* en `InternalApiController`, escapado de
+  comandos shell (`escapeshellarg` / `subprocess.run`), eliminación de telemetría externa
+  (`xcvm.tech`), `TLSv1.2`/`TLSv1.3` y `server_tokens off` en Nginx.
+
 ## Install
 
 ```bash
 sudo apt update && sudo apt full-upgrade -y
 sudo apt install -y curl wget python3 unzip
 
-# download XC_VM.zip from this release, then:
-unzip XC_VM.zip
+# download Yaxun.zip from this release, then:
+unzip Yaxun.zip
 sudo python3 install
 ```
 
@@ -142,7 +155,7 @@ Two tables are added, `flussonic_servers` and `flussonic_streams`. Uninstalling
 drops them; channels already imported stay, as ordinary panel streams.
 
 The module is also attached to the repository as a standalone
-`flussonic_1.0.0.zip` for **Modules → Upload module** on an existing panel.
+`flussonic_1.0.2.zip` for **Modules → Upload module** on an existing panel.
 
 ## A clean install, not a clone
 

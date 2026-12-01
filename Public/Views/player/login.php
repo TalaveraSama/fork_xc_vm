@@ -9,7 +9,7 @@
 	<link rel="stylesheet" href="css/main.css">
 	<link rel="shortcut icon" href="img/favicon.ico">
 	<title><?php 
-use XcVm\Core\Config\SettingsManager;
+use Yaxun\Core\Config\SettingsManager;
 
 echo SettingsManager::getAll()['server_name']; ?></title>
 </head>

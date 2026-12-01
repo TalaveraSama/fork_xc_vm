@@ -1,6 +1,6 @@
 <?php
 
-use XcVm\Infrastructure\Bootstrap\StreamingRequestBootstrap;
+use Yaxun\Infrastructure\Bootstrap\StreamingRequestBootstrap;
 
 /**
  * Stream gateway endpoint.
@@ -9,7 +9,7 @@ use XcVm\Infrastructure\Bootstrap\StreamingRequestBootstrap;
  * Calls StreamingRequestBootstrap::init() for flood check, settings,
  * host verification and DB bootstrap, then delegates to the handler.
  *
- * @package XC_VM_Public_Stream
+ * @package Yaxun_Public_Stream
  */
 
 if (!defined('MAIN_HOME')) {

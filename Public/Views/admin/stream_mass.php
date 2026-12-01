@@ -1,9 +1,9 @@
 <?php
 
-use XcVm\Core\Config\SettingsManager;
-use XcVm\Core\Http\RequestManager;
-use XcVm\Domain\Bouquet\BouquetService;
-use XcVm\Domain\Server\ServerRepository;
+use Yaxun\Core\Config\SettingsManager;
+use Yaxun\Core\Http\RequestManager;
+use Yaxun\Domain\Bouquet\BouquetService;
+use Yaxun\Domain\Server\ServerRepository;
 
 $isAjax = !empty($_SERVER['HTTP_X_REQUESTED_WITH']) &&
     strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) === 'xmlhttprequest';

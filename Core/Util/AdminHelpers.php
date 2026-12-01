@@ -1,11 +1,11 @@
 <?php
 
-namespace XcVm\Core\Util;
+namespace Yaxun\Core\Util;
 
-use XcVm\Core\Config\SettingsManager;
-use XcVm\Core\Http\RequestManager;
-use XcVm\Core\Http\Response;
-use XcVm\Core\Validation\InputValidator;
+use Yaxun\Core\Config\SettingsManager;
+use Yaxun\Core\Http\RequestManager;
+use Yaxun\Core\Http\Response;
+use Yaxun\Core\Validation\InputValidator;
 
 /*
  * \XC_VM — Утилитарные функции
@@ -109,14 +109,14 @@ class AdminHelpers {
 	}
 
 	/**
-	 * Find the nearest value in an array (delegates to \XcVm\Domain\Stream\StreamSorter::getNearest()).
+	 * Find the nearest value in an array (delegates to \Yaxun\Domain\Stream\StreamSorter::getNearest()).
 	 *
 	 * @param array     $arr    Values to search.
 	 * @param int|float $search Target value.
 	 * @return mixed The nearest value.
 	 */
 	public static function getNearest($arr, $search) {
-		return \XcVm\Domain\Stream\StreamSorter::getNearest($arr, $search);
+		return \Yaxun\Domain\Stream\StreamSorter::getNearest($arr, $search);
 	}
 
 	/**
@@ -223,14 +223,18 @@ class AdminHelpers {
 
 		// Texto de pie configurable desde Ajustes -> Branding. Si esta definido se
 		// usa tal cual (con el logo y la version detras); si no, el de siempre.
-		$rFooterText = trim((string) \XcVm\Domain\Branding\BrandingService::get('footer_text', ''));
-		$rLogo = "<img height='20px' style='padding-left: 10px; padding-right: 10px; margin-top: -2px;' src='./" . \XcVm\Domain\Branding\BrandingService::asset('logo_topbar') . "' />";
+		$rFooterText = trim((string) \Yaxun\Domain\Branding\BrandingService::get('footer_text', ''));
+		$rLogoAsset = \Yaxun\Domain\Branding\BrandingService::asset('logo_topbar');
+		$rLogoSrc = (preg_match('#^https?://#i', $rLogoAsset) || strpos($rLogoAsset, '//') === 0 || strpos($rLogoAsset, '/') === 0)
+			? $rLogoAsset
+			: './' . $rLogoAsset;
+		$rLogo = "<img height='20px' style='padding-left: 10px; padding-right: 10px; margin-top: -2px;' src='" . htmlspecialchars($rLogoSrc, ENT_QUOTES) . "' />";
 
 		if ($rFooterText !== '') {
-			return htmlspecialchars($rFooterText, ENT_QUOTES) . ' ' . $rLogo . ' v' . XC_VM_VERSION;
+			return htmlspecialchars($rFooterText, ENT_QUOTES) . ' ' . $rLogo . ' v' . YAXUN_VERSION;
 		}
 
-		return "&copy; {$yearRange} {$rLogo} v" . XC_VM_VERSION;
+		return "&copy; {$yearRange} {$rLogo} v" . YAXUN_VERSION;
 	}
 
 	/**

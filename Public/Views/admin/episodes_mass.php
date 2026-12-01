@@ -1,7 +1,7 @@
 <div class="wrapper boxed-layout-xl" <?php 
-use XcVm\Core\Config\SettingsManager;
-use XcVm\Domain\Server\ServerRepository;
-use XcVm\Domain\Stream\StreamConfigRepository;
+use Yaxun\Core\Config\SettingsManager;
+use Yaxun\Domain\Server\ServerRepository;
+use Yaxun\Domain\Stream\StreamConfigRepository;
 
 if (!empty($_SERVER['HTTP_X_REQUESTED_WITH']) && strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) == 'xmlhttprequest') echo 'style="display: none;"' ?>>
     <div class="container-fluid">

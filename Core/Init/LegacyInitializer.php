@@ -1,23 +1,23 @@
 <?php
 
-namespace XcVm\Core\Init;
+namespace Yaxun\Core\Init;
 
-use XcVm\Core\Cache\FileCache;
-use XcVm\Core\Config\ConfigReader;
-use XcVm\Core\Config\SettingsManager;
-use XcVm\Core\Config\SettingsRepository;
-use XcVm\Core\Container\ServiceContainer;
-use XcVm\Core\Http\Request;
-use XcVm\Core\Http\RequestManager;
-use XcVm\Core\Validation\InputValidator;
+use Yaxun\Core\Cache\FileCache;
+use Yaxun\Core\Config\ConfigReader;
+use Yaxun\Core\Config\SettingsManager;
+use Yaxun\Core\Config\SettingsRepository;
+use Yaxun\Core\Container\ServiceContainer;
+use Yaxun\Core\Http\Request;
+use Yaxun\Core\Http\RequestManager;
+use Yaxun\Core\Validation\InputValidator;
 
 /**
  * LegacyInitializer — legacy initializer
  *
- * @package XC_VM_Core_Init
+ * @package Yaxun_Core_Init
  * @author  Divarion_D <https://github.com/Divarion-D>
- * @copyright 2025-2026 Vateron Media
- * @link    https://github.com/Vateron-Media/XC_VM
+ * @copyright 2025-2026 Yaxun
+ * @link    https://github.com/TalaveraSama/fork_xc_vm
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 
@@ -67,10 +67,10 @@ class LegacyInitializer {
 			SettingsManager::update('on_demand_wait_time', 15);
 		}
 
-		\XcVm\Streaming\Codec\FfmpegPaths::resolve(SettingsManager::get('ffmpeg_cpu'));
+		\Yaxun\Streaming\Codec\FfmpegPaths::resolve(SettingsManager::get('ffmpeg_cpu'));
 
 		if (!$rUseCache) {
-			\XcVm\Domain\Server\ServerRepository::getAll();
+			\Yaxun\Domain\Server\ServerRepository::getAll();
 			self::generateCron();
 		}
 
@@ -94,7 +94,7 @@ class LegacyInitializer {
 		$rJobs = array();
 		$db->query('SELECT * FROM `crontab` WHERE `enabled` = 1;');
 		foreach ($db->get_rows() as $rRow) {
-			$rJobs[] = $rRow['time'] . ' ' . PHP_BIN . ' ' . MAIN_HOME . 'console.php cron:' . $rRow['filename'] . ' # \XC_VM';
+			$rJobs[] = $rRow['time'] . ' ' . PHP_BIN . ' ' . MAIN_HOME . 'console.php cron:' . $rRow['filename'] . ' # Yaxun';
 		}
 
 		shell_exec('crontab -r');
@@ -139,7 +139,7 @@ class LegacyInitializer {
 		}
 
 		if (!$GLOBALS['rSettings']) {
-			$GLOBALS['rSettings'] = \XcVm\Infrastructure\Cache\CacheReader::get('settings');
+			$GLOBALS['rSettings'] = \Yaxun\Infrastructure\Cache\CacheReader::get('settings');
 		}
 
 		if (!empty($GLOBALS['rSettings']['default_timezone'])) {
@@ -150,31 +150,31 @@ class LegacyInitializer {
 			$GLOBALS['rSettings']['on_demand_wait_time'] = 15;
 		}
 
-		\XcVm\Streaming\Codec\FfmpegPaths::resolve($GLOBALS['rSettings']['ffmpeg_cpu']);
+		\Yaxun\Streaming\Codec\FfmpegPaths::resolve($GLOBALS['rSettings']['ffmpeg_cpu']);
 
-		$GLOBALS['rCached'] = \XcVm\Infrastructure\Cache\CacheReader::isReady($GLOBALS['rSettings']);
-		$GLOBALS['rServers'] = \XcVm\Infrastructure\Cache\CacheReader::get('servers');
-		$GLOBALS['rBlockedUA'] = \XcVm\Infrastructure\Cache\CacheReader::get('blocked_ua');
-		$GLOBALS['rBlockedISP'] = \XcVm\Infrastructure\Cache\CacheReader::get('blocked_isp');
-		$GLOBALS['rBlockedIPs'] = \XcVm\Infrastructure\Cache\CacheReader::get('blocked_ips');
-		$GLOBALS['rBlockedServers'] = \XcVm\Infrastructure\Cache\CacheReader::get('blocked_servers');
-		$GLOBALS['rAllowedIPs'] = \XcVm\Infrastructure\Cache\CacheReader::get('allowed_ips');
-		$GLOBALS['rProxies'] = \XcVm\Infrastructure\Cache\CacheReader::get('proxy_servers');
-		$GLOBALS['rBouquets'] = \XcVm\Infrastructure\Cache\CacheReader::get('bouquets') ?: array();
+		$GLOBALS['rCached'] = \Yaxun\Infrastructure\Cache\CacheReader::isReady($GLOBALS['rSettings']);
+		$GLOBALS['rServers'] = \Yaxun\Infrastructure\Cache\CacheReader::get('servers');
+		$GLOBALS['rBlockedUA'] = \Yaxun\Infrastructure\Cache\CacheReader::get('blocked_ua');
+		$GLOBALS['rBlockedISP'] = \Yaxun\Infrastructure\Cache\CacheReader::get('blocked_isp');
+		$GLOBALS['rBlockedIPs'] = \Yaxun\Infrastructure\Cache\CacheReader::get('blocked_ips');
+		$GLOBALS['rBlockedServers'] = \Yaxun\Infrastructure\Cache\CacheReader::get('blocked_servers');
+		$GLOBALS['rAllowedIPs'] = \Yaxun\Infrastructure\Cache\CacheReader::get('allowed_ips');
+		$GLOBALS['rProxies'] = \Yaxun\Infrastructure\Cache\CacheReader::get('proxy_servers');
+		$GLOBALS['rBouquets'] = \Yaxun\Infrastructure\Cache\CacheReader::get('bouquets') ?: array();
 		$GLOBALS['rSegmentSettings'] = array(
 			'seg_time' => intval($GLOBALS['rSettings']['seg_time']),
 			'seg_list_size' => intval($GLOBALS['rSettings']['seg_list_size'])
 		);
-		\XcVm\Infrastructure\Database\DatabaseFactory::connect();
+		\Yaxun\Infrastructure\Database\DatabaseFactory::connect();
 
 		// Синхронизация singleton-менеджеров для классов, мигрированных с CU
 		SettingsManager::set($GLOBALS['rSettings']);
 		RequestManager::set($GLOBALS['rRequest']);
 
 		// FFmpeg paths — export to globals (streaming context)
-		$GLOBALS['rFFPROBE']    = \XcVm\Streaming\Codec\FfmpegPaths::probe();
-		$GLOBALS['rFFMPEG_CPU']     = \XcVm\Streaming\Codec\FfmpegPaths::cpu();
-		$GLOBALS['rFFMPEG_GPU'] = \XcVm\Streaming\Codec\FfmpegPaths::gpu();
+		$GLOBALS['rFFPROBE']    = \Yaxun\Streaming\Codec\FfmpegPaths::probe();
+		$GLOBALS['rFFMPEG_CPU']     = \Yaxun\Streaming\Codec\FfmpegPaths::cpu();
+		$GLOBALS['rFFMPEG_GPU'] = \Yaxun\Streaming\Codec\FfmpegPaths::gpu();
 
 		self::syncStreamingContainer();
 	}
@@ -187,10 +187,10 @@ class LegacyInitializer {
 	public static function exportGlobals(): void {
 		$GLOBALS['rSettings']   = SettingsManager::getAll();
 		$GLOBALS['rRequest']    = RequestManager::getAll();
-		$GLOBALS['rServers']    = \XcVm\Domain\Server\ServerRepository::getAll();
-		$GLOBALS['rFFPROBE']    = \XcVm\Streaming\Codec\FfmpegPaths::probe();
-		$GLOBALS['rFFMPEG_CPU']     = \XcVm\Streaming\Codec\FfmpegPaths::cpu();
-		$GLOBALS['rFFMPEG_GPU'] = \XcVm\Streaming\Codec\FfmpegPaths::gpu();
+		$GLOBALS['rServers']    = \Yaxun\Domain\Server\ServerRepository::getAll();
+		$GLOBALS['rFFPROBE']    = \Yaxun\Streaming\Codec\FfmpegPaths::probe();
+		$GLOBALS['rFFMPEG_CPU']     = \Yaxun\Streaming\Codec\FfmpegPaths::cpu();
+		$GLOBALS['rFFMPEG_GPU'] = \Yaxun\Streaming\Codec\FfmpegPaths::gpu();
 	}
 
 	/**
@@ -203,9 +203,9 @@ class LegacyInitializer {
 		$rContainer->set('core.request', RequestManager::getAll());
 		$rContainer->set('core.config', ConfigReader::getAll());
 		$rContainer->set('core.settings', SettingsManager::getAll());
-		$rContainer->set('core.servers', \XcVm\Domain\Server\ServerRepository::getAll());
-		$rContainer->set('core.bouquets', \XcVm\Domain\Bouquet\BouquetService::getAll());
-		$rContainer->set('core.categories', \XcVm\Domain\Stream\CategoryService::getFromDatabase());
+		$rContainer->set('core.servers', \Yaxun\Domain\Server\ServerRepository::getAll());
+		$rContainer->set('core.bouquets', \Yaxun\Domain\Bouquet\BouquetService::getAll());
+		$rContainer->set('core.categories', \Yaxun\Domain\Stream\CategoryService::getFromDatabase());
 	}
 
 	/**

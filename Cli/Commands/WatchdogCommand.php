@@ -1,24 +1,24 @@
 <?php
 
-namespace XcVm\Cli\Commands;
+namespace Yaxun\Cli\Commands;
 
-use XcVm\Cli\CommandInterface;
-use XcVm\Cli\DaemonTrait;
-use XcVm\Core\Config\SettingsManager;
-use XcVm\Core\Config\SettingsRepository;
-use XcVm\Core\Process\ProcessManager;
-use XcVm\Core\Util\SystemInfo;
-use XcVm\Domain\Server\ServerRepository;
-use XcVm\Domain\Stream\ConnectionTracker;
-use XcVm\Infrastructure\Redis\RedisManager;
+use Yaxun\Cli\CommandInterface;
+use Yaxun\Cli\DaemonTrait;
+use Yaxun\Core\Config\SettingsManager;
+use Yaxun\Core\Config\SettingsRepository;
+use Yaxun\Core\Process\ProcessManager;
+use Yaxun\Core\Util\SystemInfo;
+use Yaxun\Domain\Server\ServerRepository;
+use Yaxun\Domain\Stream\ConnectionTracker;
+use Yaxun\Infrastructure\Redis\RedisManager;
 
 /**
  * WatchdogCommand — watchdog command
  *
- * @package XC_VM_CLI_Commands
+ * @package Yaxun_CLI_Commands
  * @author  Divarion_D <https://github.com/Divarion-D>
- * @copyright 2025-2026 Vateron Media
- * @link    https://github.com/Vateron-Media/XC_VM
+ * @copyright 2025-2026 Yaxun
+ * @link    https://github.com/TalaveraSama/fork_xc_vm
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 
@@ -36,7 +36,7 @@ class WatchdogCommand implements CommandInterface {
 	}
 
 	public function execute(array $rArgs): int {
-		if (!$this->assertRunAsXcVm()) {
+		if (!$this->assertRunAsSystemUser()) {
 			return 1;
 		}
 		if (!$this->acquireDaemonLock('watchdog')) {
@@ -46,9 +46,9 @@ class WatchdogCommand implements CommandInterface {
 		global $db;
 
 		echo "Start watchdog\n";
-		$this->setProcessTitle('XC_VM[Watchdog]');
+		$this->setProcessTitle('Yaxun[Watchdog]');
 		$this->killStaleProcesses('console.php watchdog');
-		$this->killStaleProcesses('XC_VM\\[Watchdog\\]');
+		$this->killStaleProcesses('(Yaxun|XC_VM)\\[Watchdog\\]');
 		$this->initDaemonMD5();
 		$this->initRedisIfEnabled();
 

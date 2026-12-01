@@ -1,6 +1,6 @@
 <?php
 
-namespace XcVm\Core\Config;
+namespace Yaxun\Core\Config;
 
 /**
  * Доступ к серверным параметрам (singleton-кеш)
@@ -13,10 +13,10 @@ namespace XcVm\Core\Config;
  * Учётные данные БД и Redis расширение никогда не возвращает в PHP;
  * для подключений используйте \XC_VM::db_connect() / \XC_VM::redis_connect().
  *
- * @package XC_VM_Core_Config
+ * @package Yaxun_Core_Config
  * @author  Divarion_D <https://github.com/Divarion-D>
- * @copyright 2025-2026 Vateron Media
- * @link    https://github.com/Vateron-Media/XC_VM
+ * @copyright 2025-2026 Yaxun
+ * @link    https://github.com/TalaveraSama/fork_xc_vm
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 
@@ -28,8 +28,7 @@ class ConfigReader {
 	 */
 	public static function getAll(): array {
 		if (self::$config === null) {
-			$result = \XC_VM::config_server();
-			self::$config = is_array($result) ? $result : [];
+			self::$config = \Yaxun\Core\Runtime\NativeRuntime::configServer();
 		}
 		return self::$config;
 	}

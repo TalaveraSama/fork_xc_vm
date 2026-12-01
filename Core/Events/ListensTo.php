@@ -1,7 +1,7 @@
 <?php
 
 declare(strict_types=1);
-namespace XcVm\Core\Events;
+namespace Yaxun\Core\Events;
 
 /**
  * Declarative listener registration via PHP 8.1 attribute.
@@ -26,10 +26,10 @@ namespace XcVm\Core\Events;
  *   #[ListensTo(StreamStoppedEvent::class)]
  *   public function onStreamChange(object $event): void { ... }
  *
- * @package XC_VM_Core_Events
+ * @package Yaxun_Core_Events
  * @author  Divarion_D <https://github.com/Divarion-D>
- * @copyright 2025-2026 Vateron Media
- * @link    https://github.com/Vateron-Media/XC_VM
+ * @copyright 2025-2026 Yaxun
+ * @link    https://github.com/TalaveraSama/fork_xc_vm
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 #[\Attribute(\Attribute::TARGET_METHOD | \Attribute::IS_REPEATABLE)]

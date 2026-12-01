@@ -1,17 +1,17 @@
 <?php
 
-namespace XcVm\Cli\Commands;
+namespace Yaxun\Cli\Commands;
 
-use XcVm\Cli\CommandInterface;
-use XcVm\Core\Config\SettingsManager;
-use XcVm\Core\Config\SettingsRepository;
-use XcVm\Core\Diagnostics\DiagnosticsService;
-use XcVm\Core\Process\ProcessManager;
-use XcVm\Core\Util\StreamUtils;
-use XcVm\Domain\Server\ServerRepository;
-use XcVm\Domain\Stream\StreamProcess;
-use XcVm\Domain\Stream\StreamSorter;
-use XcVm\Streaming\Codec\FFprobeRunner;
+use Yaxun\Cli\CommandInterface;
+use Yaxun\Core\Config\SettingsManager;
+use Yaxun\Core\Config\SettingsRepository;
+use Yaxun\Core\Diagnostics\DiagnosticsService;
+use Yaxun\Core\Process\ProcessManager;
+use Yaxun\Core\Util\StreamUtils;
+use Yaxun\Domain\Server\ServerRepository;
+use Yaxun\Domain\Stream\StreamProcess;
+use Yaxun\Domain\Stream\StreamSorter;
+use Yaxun\Streaming\Codec\FFprobeRunner;
 
 /**
  * `monitor <stream_id> [restart]` — the per-stream watchdog.
@@ -25,10 +25,10 @@ use XcVm\Streaming\Codec\FFprobeRunner;
  * Once an obfuscated goto/label state machine; since untangled into structured
  * while-loops backed by the small probe/codec/fps helpers at the bottom.
  *
- * @package XC_VM_CLI_Commands
+ * @package Yaxun_CLI_Commands
  * @author  Divarion_D <https://github.com/Divarion-D>
- * @copyright 2025-2026 Vateron Media
- * @link    https://github.com/Vateron-Media/XC_VM
+ * @copyright 2025-2026 Yaxun
+ * @link    https://github.com/TalaveraSama/fork_xc_vm
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 
@@ -57,7 +57,7 @@ class MonitorCommand implements CommandInterface {
 	 */
 	public function execute(array $rArgs): int {
 		if (posix_getpwuid(posix_geteuid())['name'] != 'xc_vm') {
-			echo "Please run as \XC_VM!\n";
+			echo "Please run as the Yaxun service user (xc_vm)!\n";
 			return 1;
 		}
 
@@ -72,7 +72,7 @@ class MonitorCommand implements CommandInterface {
 
 		$this->checkRunning($rStreamID);
 		set_time_limit(0);
-		cli_set_process_title('XC_VM[' . $rStreamID . ']');
+		cli_set_process_title('Yaxun[' . $rStreamID . ']');
 
 		$db->query('SELECT * FROM `streams` t1 INNER JOIN `streams_servers` t2 ON t2.stream_id = t1.id AND t2.server_id = ? WHERE t1.id = ?', SERVER_ID, $rStreamID);
 		if ($db->num_rows() <= 0) {
@@ -130,7 +130,7 @@ class MonitorCommand implements CommandInterface {
 				}
 				shell_exec('rm -f ' . STREAMS_PATH . intval($rStreamID) . '_*');
 				file_put_contents(STREAMS_PATH . $rStreamID . '_.monitor', getmypid());
-				if ($rDelay && ProcessManager::isNamedProcessRunning($rDelayPID, 'XC_VMDelay', $rStreamID) && is_numeric($rDelayPID) && $rDelayPID > 0) {
+				if ($rDelay && ProcessManager::isNamedProcessRunning($rDelayPID, 'YaxunDelay', $rStreamID) && is_numeric($rDelayPID) && $rDelayPID > 0) {
 					shell_exec('kill -9 ' . intval($rDelayPID));
 				}
 				usleep(50000);
@@ -289,7 +289,7 @@ class MonitorCommand implements CommandInterface {
 						}
 						unlink(SIGNALS_TMP_PATH . $rStreamID . '.force');
 					}
-					if (($rDelay && ($rStreamInfo['delay_available_at'] <= time()) && !ProcessManager::isNamedProcessRunning($rDelayPID, 'XC_VMDelay', $rStreamID))) {
+					if (($rDelay && ($rStreamInfo['delay_available_at'] <= time()) && !ProcessManager::isNamedProcessRunning($rDelayPID, 'YaxunDelay', $rStreamID))) {
 						echo "Start Delay\n";
 						StreamProcess::streamLog($rStreamID, SERVER_ID, 'DELAY_START');
 						$rDelayPID = intval(shell_exec(PHP_BIN . ' ' . MAIN_HOME . 'console.php delay ' . intval($rStreamID) . ' ' . intval($rStreamInfo['delay_minutes']) . ' >/dev/null 2>/dev/null & echo $!'));
@@ -309,7 +309,7 @@ class MonitorCommand implements CommandInterface {
 				}
 				usleep(50000);
 			}
-			if (ProcessManager::isNamedProcessRunning($rDelayPID, 'XC_VMDelay', $rStreamID)) {
+			if (ProcessManager::isNamedProcessRunning($rDelayPID, 'YaxunDelay', $rStreamID)) {
 				echo "Killing stream delay...\n";
 				if ((is_numeric($rDelayPID) && (0 < $rDelayPID))) {
 					shell_exec('kill -9 ' . intval($rDelayPID));
@@ -588,11 +588,11 @@ class MonitorCommand implements CommandInterface {
 		}
 
 		if (empty($rPID)) {
-			shell_exec("ps -ef | grep 'XC_VM\\[" . intval($rStreamID) . "\\]' | grep -v grep | awk '{print \$2}' | xargs -r kill -9 2>/dev/null");
+			shell_exec("ps -ef | grep -E '(Yaxun|XC_VM)\\[" . intval($rStreamID) . "\\]' | grep -v grep | awk '{print \$2}' | xargs -r kill -9 2>/dev/null");
 		} else {
 			if (file_exists('/proc/' . $rPID)) {
 				$rCommand = trim(file_get_contents('/proc/' . $rPID . '/cmdline'));
-				if ($rCommand == 'XC_VM[' . $rStreamID . ']' && is_numeric($rPID) && $rPID > 0) {
+				if (in_array($rCommand, array('Yaxun[' . $rStreamID . ']', 'XC_VM[' . $rStreamID . ']'), true) && is_numeric($rPID) && $rPID > 0) {
 					posix_kill($rPID, 9);
 				}
 			}

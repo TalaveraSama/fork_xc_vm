@@ -78,7 +78,7 @@ jobs:
           ALLOW_UPSTREAM: ${{ github.event.inputs.allow_upstream_base || 'false' }}
         run: |
           set -euo pipefail
-          version=$(sed -nE "s/.*define\('XC_VM_VERSION', *'([^']+)'\).*/\1/p" \
+          version=$(sed -nE "s/.*define\('(YAXUN|XC_VM)_VERSION', *'([^']+)'\).*/\2/p" \
                     Core/Config/AppConfig.php | head -1)
           echo "panel version $version"
           echo "panel_version=$version" >> "$GITHUB_OUTPUT"
@@ -101,31 +101,52 @@ jobs:
           # for: a release whose runtime layer came from Vateron-Media is a
           # release that still depends on them, and the old order fell through
           # to upstream silently, so nothing on the release page said so.
-          if gh release download "base-$version" --repo "$GITHUB_REPOSITORY" \
-               --pattern 'xc_vm.tar.gz' --dir "$RUNNER_TEMP" 2>/dev/null; then
-            echo "args=--base-tar $RUNNER_TEMP/xc_vm.tar.gz" >> "$GITHUB_OUTPUT"
-            echo "origin=$GITHUB_REPOSITORY @ base-$version" >> "$GITHUB_OUTPUT"
-            echo "base archive from this fork: base-$version"
-            # Which upstream version that layer was taken from -- not always
-            # $version, since this fork's numbering can run ahead. Base releases
-            # made before this file existed get the old assumption, which is
-            # exactly what they were built on.
-            gh release download "base-$version" --repo "$GITHUB_REPOSITORY" \
-              --pattern 'upstream-tag.txt' --dir "$RUNNER_TEMP" 2>/dev/null || true
-            if [ -s "$RUNNER_TEMP/upstream-tag.txt" ]; then
-              up=$(tr -d '\r\n' < "$RUNNER_TEMP/upstream-tag.txt")
-            else
-              # Base releases predating that asset. Ask the manifest rather
-              # than assuming $version: the two are different facts, and
-              # upstream's 2.4.x tags exist as prereleases, so the assumption
-              # would credit a tree nobody built against.
-              up=$(grep -vE '^[[:space:]]*(#|$)' .github/upstream-base.txt 2>/dev/null \
-                   | head -1 | tr -d '[:space:]' || true)
-              [ -n "$up" ] || up="$version"
-            fi
-            echo "upstream_version=$up" >> "$GITHUB_OUTPUT"
-            ls -la "$RUNNER_TEMP/xc_vm.tar.gz"; exit 0
+          manifest_up=$(grep -vE '^[[:space:]]*(#|$)' .github/upstream-base.txt 2>/dev/null \
+                        | head -1 | tr -d '[:space:]' || true)
+
+          base_candidates="base-$version"
+          if [ -n "$manifest_up" ] && [ "base-$manifest_up" != "base-$version" ]; then
+            base_candidates="$base_candidates base-$manifest_up"
           fi
+          # Also consider recent base-* mirrors in this repo whose upstream-tag.txt
+          # matches .github/upstream-base.txt so patch bumps (e.g. 2.7.17 -> 2.7.18)
+          # reuse the already-mirrored 2.3.9 layer without touching upstream.
+          if [ -n "$manifest_up" ]; then
+            extra_bases=$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" \
+              --jq '.[] | select((.draft | not) and (.tag_name | startswith("base-"))) | .tag_name' 2>/dev/null || true)
+            for btag in $extra_bases; do
+              case " $base_candidates " in *" $btag "*) continue ;; esac
+              base_candidates="$base_candidates $btag"
+            done
+          fi
+
+          for btag in $base_candidates; do
+            rm -f "$RUNNER_TEMP/xc_vm.tar.gz" "$RUNNER_TEMP/upstream-tag.txt"
+            if [ "$btag" != "base-$version" ] && [ -n "$manifest_up" ]; then
+              gh release download "$btag" --repo "$GITHUB_REPOSITORY" \
+                --pattern 'upstream-tag.txt' --dir "$RUNNER_TEMP" 2>/dev/null || continue
+              [ -s "$RUNNER_TEMP/upstream-tag.txt" ] || continue
+              cand_up=$(tr -d '\r\n' < "$RUNNER_TEMP/upstream-tag.txt")
+              [ "$cand_up" = "$manifest_up" ] || continue
+            fi
+            if gh release download "$btag" --repo "$GITHUB_REPOSITORY" \
+                 --pattern 'xc_vm.tar.gz' --dir "$RUNNER_TEMP" 2>/dev/null; then
+              echo "args=--base-tar $RUNNER_TEMP/xc_vm.tar.gz" >> "$GITHUB_OUTPUT"
+              echo "origin=$GITHUB_REPOSITORY @ $btag" >> "$GITHUB_OUTPUT"
+              echo "base archive from this fork: $btag"
+              if [ ! -s "$RUNNER_TEMP/upstream-tag.txt" ]; then
+                gh release download "$btag" --repo "$GITHUB_REPOSITORY" \
+                  --pattern 'upstream-tag.txt' --dir "$RUNNER_TEMP" 2>/dev/null || true
+              fi
+              if [ -s "$RUNNER_TEMP/upstream-tag.txt" ]; then
+                up=$(tr -d '\r\n' < "$RUNNER_TEMP/upstream-tag.txt")
+              else
+                up="${manifest_up:-$version}"
+              fi
+              echo "upstream_version=$up" >> "$GITHUB_OUTPUT"
+              ls -la "$RUNNER_TEMP/xc_vm.tar.gz"; exit 0
+            fi
+          done
 
           if [ "$ALLOW_UPSTREAM" != "true" ]; then
             echo "::error::no base layer in $GITHUB_REPOSITORY (release base-$version with xc_vm.tar.gz)."
@@ -158,42 +179,24 @@ jobs:
       # is precisely the guard that is supposed to stop a SyntaxError reaching
       # someone's server. Hence the counts and the two hard failures below --
       # an empty file set, or a manifest entry missing from the tree.
-      - name: Lint the PHP this fork owns
+      - name: Lint Yaxun PHP & language files
         run: |
           set -euo pipefail
           php -v
 
-          manifest=.github/patched-upstream-files.txt
-          [ -f "$manifest" ] || { echo "::error::missing $manifest"; exit 1; }
-
-          entries=0
-          missing=0
           files=$(mktemp)
-
-          while IFS= read -r f || [ -n "$f" ]; do
-            case "$f" in ''|'#'*) continue ;; esac
-            entries=$((entries + 1))
-            if [ ! -f "$f" ]; then
-              echo "::error::listed in $manifest but not in the tree: $f"
-              missing=1
-              continue
+          for dir in Core Domain Infrastructure Public Cli Streaming Modules ministra config; do
+            if [ -d "$dir" ]; then
+              find "$dir" -type f -name '*.php' >> "$files"
             fi
-            case "$f" in *.php) printf '%s\n' "$f" >> "$files" ;; esac
-          done < "$manifest"
-
-          [ "$entries" -gt 0 ] || { echo "::error::$manifest lists no files"; exit 1; }
-          [ "$missing" -eq 0 ] || exit 1
-
-          # Everything the fork adds of its own. dev/ is an offline preview
-          # harness excluded from releases, but a parse error there still means
-          # a broken commit, so it is linted too.
-          if [ -d Modules/flussonic_1f4a9 ]; then
-            find Modules/flussonic_1f4a9 -type f -name '*.php' >> "$files"
-          fi
+          done
+          for extra in bootstrap.php console.php; do
+            [ -f "$extra" ] && printf '%s\n' "$extra" >> "$files"
+          done
 
           sort -u -o "$files" "$files"
           count=$(wc -l < "$files")
-          echo "manifest entries: $entries -- PHP files to lint: $count"
+          echo "Yaxun PHP files to lint: $count"
           [ "$count" -gt 0 ] || {
             echo "::error::file set is empty; refusing to pass a lint that checked nothing"
             exit 1
@@ -209,6 +212,19 @@ jobs:
               fail=1
             fi
           done < "$files"
+
+          for ini in resources/langs/*.ini; do
+            [ -f "$ini" ] || continue
+            if php -r '
+              $r = @parse_ini_file($argv[1], false, INI_SCANNER_RAW);
+              if (!is_array($r) || empty($r)) { exit(1); }
+            ' "$ini"; then
+              echo "OK            $ini"
+            else
+              echo "INI ERROR     $ini"
+              fail=1
+            fi
+          done
 
           echo "linted $count file(s)"
           exit $fail
@@ -346,7 +362,7 @@ jobs:
             # updater exactly like a prerelease is, so rebuilding an existing
             # tag has to be able to put it back rather than quietly refresh
             # the notes of something nobody can see.
-            gh release edit "$TAG" --title "XC_VM $TAG" --notes-file release-body.md \
+            gh release edit "$TAG" --title "Yaxun $TAG" --notes-file release-body.md \
               --draft=false --prerelease="$PRERELEASE"
           else
             flags=""
@@ -354,8 +370,8 @@ jobs:
             # shellcheck disable=SC2086
             gh release create "$TAG" \
               --target "$GITHUB_SHA" \
-              --title "XC_VM $TAG" \
+              --title "Yaxun $TAG" \
               --notes-file release-body.md \
               $flags
           fi
-          gh release upload "$TAG" dist/XC_VM.zip dist/xc_vm.tar.gz dist/hashes.md5 --clobber
+          gh release upload "$TAG" dist/Yaxun.zip dist/xc_vm.tar.gz dist/hashes.md5 --clobber

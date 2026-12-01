@@ -1,16 +1,16 @@
 <?php
 
-namespace XcVm\Cli\Commands;
+namespace Yaxun\Cli\Commands;
 
-use XcVm\Cli\CommandInterface;
+use Yaxun\Cli\CommandInterface;
 
 /**
  * LlodCommand — llod command
  *
- * @package XC_VM_CLI_Commands
+ * @package Yaxun_CLI_Commands
  * @author  Divarion_D <https://github.com/Divarion-D>
- * @copyright 2025-2026 Vateron Media
- * @link    https://github.com/Vateron-Media/XC_VM
+ * @copyright 2025-2026 Yaxun
+ * @link    https://github.com/TalaveraSama/fork_xc_vm
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 
@@ -26,7 +26,7 @@ class LlodCommand implements CommandInterface {
 
 	public function execute(array $rArgs): int {
 		if (posix_getpwuid(posix_geteuid())['name'] !== 'xc_vm') {
-			echo "Please run as \XC_VM!\n";
+			echo "Please run as the Yaxun service user (xc_vm)!\n";
 			return 1;
 		}
 

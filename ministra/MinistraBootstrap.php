@@ -1,14 +1,14 @@
 <?php
 
-use XcVm\Core\Database\Database;
-use XcVm\Core\Http\Router;
-use XcVm\Core\Localization\Translator;
-use XcVm\Core\Logging\Logger;
-use XcVm\Core\Module\ModuleLoader;
-use XcVm\Core\Module\NavbarRegistry;
-use XcVm\Core\Util\GeoIP;
-use XcVm\Infrastructure\Bootstrap\StreamingRequestBootstrap;
-use XcVm\Streaming\StreamingBootstrap;
+use Yaxun\Core\Database\Database;
+use Yaxun\Core\Http\Router;
+use Yaxun\Core\Localization\Translator;
+use Yaxun\Core\Logging\Logger;
+use Yaxun\Core\Module\ModuleLoader;
+use Yaxun\Core\Module\NavbarRegistry;
+use Yaxun\Core\Util\GeoIP;
+use Yaxun\Infrastructure\Bootstrap\StreamingRequestBootstrap;
+use Yaxun\Streaming\StreamingBootstrap;
 
 /**
  * Named bootstrap for the Ministra (Stalker Portal) boundary.
@@ -27,11 +27,11 @@ use XcVm\Streaming\StreamingBootstrap;
  *   - Router / ModuleLoader
  *   - NavbarRegistry
  *   - Translator / admin API
- *   - Full XC_Bootstrap::CONTEXT_ADMIN
+ *   - Full Yaxun_Bootstrap::CONTEXT_ADMIN
  *
- * @package XC_VM_Ministra
+ * @package Yaxun_Ministra
  * @author  Divarion_D <https://github.com/Divarion-D>
- * @copyright 2025-2026 Vateron Media
+ * @copyright 2025-2026 Yaxun
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 class MinistraBootstrap {

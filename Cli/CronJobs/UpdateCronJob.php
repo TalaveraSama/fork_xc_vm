@@ -1,21 +1,21 @@
 <?php
 
-namespace XcVm\Cli\CronJobs;
+namespace Yaxun\Cli\CronJobs;
 
-use XcVm\Cli\CommandInterface;
-use XcVm\Cli\CronTrait;
-use XcVm\Core\Config\ConfigReader;
-use XcVm\Core\Config\SettingsManager;
-use XcVm\Core\Logging\FileLogger;
-use XcVm\Core\Updates\GitHubReleases;
+use Yaxun\Cli\CommandInterface;
+use Yaxun\Cli\CronTrait;
+use Yaxun\Core\Config\ConfigReader;
+use Yaxun\Core\Config\SettingsManager;
+use Yaxun\Core\Logging\FileLogger;
+use Yaxun\Core\Updates\GitHubReleases;
 
 /**
  * UpdateCronJob — update cron job
  *
- * @package XC_VM_CLI_CronJobs
+ * @package Yaxun_CLI_CronJobs
  * @author  Divarion_D <https://github.com/Divarion-D>
- * @copyright 2025-2026 Vateron Media
- * @link    https://github.com/Vateron-Media/XC_VM
+ * @copyright 2025-2026 Yaxun
+ * @link    https://github.com/TalaveraSama/fork_xc_vm
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 
@@ -29,11 +29,11 @@ class UpdateCronJob implements CommandInterface {
     }
 
     public function getDescription(): string {
-        return 'Cron: check for \XC_VM updates';
+        return 'Cron: check for Yaxun updates';
     }
 
     public function execute(array $rArgs): int {
-        if (!$this->assertRunAsXcVm()) {
+        if (!$this->assertRunAsSystemUser()) {
             return 1;
         }
 
@@ -58,13 +58,13 @@ class UpdateCronJob implements CommandInterface {
             $rPort = (intval(explode(';', explode(' ', trim(explode('listen ', file_get_contents('/home/xc_vm/bin/nginx/conf/ports/http.conf'))[1]))[0])[0]) ?: 80);
         }
 
-        $rUpdate = $gitRelease->getUpdate(XC_VM_VERSION);
+        $rUpdate = $gitRelease->getUpdate(YAXUN_VERSION);
 
-        if (is_array($rUpdate) && $rUpdate['version'] && (0 < version_compare($rUpdate['version'], XC_VM_VERSION) || version_compare($rUpdate['version'], XC_VM_VERSION) == 0)) {
+        if (is_array($rUpdate) && $rUpdate['version'] && (0 < version_compare($rUpdate['version'], YAXUN_VERSION) || version_compare($rUpdate['version'], YAXUN_VERSION) == 0)) {
             echo 'Update is available!' . "\n";
             $updatedChanges = array();
             foreach (array_reverse($rUpdate['changelog']) as $rItem) {
-                if (!($rItem['version'] == XC_VM_VERSION)) {
+                if (!($rItem['version'] == YAXUN_VERSION)) {
                     $updatedChanges[] = $rItem;
                 } else {
                     break;

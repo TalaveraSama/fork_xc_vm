@@ -1,8 +1,8 @@
 <div class="wrapper boxed-layout" <?php 
-use XcVm\Core\Config\SettingsManager;
-use XcVm\Domain\Bouquet\BouquetService;
-use XcVm\Domain\Line\LineRepository;
-use XcVm\Domain\User\UserRepository;
+use Yaxun\Core\Config\SettingsManager;
+use Yaxun\Domain\Bouquet\BouquetService;
+use Yaxun\Domain\Line\LineRepository;
+use Yaxun\Domain\User\UserRepository;
 
 if (empty($_SERVER['HTTP_X_REQUESTED_WITH']) || strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) != 'xmlhttprequest') {
                                         echo '';

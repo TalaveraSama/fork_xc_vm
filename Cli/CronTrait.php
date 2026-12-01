@@ -1,10 +1,10 @@
 <?php
 
-namespace XcVm\Cli;
+namespace Yaxun\Cli;
 
-use XcVm\Core\Config\SettingsManager;
-use XcVm\Core\Process\ProcessManager;
-use XcVm\Core\Util\Encryption;
+use Yaxun\Core\Config\SettingsManager;
+use Yaxun\Core\Process\ProcessManager;
+use Yaxun\Core\Util\Encryption;
 
 /**
  * Общий функционал для cron-задач.
@@ -12,10 +12,10 @@ use XcVm\Core\Util\Encryption;
  * Выносит повторяющийся boilerplate: проверка пользователя, cron lock,
  * shutdown handler (закрытие БД + удаление lock-файла).
  *
- * @package XC_VM_CLI
+ * @package Yaxun_CLI
  * @author  Divarion_D <https://github.com/Divarion-D>
- * @copyright 2025-2026 Vateron Media
- * @link    https://github.com/Vateron-Media/XC_VM
+ * @copyright 2025-2026 Yaxun
+ * @link    https://github.com/TalaveraSama/fork_xc_vm
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 
@@ -25,14 +25,21 @@ trait CronTrait {
     protected $rIdentifier;
 
     /**
-     * Проверить что процесс запущен от пользователя xc_vm.
+     * Verify the process is running under the panel service user (xc_vm).
      */
-    protected function assertRunAsXcVm(): bool {
+    protected function assertRunAsSystemUser(): bool {
         if ((posix_getpwuid(posix_geteuid())['name'] ?? null) !== 'xc_vm') {
-            echo "Please run as \XC_VM!\n";
+            echo "Please run as the Yaxun service user (xc_vm)!\n";
             return false;
         }
         return true;
+    }
+
+    /**
+     * @deprecated Use assertRunAsSystemUser()
+     */
+    protected function assertRunAsXcVm(): bool {
+        return $this->assertRunAsSystemUser();
     }
 
     /**

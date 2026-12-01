@@ -1,6 +1,6 @@
 <?php
 
-use XcVm\Domain\User\UserRepository;/**
+use Yaxun\Domain\User\UserRepository;/**
  * MAG device — clean view template.
  * Variables from controller: $rDevice, $rLine, $rOrigPackage, $rPackages
  * ViewGlobals: $rUserInfo, $rPermissions, $rSettings, $rGenTrials, $language, $rRequest

@@ -1,30 +1,30 @@
 <?php
 
-namespace XcVm\Domain\Vod;
+namespace Yaxun\Domain\Vod;
 
-use XcVm\Core\Auth\Authorization;
-use XcVm\Core\Config\SettingsManager;
-use XcVm\Core\Database\QueryHelper;
-use XcVm\Core\Http\ApiClient;
-use XcVm\Core\Util\AdminHelpers;
-use XcVm\Core\Util\ImageUtils;
-use XcVm\Core\Validation\InputValidator;
-use XcVm\Domain\Bouquet\BouquetService;
-use XcVm\Domain\Stream\CategoryService;
-use XcVm\Domain\Stream\StreamRepository;
+use Yaxun\Core\Auth\Authorization;
+use Yaxun\Core\Config\SettingsManager;
+use Yaxun\Core\Database\QueryHelper;
+use Yaxun\Core\Http\ApiClient;
+use Yaxun\Core\Util\AdminHelpers;
+use Yaxun\Core\Util\ImageUtils;
+use Yaxun\Core\Validation\InputValidator;
+use Yaxun\Domain\Bouquet\BouquetService;
+use Yaxun\Domain\Stream\CategoryService;
+use Yaxun\Domain\Stream\StreamRepository;
 
 /**
  * SeriesService — series service
  *
- * @package XC_VM_Domain_Vod
+ * @package Yaxun_Domain_Vod
  * @author  Divarion_D <https://github.com/Divarion-D>
- * @copyright 2025-2026 Vateron Media
- * @link    https://github.com/Vateron-Media/XC_VM
+ * @copyright 2025-2026 Yaxun
+ * @link    https://github.com/TalaveraSama/fork_xc_vm
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 
 class SeriesService {
-	use \XcVm\Infrastructure\Database\DatabaseAware;
+	use \Yaxun\Infrastructure\Database\DatabaseAware;
 	/**
 	 * Create or update a series from admin form data.
 	 *
@@ -321,8 +321,8 @@ class SeriesService {
 					}
 					// watch is an optional module (fetched from its own repo). When it is
 					// not installed there are no watch categories — degrade to empty.
-					$rWatchCategories = class_exists(\XcVm\Module\Watch\WatchService::class)
-						? array(1 => \XcVm\Module\Watch\WatchService::getWatchCategories(1), 2 => \XcVm\Module\Watch\WatchService::getWatchCategories(2))
+					$rWatchCategories = class_exists(\Yaxun\Module\Watch\WatchService::class)
+						? array(1 => \Yaxun\Module\Watch\WatchService::getWatchCategories(1), 2 => \Yaxun\Module\Watch\WatchService::getWatchCategories(2))
 						: array();
 
 					foreach ($rImportStreams as $rImportStream) {

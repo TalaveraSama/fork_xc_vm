@@ -1,9 +1,16 @@
-<script>
+<script id="scripts">
     (function () {
         var $ = window.jQuery;
         if (!$) {
             return;
         }
+        var toast = function (msg, type) {
+            if (window.xcToast) {
+                window.xcToast(msg, type);
+            } else if ($.toast) {
+                $.toast({ text: String(msg || ''), icon: (type === 'error' ? 'error' : (type || 'success')) });
+            }
+        };
         if ($.fn.dataTable) {
             $.fn.dataTable.ext.errMode = 'none';
         }
@@ -86,9 +93,7 @@
                         $("#datatable-files").DataTable().draw(true);
                     }
                 }).fail(function (rXHR) {
-                    // Silent before: no toast, no console entry, so a 502 or an
-                    // expired session looked like a button that does nothing.
-                    window.xcToast("Request failed (" + rXHR.status + "). Check the panel log.", "error");
+                    toast("Request failed (" + rXHR.status + "). Check the panel log.", "error");
                 });
             });
             $('#datatable').on('click', 'tbody > tr', function () {
@@ -129,13 +134,15 @@
                         var d; try { d = JSON.parse(txt); } catch (err) { d = { result: false }; }
                         if (d && d.result && d.location) { window.location.href = d.location; return; }
                         rButtons.prop('disabled', false);
-                        if (window.xcToast) { xcToast('An error occurred while processing your request.', 'error'); }
+                        toast('An error occurred while processing your request.', 'error');
                     })
                     .catch(function () {
                         rButtons.prop('disabled', false);
-                        if (window.xcToast) { xcToast('An error occurred while processing your request.', 'error'); }
+                        toast('An error occurred while processing your request.', 'error');
                     });
             });
         });
     })();
 </script>
+</body>
+</html>

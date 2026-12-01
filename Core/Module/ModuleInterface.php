@@ -1,11 +1,11 @@
 <?php
 
-namespace XcVm\Core\Module;
+namespace Yaxun\Core\Module;
 
-use XcVm\Core\Module\Contract\CommandProviderInterface;
-use XcVm\Core\Module\Contract\NavbarProviderInterface;
-use XcVm\Core\Module\Contract\RouteProviderInterface;
-use XcVm\Core\Module\Contract\ServiceProviderInterface;
+use Yaxun\Core\Module\Contract\CommandProviderInterface;
+use Yaxun\Core\Module\Contract\NavbarProviderInterface;
+use Yaxun\Core\Module\Contract\RouteProviderInterface;
+use Yaxun\Core\Module\Contract\ServiceProviderInterface;
 
 /**
  * Module contract — composite interface for full lifecycle modules.
@@ -35,10 +35,10 @@ use XcVm\Core\Module\Contract\ServiceProviderInterface;
  * @see CommandProviderInterface
  * @see NavbarProviderInterface
  *
- * @package XC_VM_Core_Module
+ * @package Yaxun_Core_Module
  * @author  Divarion_D <https://github.com/Divarion-D>
- * @copyright 2025-2026 Vateron Media
- * @link    https://github.com/Vateron-Media/XC_VM
+ * @copyright 2025-2026 Yaxun
+ * @link    https://github.com/TalaveraSama/fork_xc_vm
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 interface ModuleInterface extends

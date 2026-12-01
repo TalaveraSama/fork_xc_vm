@@ -1,6 +1,6 @@
 <?php
 
-namespace XcVm\Core\Parsing;
+namespace Yaxun\Core\Parsing;
 
 /**
  * The string walker parser builds the XML nodes by fetching one element at a time until a certain depth is re-reached

@@ -1,18 +1,18 @@
 <?php
 
-namespace XcVm\Public\Controllers\Reseller;
+namespace Yaxun\Public\Controllers\Reseller;
 
-use XcVm\Core\Config\SettingsManager;
-use XcVm\Domain\Line\LineService;
-use XcVm\Domain\Line\PackageService;
-use XcVm\Domain\User\GroupService;
-use XcVm\Domain\User\UserRepository;/**
+use Yaxun\Core\Config\SettingsManager;
+use Yaxun\Domain\Line\LineService;
+use Yaxun\Domain\Line\PackageService;
+use Yaxun\Domain\User\GroupService;
+use Yaxun\Domain\User\UserRepository;/**
  * ResellerDashboardController — Reseller dashboard.
  *
- * @package XC_VM_Public_Controllers_Reseller
+ * @package Yaxun_Public_Controllers_Reseller
  * @author  Divarion_D <https://github.com/Divarion-D>
- * @copyright 2025-2026 Vateron Media
- * @link    https://github.com/Vateron-Media/XC_VM
+ * @copyright 2025-2026 Yaxun
+ * @link    https://github.com/TalaveraSama/fork_xc_vm
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 
@@ -100,13 +100,13 @@ class ResellerDashboardController extends BaseResellerController
                     }
                     break;
                 case 'mag':
-                    $rTarget = \XcVm\Domain\Device\MagService::getById($rTargetId);
+                    $rTarget = \Yaxun\Domain\Device\MagService::getById($rTargetId);
                     if ($rTarget) {
                         $rTargetHtml = "<a class='text-dark' href='mag?id=" . $rTargetId . "'>" . htmlspecialchars((string) $rTarget['mac'], ENT_QUOTES, 'UTF-8') . '</a>';
                     }
                     break;
                 case 'enigma':
-                    $rTarget = \XcVm\Domain\Device\EnigmaService::getById($rTargetId);
+                    $rTarget = \Yaxun\Domain\Device\EnigmaService::getById($rTargetId);
                     if ($rTarget) {
                         $rTargetHtml = "<a class='text-dark' href='enigma?id=" . $rTargetId . "'>" . htmlspecialchars((string) $rTarget['mac'], ENT_QUOTES, 'UTF-8') . '</a>';
                     }

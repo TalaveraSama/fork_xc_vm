@@ -5,11 +5,11 @@
 				<div class="page-title-box">
 					<div class="page-title-right">
 						<?php 
-use XcVm\Core\Auth\Authorization;
-use XcVm\Core\Config\SettingsManager;
-use XcVm\Core\Http\RequestManager;
-use XcVm\Domain\User\GroupService;
-use XcVm\Domain\User\UserRepository;
+use Yaxun\Core\Auth\Authorization;
+use Yaxun\Core\Config\SettingsManager;
+use Yaxun\Core\Http\RequestManager;
+use Yaxun\Domain\User\GroupService;
+use Yaxun\Domain\User\UserRepository;
 
 include 'topbar.php'; ?>
 					</div>

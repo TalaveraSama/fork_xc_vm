@@ -1,10 +1,10 @@
 <?php
 
-namespace XcVm\Infrastructure\Tmdb;
+namespace Yaxun\Infrastructure\Tmdb;
 
-use XcVm\Core\Config\SettingsManager;
-use XcVm\Core\Util\AdminHelpers;
-use XcVm\Domain\Vod\TMDbService;
+use Yaxun\Core\Config\SettingsManager;
+use Yaxun\Core\Util\AdminHelpers;
+use Yaxun\Domain\Vod\TMDbService;
 
 /**
  * TmdbApiService
@@ -24,10 +24,10 @@ use XcVm\Domain\Vod\TMDbService;
  *   - includes/libs/tmdb_release.php (parserelease)
  *   - includes/admin.php (getSeriesTrailer)
  *
- * @package XC_VM_Infrastructure_Tmdb
+ * @package Yaxun_Infrastructure_Tmdb
  * @author  Divarion_D <https://github.com/Divarion-D>
- * @copyright 2025-2026 Vateron Media
- * @link    https://github.com/Vateron-Media/XC_VM
+ * @copyright 2025-2026 Yaxun
+ * @link    https://github.com/TalaveraSama/fork_xc_vm
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 

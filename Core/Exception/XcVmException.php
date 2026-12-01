@@ -1,21 +1,12 @@
 <?php
 
-namespace XcVm\Core\Exception;
+namespace Yaxun\Core\Exception;
 
 /**
- * Base exception for the XC_VM framework.
+ * Legacy exception alias preserved for backward compatibility.
  *
- * All framework-generated exceptions extend this class so callers can
- * catch XC_VM errors independently of generic PHP exceptions:
- *
- *   try { ... } catch (XcVmException $e) { ... }
- *
- * Still extends \RuntimeException so existing catch(\RuntimeException) blocks
- * remain unaffected — no breaking change.
- *
- * @package XC_VM_Core_Exception
- * @author  Divarion_D <https://github.com/Divarion-D>
- * @copyright 2025-2026 Vateron Media
+ * @deprecated Catch YaxunException instead.
+ * @package Yaxun_Core_Exception
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
-class XcVmException extends \RuntimeException {}
+class XcVmException extends YaxunException {}

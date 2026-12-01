@@ -1,24 +1,24 @@
 <?php
 
-namespace XcVm\Module\Watch;
+namespace Yaxun\Module\Watch;
 
-use XcVm\Core\Config\SettingsManager;
-use XcVm\Core\Util\ImageUtils;
-use XcVm\Domain\Stream\StreamProcess;
-use XcVm\Streaming\Codec\FfmpegPaths;
+use Yaxun\Core\Config\SettingsManager;
+use Yaxun\Core\Util\ImageUtils;
+use Yaxun\Domain\Stream\StreamProcess;
+use Yaxun\Streaming\Codec\FfmpegPaths;
 
 /**
  * WatchItem — модуль обработки отдельного элемента Watch Folder (фильм/сериал).
  *
- * @package XC_VM_Module_Watch
+ * @package Yaxun_Module_Watch
  * @author  Divarion_D <https://github.com/Divarion-D>
- * @copyright 2025-2026 Vateron Media
- * @link    https://github.com/Vateron-Media/XC_VM
+ * @copyright 2025-2026 Yaxun
+ * @link    https://github.com/TalaveraSama/fork_xc_vm
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 
 class WatchItem {
-    use \XcVm\Infrastructure\Database\DatabaseAware;
+    use \Yaxun\Infrastructure\Database\DatabaseAware;
 
 
     /**

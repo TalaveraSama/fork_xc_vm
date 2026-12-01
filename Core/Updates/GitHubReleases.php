@@ -1,16 +1,16 @@
 <?php
 
-namespace XcVm\Core\Updates;
+namespace Yaxun\Core\Updates;
 
-use XcVm\Core\Http\Request;
+use Yaxun\Core\Http\Request;
 
 /**
  * GitHubReleases PHP class - wrapper for GitHub Releases API
  *
  * @package VateronMedia_GitHubReleases
  * @author Divarion_D <https://github.com/Divarion-D>
- * @copyright 2025-2026 Vateron Media
- * @link https://github.com/Vateron-Media/XC_VM
+ * @copyright 2025-2026 Yaxun
+ * @link https://github.com/TalaveraSama/fork_xc_vm
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  *
  * A PHP class created specifically for the \XC_VM project to interact with the GitHub Releases API.
@@ -161,30 +161,17 @@ class GitHubReleases {
     /**
      * Fetch all release versions (tags) from the GitHub repository, using cache if valid.
      *
+     * Delegates to getRawReleases() so the shared cache file always stores the
+     * full paginated /releases list rather than a 30-item first page.
+     *
      * @return array List of version tags in descending order (latest first).
      * @throws \Exception If the request fails.
      */
     public function getReleases(): array {
-        if ($this->isCacheValid()) {
-            error_log("Using cached releases (channel: {$this->channel}) from {$this->cache_file}");
-            $cache = $this->loadCache();
-            if ($cache !== null) {
-                $releases = $this->filterReleasesByChannel($cache);
-                return array_values(array_map(fn($r) => $r['tag_name'], $releases));
-            }
-        }
-
         try {
             error_log("Fetching releases for {$this->owner}/{$this->repo} (channel: {$this->channel})");
-            $response = $this->makeRequest($this->api_url);
-            $data = json_decode($response, true);
-            if ($data === null) {
-                throw new \Exception("Failed to parse API response: " . json_last_error_msg());
-            }
-
+            $data = $this->getRawReleases();
             $filtered = $this->filterReleasesByChannel($data);
-            $this->saveCache($data); // Сохраняем полные данные, фильтруем при использовании
-
             $releases = array_values(array_map(fn($r) => $r['tag_name'], $filtered));
             error_log("Retrieved " . count($releases) . " releases for channel '{$this->channel}'");
             return $releases;
@@ -264,6 +251,25 @@ class GitHubReleases {
      */
     public function getBinariesTag(): ?string {
         $releases = $this->getRawReleases();
+        $pinned = defined('COMPATIBLE_BINARIES_TAG') ? trim((string) COMPATIBLE_BINARIES_TAG) : '';
+
+        if ($pinned !== '') {
+            $candidates = (strncmp($pinned, 'binaries-', 9) === 0)
+                ? [$pinned, substr($pinned, 9)]
+                : ['binaries-' . $pinned, $pinned];
+
+            foreach ($candidates as $wanted) {
+                foreach ($releases as $release) {
+                    if (!empty($release['draft'])) {
+                        continue;
+                    }
+                    $tag = trim((string) ($release['tag_name'] ?? ''));
+                    if ($tag === $wanted) {
+                        return $tag;
+                    }
+                }
+            }
+        }
 
         foreach ($releases as $release) {
             if (!empty($release['draft'])) {
@@ -280,7 +286,7 @@ class GitHubReleases {
                 continue;
             }
             $tag = trim((string) ($release['tag_name'] ?? ''));
-            if ($tag !== '') {
+            if ($tag !== '' && strncmp($tag, 'base-', 5) !== 0) {
                 return $tag;
             }
         }
@@ -469,7 +475,7 @@ class GitHubReleases {
         curl_setopt($ch, CURLOPT_TIMEOUT, $this->timeout);
         curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, $this->connect_timeout);
         curl_setopt($ch, CURLOPT_HTTPHEADER, $this->headers);
-        curl_setopt($ch, CURLOPT_USERAGENT, 'Vateron-Media/\XC_VM');
+        curl_setopt($ch, CURLOPT_USERAGENT, 'Yaxun/' . (defined('YAXUN_VERSION') ? YAXUN_VERSION : '1.0'));
         curl_setopt($ch, CURLOPT_FOLLOWLOCATION, true);
         curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, true);
 
@@ -622,14 +628,25 @@ class GitHubReleases {
      * @return array Filtered releases
      */
     private function filterReleasesByChannel(array $releases): array {
-        if ($this->channel === 'unstable') {
-            return $releases; // Все релизы
-        }
+        return array_values(array_filter($releases, function ($release) {
+            if (!empty($release['draft'])) {
+                return false;
+            }
 
-        // stable: только не pre-release
-        return array_filter($releases, function ($release) {
+            // Mirror and build-layer tags live alongside panel releases in this
+            // repository; never expose them as installable panel/data versions
+            // even on the unstable channel or if a base-* tag lost --prerelease.
+            $tag = trim((string) ($release['tag_name'] ?? ''));
+            if ($tag === '' || strncmp($tag, 'binaries-', 9) === 0 || strncmp($tag, 'base-', 5) === 0) {
+                return false;
+            }
+
+            if ($this->channel === 'unstable') {
+                return true;
+            }
+
             return empty($release['prerelease']);
-        });
+        }));
     }
 
     /**

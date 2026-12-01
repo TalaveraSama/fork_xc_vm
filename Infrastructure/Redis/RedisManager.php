@@ -1,6 +1,6 @@
 <?php
 
-namespace XcVm\Infrastructure\Redis;
+namespace Yaxun\Infrastructure\Redis;
 
 /**
  * RedisManager — \Redis connection lifecycle management.
@@ -9,10 +9,10 @@ namespace XcVm\Infrastructure\Redis;
  * via ping (debounced to 30s), auto-reconnect on failure, and low-level
  * connect/close helpers for non-singleton usage.
  *
- * @package XC_VM_Infrastructure_Redis
+ * @package Yaxun_Infrastructure_Redis
  * @author  Divarion_D <https://github.com/Divarion-D>
- * @copyright 2025-2026 Vateron Media
- * @link    https://github.com/Vateron-Media/XC_VM
+ * @copyright 2025-2026 Yaxun
+ * @link    https://github.com/TalaveraSama/fork_xc_vm
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 
@@ -97,7 +97,7 @@ class RedisManager {
 
 
 	/**
-	 * @deprecated Signals now live in {@see \XcVm\Infrastructure\Signal\SignalQueue}.
+	 * @deprecated Signals now live in {@see \Yaxun\Infrastructure\Signal\SignalQueue}.
 	 * Kept as a thin back-compat alias; call SignalQueue::push() directly.
 	 *
 	 * @param string $rKey  Signal key.
@@ -105,7 +105,7 @@ class RedisManager {
 	 * @return void
 	 */
 	public static function setSignal(string $rKey, $rData): void {
-		\XcVm\Infrastructure\Signal\SignalQueue::push($rKey, $rData);
+		\Yaxun\Infrastructure\Signal\SignalQueue::push($rKey, $rData);
 	}
 
 	/**
@@ -128,7 +128,7 @@ class RedisManager {
 		}
 
 		try {
-			$rRedis = \XC_VM::redis_connect();
+			$rRedis = \Yaxun\Core\Runtime\NativeRuntime::redisConnect();
 			if (!is_object($rRedis)) {
 				return null;
 			}

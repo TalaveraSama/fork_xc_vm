@@ -1,19 +1,19 @@
 <?php
 
-namespace XcVm\Public\Controllers\Player;
+namespace Yaxun\Public\Controllers\Player;
 
-use XcVm\Core\Config\SettingsManager;
-use XcVm\Core\Util\Encryption;/**
+use Yaxun\Core\Config\SettingsManager;
+use Yaxun\Core\Util\Encryption;/**
  * PlayerProxyController — Subtitle proxy for player.
  *
  * Migrated from player/proxy.php.
  * Decrypts subtitle URL and returns content as octet-stream.
  * Requires authenticated player session (bootstrap handles this).
  *
- * @package XC_VM_Public_Controllers_Player
+ * @package Yaxun_Public_Controllers_Player
  * @author  Divarion_D <https://github.com/Divarion-D>
- * @copyright 2025-2026 Vateron Media
- * @link    https://github.com/Vateron-Media/XC_VM
+ * @copyright 2025-2026 Yaxun
+ * @link    https://github.com/TalaveraSama/fork_xc_vm
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 

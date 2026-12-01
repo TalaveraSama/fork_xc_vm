@@ -1,8 +1,8 @@
 <?php
 
-use XcVm\Core\Config\DomainResolver;
-use XcVm\Core\Http\RequestManager;
-use XcVm\Core\Util\AdminHelpers;
+use Yaxun\Core\Config\DomainResolver;
+use Yaxun\Core\Http\RequestManager;
+use Yaxun\Core\Util\AdminHelpers;
 
 echo '    <footer class="footer">' . "\r\n\t\t" . '<div class="container">' . "\r\n\t\t\t" . '<div class="row">' . "\r\n\t\t\t\t" . '<div class="col-12">' . "\r\n\t\t\t\t\t" . '<div class="footer__copyright">' . "\r\n" . '                        ' . AdminHelpers::getFooter();
 echo "\t\t\t\t\t" . '</div>' . "\r\n\t\t\t\t" . '</div>' . "\r\n\t\t\t" . '</div>' . "\r\n\t\t" . '</div>' . "\r\n\t" . '</footer>' . "\r\n\t" . '<script src="./js/jquery-3.5.1.min.js"></script>' . "\r\n\t" . '<script src="./js/bootstrap.bundle.min.js"></script>' . "\r\n\t" . '<script src="./js/owl.carousel.min.js"></script>' . "\r\n\t" . '<script src="./js/jquery.mousewheel.min.js"></script>' . "\r\n\t" . '<script src="./js/jquery.mcustomscrollbar.min.js"></script>' . "\r\n\t" . '<script src="./js/wnumb.js"></script>' . "\r\n\t" . '<script src="./js/nouislider.min.js"></script>' . "\r\n\t" . '<script src="./js/jquery.morelines.min.js"></script>' . "\r\n\t" . '<script src="./js/photoswipe.min.js"></script>' . "\r\n\t" . '<script src="./js/photoswipe-ui-default.min.js"></script>' . "\r\n" . '    <script src="./js/glightbox.min.js"></script>' . "\r\n" . '    <script src="./js/jBox.all.min.js"></script>' . "\r\n" . '    <script src="./js/select2.min.js"></script>' . "\r\n" . '    <script src="./js/video.min.js"></script>' . "\r\n\t" . '<script src="./js/main.js"></script>' . "\r\n" . '    <script>' . "\r\n" . '    $(document).ready(function () {' . "\r\n" . '        ';
@@ -32,14 +32,14 @@ if ($_PAGE == 'profile') {
 	if ($_PAGE == 'live') {
 		if (0 >= count($rStreamIDs)) {
 		} else {
-			echo '    window.updateTimer = null;' . "\r\n" . '    window.XC_VM = window.XC_VM || {};' . "\r\n" . '    window.XC_VM.Listings = window.XC_VM.Listings || {};' . "\r\n" . '    window.XC_VM.Listings.DefaultChannels = "';
+			echo '    window.updateTimer = null;' . "\r\n" . '    window.Yaxun = window.Yaxun || window.XC_VM || {}; window.XC_VM = window.Yaxun;' . "\r\n" . '    window.Yaxun.Listings = window.Yaxun.Listings || {};' . "\r\n" . '    window.Yaxun.Listings.DefaultChannels = "';
 			echo implode(',', $rStreamIDs);
 			echo '";' . "\r\n" . '    ';
 
 			if ($rFilterBy == 'epg') {
-				echo '    window.XC_VM.Listings.HideEmpty = 1;' . "\r\n" . '    ';
+				echo '    window.Yaxun.Listings.HideEmpty = 1;' . "\r\n" . '    ';
 			} else {
-				echo '    window.XC_VM.Listings.HideEmpty = 0;' . "\r\n" . '    ';
+				echo '    window.Yaxun.Listings.HideEmpty = 0;' . "\r\n" . '    ';
 			}
 		}
 

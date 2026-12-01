@@ -1,25 +1,25 @@
 <?php
 
-namespace XcVm\Public\Controllers\Api;
+namespace Yaxun\Public\Controllers\Api;
 
-use XcVm\Core\Auth\BruteforceGuard;
-use XcVm\Core\Config\SettingsManager;
-use XcVm\Core\Diagnostics\DiagnosticsService;
-use XcVm\Core\Http\RequestManager;
-use XcVm\Core\Process\ProcessManager;
-use XcVm\Core\Util\SystemInfo;
-use XcVm\Domain\Server\ServerRepository;
-use XcVm\Domain\Stream\ConnectionTracker;
-use XcVm\Domain\Stream\StreamProcess;
-use XcVm\Streaming\Codec\FFprobeRunner;
+use Yaxun\Core\Auth\BruteforceGuard;
+use Yaxun\Core\Config\SettingsManager;
+use Yaxun\Core\Diagnostics\DiagnosticsService;
+use Yaxun\Core\Http\RequestManager;
+use Yaxun\Core\Process\ProcessManager;
+use Yaxun\Core\Util\SystemInfo;
+use Yaxun\Domain\Server\ServerRepository;
+use Yaxun\Domain\Stream\ConnectionTracker;
+use Yaxun\Domain\Stream\StreamProcess;
+use Yaxun\Streaming\Codec\FFprobeRunner;
 
 /**
  * InternalApiController — internal api controller
  *
- * @package XC_VM_Public_Controllers_Api
+ * @package Yaxun_Public_Controllers_Api
  * @author  Divarion_D <https://github.com/Divarion-D>
- * @copyright 2025-2026 Vateron Media
- * @link    https://github.com/Vateron-Media/XC_VM
+ * @copyright 2025-2026 Yaxun
+ * @link    https://github.com/TalaveraSama/fork_xc_vm
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 
@@ -43,17 +43,18 @@ class InternalApiController {
 		$rRequest = RequestManager::getAll();
 		$rSettings = SettingsManager::getAll();
 
-		if (empty($rRequest['password']) || $rRequest['password'] != $rSettings['live_streaming_pass']) {
+		$rExpectedPass = (string) ($rSettings['live_streaming_pass'] ?? '');
+		$rGivenPass    = (string) ($rRequest['password'] ?? '');
+		if ($rExpectedPass === '' || $rGivenPass === '' || !hash_equals($rExpectedPass, $rGivenPass)) {
 			generateError('INVALID_API_PASSWORD');
 		}
 
 		unset($rRequest['password']);
 
-		if (!in_array($_SERVER['REMOTE_ADDR'], ServerRepository::getAllowedIPs())) {
+		if (!in_array($_SERVER['REMOTE_ADDR'] ?? '', ServerRepository::getAllowedIPs(), true)) {
 			generateError('API_IP_NOT_ALLOWED');
 		}
 
-		header('Access-Control-Allow-Origin: *');
 		$rAction = !empty($rRequest['action']) ? $rRequest['action'] : '';
 		$this->deny = false;
 
@@ -174,8 +175,9 @@ class InternalApiController {
 				break;
 
 			case 'rtmp_kill':
-				$rName = $rRequest['name'];
-				shell_exec('wget --timeout=2 -O /dev/null -o /dev/null "' . ServerRepository::getAll()[SERVER_ID]['rtmp_mport_url'] . 'control/drop/publisher?app=live&name=' . escapeshellcmd($rName) . '" >/dev/null 2>/dev/null &');
+				$rName = (string) ($rRequest['name'] ?? '');
+				$rDropUrl = ServerRepository::getAll()[SERVER_ID]['rtmp_mport_url'] . 'control/drop/publisher?app=live&name=' . rawurlencode($rName);
+				shell_exec('wget --timeout=2 -O /dev/null -o /dev/null ' . escapeshellarg($rDropUrl) . ' >/dev/null 2>/dev/null &');
 				echo json_encode(array('result' => true));
 
 				exit();
@@ -264,15 +266,25 @@ class InternalApiController {
 
 			case 'scandir_recursive':
 				set_time_limit(30);
-				$rDirectory = urldecode($rRequest['dir']);
-				$rAllowed = !empty($rRequest['allowed']) ? urldecode($rRequest['allowed']) : null;
+				$rDirectory = urldecode((string) ($rRequest['dir'] ?? ''));
+				$rAllowedRaw = !empty($rRequest['allowed']) ? urldecode((string) $rRequest['allowed']) : null;
 
-				if (!file_exists($rDirectory)) {
+				if ($rDirectory === '' || !is_dir($rDirectory)) {
 					exit(json_encode(array('result' => false)));
 				}
 
-				if ($rAllowed) {
-					$rCommand = '/usr/bin/find ' . escapeshellarg($rDirectory) . ' -regex ".*\\.\\(' . escapeshellcmd($rAllowed) . '\\)"';
+				$rSafeExts = array();
+				if ($rAllowedRaw) {
+					foreach (explode('|', $rAllowedRaw) as $rExtItem) {
+						$rCleanExt = preg_replace('/[^A-Za-z0-9]/', '', $rExtItem);
+						if ($rCleanExt !== '') {
+							$rSafeExts[] = $rCleanExt;
+						}
+					}
+				}
+
+				if (!empty($rSafeExts)) {
+					$rCommand = '/usr/bin/find ' . escapeshellarg($rDirectory) . ' -regex ' . escapeshellarg('.*\.(' . implode('|', $rSafeExts) . ')');
 				} else {
 					$rCommand = '/usr/bin/find ' . escapeshellarg($rDirectory);
 				}
@@ -329,9 +341,10 @@ class InternalApiController {
 				exit();
 
 			case 'redirect_connection':
-				if (!empty($rRequest['uuid']) || !empty($rRequest['stream_id'])) {
+				$rSignalUuid = isset($rRequest['uuid']) ? basename((string) $rRequest['uuid']) : '';
+				if ($rSignalUuid !== '' && preg_match('/^[A-Za-z0-9._-]+$/', $rSignalUuid) && (!empty($rRequest['uuid']) || !empty($rRequest['stream_id']))) {
 					RequestManager::update('type', 'redirect');
-					file_put_contents(SIGNALS_PATH . $rRequest['uuid'], json_encode($rRequest));
+					file_put_contents(SIGNALS_PATH . $rSignalUuid, json_encode($rRequest));
 				}
 
 				break;
@@ -350,9 +363,10 @@ class InternalApiController {
 				break;
 
 			case 'signal_send':
-				if (!empty($rRequest['message']) && !empty($rRequest['uuid'])) {
+				$rSignalUuid = isset($rRequest['uuid']) ? basename((string) $rRequest['uuid']) : '';
+				if (!empty($rRequest['message']) && $rSignalUuid !== '' && preg_match('/^[A-Za-z0-9._-]+$/', $rSignalUuid)) {
 					RequestManager::update('type', 'signal');
-					file_put_contents(SIGNALS_PATH . $rRequest['uuid'], json_encode($rRequest));
+					file_put_contents(SIGNALS_PATH . $rSignalUuid, json_encode($rRequest));
 				}
 
 				break;
@@ -428,16 +442,39 @@ class InternalApiController {
 			exit(json_encode(array('result' => false)));
 		}
 
-		$rFilename = urldecode($rRequest['filename']);
+		$rFilename = urldecode((string) $rRequest['filename']);
 		$rFilename = trim($rFilename, "'\"\\");
+		if ($rFilename === '' || strpos($rFilename, "\0") !== false || preg_match('#(^|/|\\\\)\.\.(/|\\\\|$)#', $rFilename)) {
+			exit(json_encode(array('result' => false, 'error' => 'Invalid file path.')));
+		}
 
-		if (!in_array(strtolower(pathinfo($rFilename)['extension']), array('log', 'tar.gz', 'gz', 'zip', 'm3u8', 'mp4', 'mkv', 'avi', 'mpg', 'flv', '3gp', 'm4v', 'wmv', 'mov', 'ts', 'srt', 'sub', 'sbv', 'jpg', 'png', 'bmp', 'jpeg', 'gif', 'tif'))) {
+		$rExt = strtolower((string) pathinfo($rFilename, PATHINFO_EXTENSION));
+		if (!in_array($rExt, array('log', 'gz', 'zip', 'm3u8', 'mp4', 'mkv', 'avi', 'mpg', 'flv', '3gp', 'm4v', 'wmv', 'mov', 'ts', 'srt', 'sub', 'sbv', 'jpg', 'png', 'bmp', 'jpeg', 'gif', 'tif'), true)) {
 			exit(json_encode(array('result' => false, 'error' => 'Invalid file extension.')));
 		}
 
-		if (!file_exists($rFilename) || !is_readable($rFilename)) {
+		$rRealPath = realpath($rFilename);
+		if ($rRealPath === false || !is_file($rRealPath) || !is_readable($rRealPath)) {
 			exit(json_encode(array('result' => false, 'error' => 'Invalid file extension.')));
 		}
+
+		$rForbiddenPrefixes = array(
+			'/etc/',
+			'/root/',
+			'/proc/',
+			'/sys/',
+			'/dev/',
+			'/boot/',
+			rtrim(CONFIG_PATH, '/') . '/',
+			rtrim(MAIN_HOME, '/') . '/backups/',
+			rtrim(MAIN_HOME, '/') . '/.git/',
+		);
+		foreach ($rForbiddenPrefixes as $rPrefix) {
+			if (strpos($rRealPath, $rPrefix) === 0) {
+				exit(json_encode(array('result' => false, 'error' => 'Access denied.')));
+			}
+		}
+		$rFilename = $rRealPath;
 
 		header('Content-Type: application/octet-stream');
 		$rFP = @fopen($rFilename, 'rb');
@@ -509,19 +546,19 @@ class InternalApiController {
 		$rFetchArguments = array();
 
 		if (!empty($rRequest['user_agent'])) {
-			$rFetchArguments[] = sprintf("-user_agent '%s'", escapeshellcmd($rRequest['user_agent']));
+			$rFetchArguments[] = '-user_agent ' . escapeshellarg((string) $rRequest['user_agent']);
 		}
 
 		if (!empty($rRequest['http_proxy'])) {
-			$rFetchArguments[] = sprintf("-http_proxy '%s'", escapeshellcmd($rRequest['http_proxy']));
+			$rFetchArguments[] = '-http_proxy ' . escapeshellarg((string) $rRequest['http_proxy']);
 		}
 
 		if (!empty($rRequest['cookies'])) {
-			$rFetchArguments[] = sprintf("-cookies '%s'", escapeshellcmd($rRequest['cookies']));
+			$rFetchArguments[] = '-cookies ' . escapeshellarg((string) $rRequest['cookies']);
 		}
 
-		$rHeaders = !empty($rRequest['headers']) ? rtrim($rRequest['headers'], "\r\n") . "\r\n" : '';
-		$rHeaders .= 'X-\XC_VM-Prebuffer:1' . "\r\n";
+		$rHeaders = !empty($rRequest['headers']) ? rtrim((string) $rRequest['headers'], "\r\n") . "\r\n" : '';
+		$rHeaders .= 'X-Yaxun-Prebuffer:1' . "\r\n" . 'X-XC_VM-Prebuffer:1' . "\r\n";
 		$rFetchArguments[] = sprintf('-headers %s', escapeshellarg($rHeaders));
 
 		exit(json_encode(array('result' => true, 'data' => FFprobeRunner::probeStream($rURL, $rFetchArguments, '', false))));

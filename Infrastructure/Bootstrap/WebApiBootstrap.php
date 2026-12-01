@@ -1,21 +1,21 @@
 <?php
 
-namespace XcVm\Infrastructure\Bootstrap;
+namespace Yaxun\Infrastructure\Bootstrap;
 
-use XcVm\Core\Config\SettingsManager;
-use XcVm\Core\Database\DatabaseHandler;
-use XcVm\Core\Init\LegacyInitializer;
-use XcVm\Core\Logging\Logger;
-use XcVm\Core\Updates\GitHubReleases;
-use XcVm\Infrastructure\Database\DatabaseFactory;
+use Yaxun\Core\Config\SettingsManager;
+use Yaxun\Core\Database\DatabaseHandler;
+use Yaxun\Core\Init\LegacyInitializer;
+use Yaxun\Core\Logging\Logger;
+use Yaxun\Core\Updates\GitHubReleases;
+use Yaxun\Infrastructure\Database\DatabaseFactory;
 
 /**
  * WebApiBootstrap — bootstrap для web API endpoint'ов
  *
- * @package XC_VM_Infrastructure_Bootstrap
+ * @package Yaxun_Infrastructure_Bootstrap
  * @author  Divarion_D <https://github.com/Divarion-D>
- * @copyright 2025-2026 Vateron Media
- * @link    https://github.com/Vateron-Media/XC_VM
+ * @copyright 2025-2026 Yaxun
+ * @link    https://github.com/TalaveraSama/fork_xc_vm
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 

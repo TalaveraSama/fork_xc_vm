@@ -1,22 +1,22 @@
 <?php
 
-namespace XcVm\Cli\Commands;
+namespace Yaxun\Cli\Commands;
 
-use XcVm\Cli\CommandInterface;
-use XcVm\Cli\DaemonTrait;
-use XcVm\Core\Config\SettingsManager;
-use XcVm\Core\Config\SettingsRepository;
-use XcVm\Domain\Line\LineService;
-use XcVm\Domain\Server\ServerRepository;
-use XcVm\Infrastructure\Signal\SignalQueue;
+use Yaxun\Cli\CommandInterface;
+use Yaxun\Cli\DaemonTrait;
+use Yaxun\Core\Config\SettingsManager;
+use Yaxun\Core\Config\SettingsRepository;
+use Yaxun\Domain\Line\LineService;
+use Yaxun\Domain\Server\ServerRepository;
+use Yaxun\Infrastructure\Signal\SignalQueue;
 
 /**
  * CacheHandlerCommand — cache handler command
  *
- * @package XC_VM_CLI_Commands
+ * @package Yaxun_CLI_Commands
  * @author  Divarion_D <https://github.com/Divarion-D>
- * @copyright 2025-2026 Vateron Media
- * @link    https://github.com/Vateron-Media/XC_VM
+ * @copyright 2025-2026 Yaxun
+ * @link    https://github.com/TalaveraSama/fork_xc_vm
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 
@@ -34,7 +34,7 @@ class CacheHandlerCommand implements CommandInterface {
 	}
 
 	public function execute(array $rArgs): int {
-		if (!$this->assertRunAsXcVm()) {
+		if (!$this->assertRunAsSystemUser()) {
 			return 1;
 		}
 		if (!$this->acquireDaemonLock('cache_handler')) {
@@ -43,9 +43,9 @@ class CacheHandlerCommand implements CommandInterface {
 
 		global $db;
 
-		$this->setProcessTitle('XC_VM[CacheHandler]');
+		$this->setProcessTitle('Yaxun[CacheHandler]');
 		$this->killStaleProcesses('console.php cache_handler');
-		$this->killStaleProcesses('XC_VM\\[CacheHandler\\]');
+		$this->killStaleProcesses('(Yaxun|XC_VM)\\[CacheHandler\\]');
 		$this->initDaemonMD5();
 
 		SettingsManager::set(SettingsRepository::getAll(true));

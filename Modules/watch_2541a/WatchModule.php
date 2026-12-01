@@ -1,21 +1,21 @@
 <?php
 
-namespace XcVm\Module\Watch;
+namespace Yaxun\Module\Watch;
 
-use XcVm\Cli\CommandRegistry;
-use XcVm\Core\Container\ServiceContainer;
-use XcVm\Core\Events\Bouquet\BouquetDeletedEvent;
-use XcVm\Core\Events\ListensTo;
-use XcVm\Core\Events\Stream\StreamsDeletedEvent;
-use XcVm\Core\Events\Vod\VodImportedEvent;
-use XcVm\Core\Http\Router;
-use XcVm\Core\Module\BaseModule;
-use XcVm\Core\Module\NavbarItem;
-use XcVm\Core\Module\NavbarRegistry;
-use XcVm\Core\Module\PermissionRegistry;
-use XcVm\Core\Module\QuickToolsRegistry;
-use XcVm\Core\Module\TableRegistry;
-use XcVm\Core\Module\TopbarRegistry;
+use Yaxun\Cli\CommandRegistry;
+use Yaxun\Core\Container\ServiceContainer;
+use Yaxun\Core\Events\Bouquet\BouquetDeletedEvent;
+use Yaxun\Core\Events\ListensTo;
+use Yaxun\Core\Events\Stream\StreamsDeletedEvent;
+use Yaxun\Core\Events\Vod\VodImportedEvent;
+use Yaxun\Core\Http\Router;
+use Yaxun\Core\Module\BaseModule;
+use Yaxun\Core\Module\NavbarItem;
+use Yaxun\Core\Module\NavbarRegistry;
+use Yaxun\Core\Module\PermissionRegistry;
+use Yaxun\Core\Module\QuickToolsRegistry;
+use Yaxun\Core\Module\TableRegistry;
+use Yaxun\Core\Module\TopbarRegistry;
 
 /**
  * Watch Module
@@ -51,10 +51,10 @@ use XcVm\Core\Module\TopbarRegistry;
  * @see RecordingService
  * @see WatchController
  *
- * @package XC_VM_Module_Watch
+ * @package Yaxun_Module_Watch
  * @author  Divarion_D <https://github.com/Divarion-D>
- * @copyright 2025-2026 Vateron Media
- * @link    https://github.com/Vateron-Media/XC_VM
+ * @copyright 2025-2026 Yaxun
+ * @link    https://github.com/TalaveraSama/fork_xc_vm
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 
@@ -65,7 +65,7 @@ class WatchModule extends BaseModule {
     }
 
     public function getVersion(): string {
-        return '1.0.5';
+        return '1.0.7';
     }
 
     /**

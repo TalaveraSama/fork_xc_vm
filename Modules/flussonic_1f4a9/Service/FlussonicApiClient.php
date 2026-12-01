@@ -1,10 +1,10 @@
 <?php
 
-namespace XcVm\Module\Flussonic\Service;
+namespace Yaxun\Module\Flussonic\Service;
 
 use JsonException;
-use XcVm\Module\Flussonic\Contract\HttpTransportInterface;
-use XcVm\Module\Flussonic\Exception\FlussonicApiException;
+use Yaxun\Module\Flussonic\Contract\HttpTransportInterface;
+use Yaxun\Module\Flussonic\Exception\FlussonicApiException;
 
 /**
  * FlussonicApiClient — thin, dependency-free client for the Flussonic Media
@@ -25,7 +25,7 @@ use XcVm\Module\Flussonic\Exception\FlussonicApiException;
  * Authentication is HTTP Basic by default (the scheme Flussonic documents);
  * pass a bearer token instead when the server is behind an API gateway.
  *
- * @package XC_VM_Module_Flussonic
+ * @package Yaxun_Module_Flussonic
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 final class FlussonicApiClient {

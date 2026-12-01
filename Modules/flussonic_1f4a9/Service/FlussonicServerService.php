@@ -1,27 +1,27 @@
 <?php
 
-namespace XcVm\Module\Flussonic\Service;
+namespace Yaxun\Module\Flussonic\Service;
 
-use XcVm\Module\Flussonic\Contract\HttpTransportInterface;
-use XcVm\Module\Flussonic\Exception\FlussonicApiException;
-use XcVm\Module\Flussonic\Http\CurlTransport;
+use Yaxun\Module\Flussonic\Contract\HttpTransportInterface;
+use Yaxun\Module\Flussonic\Exception\FlussonicApiException;
+use Yaxun\Module\Flussonic\Http\CurlTransport;
 
 /**
  * FlussonicServerService — CRUD for the `flussonic_servers` table plus the
  * factory that turns a stored row into a live {@see FlussonicApiClient}.
  *
  * A "Flussonic server" here is an *external* origin the panel pulls from; it is
- * deliberately not a row in the core `servers` table (those are XC_VM streaming
+ * deliberately not a row in the core `servers` table (those are Yaxun streaming
  * nodes managed by the panel itself). The link between the two lives in
  * `flussonic_servers.target_server_id`, which decides where imported streams
  * are started.
  *
- * @package XC_VM_Module_Flussonic
+ * @package Yaxun_Module_Flussonic
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 class FlussonicServerService {
 
-	use \XcVm\Infrastructure\Database\DatabaseAware;
+	use \Yaxun\Infrastructure\Database\DatabaseAware;
 
 	/** @var HttpTransportInterface|null Injected transport (null = real cURL). */
 	private static ?HttpTransportInterface $transport = null;

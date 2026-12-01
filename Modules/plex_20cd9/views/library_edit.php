@@ -1,15 +1,25 @@
 <?php
 
-use XcVm\Domain\Server\ServerRepository;
-use XcVm\Domain\Stream\CategoryService;
-use XcVm\Domain\Stream\StreamConfigRepository;
+use Yaxun\Domain\Server\ServerRepository;
+use Yaxun\Domain\Stream\CategoryService;
+use Yaxun\Domain\Stream\StreamConfigRepository;
 
 ?>
-
-<div class="d-flex align-items-center mb-4">
-    <a href="plex" class="btn btn-outline-secondary mr-3"><i class="mdi mdi-arrow-left"></i></a>
-    <h4 class="mb-0"><?= isset($rFolder) ? 'Edit' : 'Add' ?> Library</h4>
-</div>
+<div class="wrapper"<?php
+if (!empty($_SERVER['HTTP_X_REQUESTED_WITH']) && strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) === 'xmlhttprequest') {
+    echo ' style="display: none;"';
+} ?>>
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-12">
+                <div class="page-title-box">
+                    <div class="page-title-right">
+                        <?php include MAIN_HOME . 'Public/Views/admin/topbar.php'; ?>
+                    </div>
+                    <h4 class="page-title"><?= isset($rFolder) ? 'Edit' : 'Add' ?> Library</h4>
+                </div>
+            </div>
+        </div>
 
 <form action="#" method="POST" id="library-form" autocomplete="off">
     <?php if (isset($rFolder)) : ?>
@@ -146,7 +156,7 @@ use XcVm\Domain\Stream\StreamConfigRepository;
                                 <input name="scan_missing" id="scan_missing" type="checkbox" value="1" class="form-check-input" <?php if (isset($rFolder) && $rFolder['scan_missing']) {
                                     echo 'checked ';
                                 } ?> />
-                                <label class="form-check-label" for="scan_missing">Scan Missing ID's <i title="Check all Plex ID's in the XC_VM database against Plex database and scan missing items too. If this is off, XC_VM will only request items modified after the last scan date. Turning this on will increase time taken to scan as the entire library needs to be scanned instead of the recent items." class="mdi mdi-help-circle-outline text-secondary"></i></label>
+                                <label class="form-check-label" for="scan_missing">Scan Missing ID's <i title="Check all Plex ID's in the Yaxun database against Plex database and scan missing items too. If this is off, Yaxun will only request items modified after the last scan date. Turning this on will increase time taken to scan as the entire library needs to be scanned instead of the recent items." class="mdi mdi-help-circle-outline text-secondary"></i></label>
                             </div>
                         </div>
                     </div>
@@ -174,7 +184,7 @@ use XcVm\Domain\Stream\StreamConfigRepository;
                                 <input name="check_tmdb" id="check_tmdb" type="checkbox" value="1" class="form-check-input" <?php if (!isset($rFolder) || (isset($rFolder) && $rFolder['check_tmdb'])) {
                                     echo 'checked ';
                                 } ?> />
-                                <label class="form-check-label" for="check_tmdb">Check Against TMDb <i title="If the item has a TMDb ID, check it against the database to ensure duplicates aren't created due to previous content in the XC_VM system." class="mdi mdi-help-circle-outline text-secondary"></i></label>
+                                <label class="form-check-label" for="check_tmdb">Check Against TMDb <i title="If the item has a TMDb ID, check it against the database to ensure duplicates aren't created due to previous content in the Yaxun system." class="mdi mdi-help-circle-outline text-secondary"></i></label>
                             </div>
                         </div>
                         <div class="col-md-6">
@@ -280,3 +290,5 @@ use XcVm\Domain\Stream\StreamConfigRepository;
         <input name="submit_folder" type="submit" class="btn btn-primary" value="<?= isset($rFolder) ? 'Edit' : 'Add'; ?>" />
     </div>
 </form>
+    </div>
+</div>

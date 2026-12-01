@@ -1,29 +1,29 @@
 <?php
 
-namespace XcVm\Domain\Device;
+namespace Yaxun\Domain\Device;
 
-use XcVm\Core\Auth\Authorization;
-use XcVm\Core\Config\SettingsManager;
-use XcVm\Core\Database\QueryHelper;
-use XcVm\Core\Util\AdminHelpers;
-use XcVm\Core\Validation\InputValidator;
-use XcVm\Domain\Bouquet\BouquetService;
-use XcVm\Domain\Line\LineRepository;
-use XcVm\Domain\Line\LineService;
-use XcVm\Domain\User\UserRepository;
+use Yaxun\Core\Auth\Authorization;
+use Yaxun\Core\Config\SettingsManager;
+use Yaxun\Core\Database\QueryHelper;
+use Yaxun\Core\Util\AdminHelpers;
+use Yaxun\Core\Validation\InputValidator;
+use Yaxun\Domain\Bouquet\BouquetService;
+use Yaxun\Domain\Line\LineRepository;
+use Yaxun\Domain\Line\LineService;
+use Yaxun\Domain\User\UserRepository;
 
 /**
  * MagService — mag service
  *
- * @package XC_VM_Domain_Device
+ * @package Yaxun_Domain_Device
  * @author  Divarion_D <https://github.com/Divarion-D>
- * @copyright 2025-2026 Vateron Media
- * @link    https://github.com/Vateron-Media/XC_VM
+ * @copyright 2025-2026 Yaxun
+ * @link    https://github.com/TalaveraSama/fork_xc_vm
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 
 class MagService {
-	use \XcVm\Infrastructure\Database\DatabaseAware;
+	use \Yaxun\Infrastructure\Database\DatabaseAware;
 	/**
 	 * Bulk delete selected MAG devices.
 	 *

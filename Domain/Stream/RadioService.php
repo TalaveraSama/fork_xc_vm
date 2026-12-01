@@ -1,28 +1,28 @@
 <?php
 
-namespace XcVm\Domain\Stream;
+namespace Yaxun\Domain\Stream;
 
-use XcVm\Core\Auth\Authorization;
-use XcVm\Core\Config\SettingsManager;
-use XcVm\Core\Database\QueryHelper;
-use XcVm\Core\Http\ApiClient;
-use XcVm\Core\Util\AdminHelpers;
-use XcVm\Core\Util\ImageUtils;
-use XcVm\Core\Validation\InputValidator;
-use XcVm\Domain\Bouquet\BouquetService;
+use Yaxun\Core\Auth\Authorization;
+use Yaxun\Core\Config\SettingsManager;
+use Yaxun\Core\Database\QueryHelper;
+use Yaxun\Core\Http\ApiClient;
+use Yaxun\Core\Util\AdminHelpers;
+use Yaxun\Core\Util\ImageUtils;
+use Yaxun\Core\Validation\InputValidator;
+use Yaxun\Domain\Bouquet\BouquetService;
 
 /**
  * RadioService — radio service
  *
- * @package XC_VM_Domain_Stream
+ * @package Yaxun_Domain_Stream
  * @author  Divarion_D <https://github.com/Divarion-D>
- * @copyright 2025-2026 Vateron Media
- * @link    https://github.com/Vateron-Media/XC_VM
+ * @copyright 2025-2026 Yaxun
+ * @link    https://github.com/TalaveraSama/fork_xc_vm
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 
 class RadioService {
-	use \XcVm\Infrastructure\Database\DatabaseAware;
+	use \Yaxun\Infrastructure\Database\DatabaseAware;
 	/**
 	 * Create or update a radio stream from admin form data.
 	 *

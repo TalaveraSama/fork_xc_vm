@@ -4,7 +4,7 @@
 -- bin/install/database.sql. Owns: flussonic_servers, flussonic_streams.
 
 -- One row per external Flussonic Media Server the panel pulls from.
--- NOTE: this is NOT an XC_VM streaming node (`servers`). The link to the node
+-- NOTE: this is NOT an Yaxun streaming node (`servers`). The link to the node
 -- that should run the imported channels is `target_server_id`.
 CREATE TABLE IF NOT EXISTS `flussonic_servers` (
   `id` int(11) NOT NULL AUTO_INCREMENT,

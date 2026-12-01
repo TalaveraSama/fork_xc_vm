@@ -1,6 +1,6 @@
 <?php
 
-namespace XcVm\Core\Util;
+namespace Yaxun\Core\Util;
 
 /**
  * ImageResizeService — HTTP image resize handler
@@ -16,10 +16,10 @@ namespace XcVm\Core\Util;
  *     'extraParams'  => false,                    // true → support ?w, ?h, ?icon (player)
  *   ]);
  *
- * @package XC_VM_Core_Util
+ * @package Yaxun_Core_Util
  * @author  Divarion_D <https://github.com/Divarion-D>
- * @copyright 2025-2026 Vateron Media
- * @link    https://github.com/Vateron-Media/XC_VM
+ * @copyright 2025-2026 Yaxun
+ * @link    https://github.com/TalaveraSama/fork_xc_vm
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 
@@ -46,7 +46,7 @@ class ImageResizeService {
 			@mkdir($rCacheDir, 0755, true);
 		}
 
-		$rServers = $GLOBALS['rServers'] ?? \XcVm\Domain\Server\ServerRepository::getAll();
+		$rServers = $GLOBALS['rServers'] ?? \Yaxun\Domain\Server\ServerRepository::getAll();
 
 		$rURL  = $_GET['url'] ?? '';
 		$rMaxW = 0;

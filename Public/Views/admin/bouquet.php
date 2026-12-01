@@ -1,7 +1,7 @@
 <?php
 
-use XcVm\Core\Config\SettingsManager;
-use XcVm\Domain\Stream\CategoryService;
+use Yaxun\Core\Config\SettingsManager;
+use Yaxun\Domain\Stream\CategoryService;
 
 echo '<div class="wrapper boxed-layout"';
 

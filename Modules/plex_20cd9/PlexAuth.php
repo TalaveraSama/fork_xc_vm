@@ -1,14 +1,14 @@
 <?php
 
-namespace XcVm\Module\Plex;
+namespace Yaxun\Module\Plex;
 
 /**
  * PlexAuth — plex auth
  *
- * @package XC_VM_Module_Plex
+ * @package Yaxun_Module_Plex
  * @author  Divarion_D <https://github.com/Divarion-D>
- * @copyright 2025-2026 Vateron Media
- * @link    https://github.com/Vateron-Media/XC_VM
+ * @copyright 2025-2026 Yaxun
+ * @link    https://github.com/TalaveraSama/fork_xc_vm
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 
@@ -60,8 +60,8 @@ class PlexAuth {
 		$headers = [
 			'Content-Type: application/xml; charset=utf-8',
 			'X-Plex-Client-Identifier: 526e163c-8dbd-11eb-8dcd-0242ac130003',
-			'X-Plex-Product: XC_VM',
-			'X-Plex-Version: v' . XC_VM_VERSION
+			'X-Plex-Product: Yaxun',
+			'X-Plex-Version: v' . YAXUN_VERSION
 		];
 
 		$ch = curl_init('https://plex.tv/users/sign_in.json');

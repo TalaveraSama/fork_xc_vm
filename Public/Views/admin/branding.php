@@ -1,6 +1,6 @@
 <?php
 
-use XcVm\Domain\Branding\BrandingService;
+use Yaxun\Domain\Branding\BrandingService;
 
 /**
  * Branding — logos, video del login, textos y bloque Support project.
@@ -23,6 +23,22 @@ $rScopes = array(
 );
 
 ?>
+<div class="wrapper"<?php
+if (!empty($_SERVER['HTTP_X_REQUESTED_WITH']) && strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) === 'xmlhttprequest') {
+	echo ' style="display: none;"';
+} ?>>
+	<div class="container-fluid">
+		<div class="row">
+			<div class="col-12">
+				<div class="page-title-box">
+					<div class="page-title-right">
+						<?php include 'topbar.php'; ?>
+					</div>
+					<h4 class="page-title">Branding</h4>
+				</div>
+			</div>
+		</div>
+
 <?php if ($rMessage !== '') : ?>
 	<div class="alert alert-success alert-dismissible fade show" role="alert">
 		<?= htmlspecialchars($rMessage, ENT_QUOTES); ?>
@@ -38,6 +54,7 @@ $rScopes = array(
 <?php endif; ?>
 
 <form method="post" action="branding" enctype="multipart/form-data" id="branding-form">
+	<input type="hidden" name="_csrf" value="<?= htmlspecialchars((string) ($rCsrf ?? BrandingService::csrfToken()), ENT_QUOTES); ?>">
 	<div class="card">
 		<div class="card-body">
 			<h4 class="header-title mb-1">Branding</h4>
@@ -56,8 +73,8 @@ $rScopes = array(
 				<label class="col-md-3 col-form-label" for="panel_name">Nombre del panel</label>
 				<div class="col-md-5">
 					<input type="text" class="form-control" id="panel_name" name="panel_name"
-						value="<?= $rUrl('panel_name'); ?>" placeholder="XC_VM">
-					<small class="text-muted">Vacio = XC_VM.</small>
+						value="<?= $rUrl('panel_name'); ?>" placeholder="Yaxun">
+					<small class="text-muted">Vacio = Yaxun.</small>
 				</div>
 			</div>
 			<div class="form-group row mb-0">
@@ -79,8 +96,8 @@ $rScopes = array(
 				<label class="col-md-3 col-form-label" for="logo_login">Logo del login</label>
 				<div class="col-md-5">
 					<input type="text" class="form-control mb-2" id="logo_login" name="logo_login" value="<?= $rUrl('logo_login'); ?>">
-					<input type="file" class="form-control-file" name="logo_login" accept=".png,.jpg,.jpeg,.gif,.svg,.webp">
-					<small class="text-muted">PNG/JPG/SVG, max 4 MB. Subir un fichero tiene prioridad sobre la ruta.</small>
+					<input type="file" class="form-control-file" name="logo_login" accept=".png,.jpg,.jpeg,.gif,.webp,.ico">
+					<small class="text-muted">PNG/JPG/GIF/WebP/ICO, max 4 MB. Subir un fichero tiene prioridad sobre la ruta.</small>
 				</div>
 				<div class="col-md-4">
 					<img src="<?= $rUrl('logo_login'); ?>" alt="logo" style="max-height:60px; max-width:100%;" class="mb-2 d-block">
@@ -94,7 +111,7 @@ $rScopes = array(
 				<label class="col-md-3 col-form-label" for="logo_topbar">Logo de la barra superior</label>
 				<div class="col-md-5">
 					<input type="text" class="form-control mb-2" id="logo_topbar" name="logo_topbar" value="<?= $rUrl('logo_topbar'); ?>">
-					<input type="file" class="form-control-file" name="logo_topbar" accept=".png,.jpg,.jpeg,.gif,.svg,.webp">
+					<input type="file" class="form-control-file" name="logo_topbar" accept=".png,.jpg,.jpeg,.gif,.webp,.ico">
 				</div>
 				<div class="col-md-4">
 					<img src="<?= $rUrl('logo_topbar'); ?>" alt="logo topbar" style="max-height:60px; max-width:100%;" class="mb-2 d-block">
@@ -108,7 +125,7 @@ $rScopes = array(
 				<label class="col-md-3 col-form-label" for="favicon">Favicon</label>
 				<div class="col-md-5">
 					<input type="text" class="form-control mb-2" id="favicon" name="favicon" value="<?= $rUrl('favicon'); ?>">
-					<input type="file" class="form-control-file" name="favicon" accept=".ico,.png,.svg">
+					<input type="file" class="form-control-file" name="favicon" accept=".ico,.png,.webp">
 				</div>
 				<div class="col-md-4">
 					<img src="<?= $rUrl('favicon'); ?>" alt="favicon" style="max-height:32px;" class="mb-2 d-block">
@@ -270,7 +287,13 @@ $rScopes = array(
 		<input type="submit" class="btn btn-primary" value="Guardar cambios">
 	</div>
 </form>
+	</div>
+</div>
 
+<?php
+require_once __DIR__ . '/../layouts/footer.php';
+renderUnifiedLayoutFooter('admin');
+?>
 <script id="scripts">
 	(function () {
 		var addBtn = document.getElementById("branding-add-row");
@@ -283,12 +306,25 @@ $rScopes = array(
 			});
 		}
 
-		document.addEventListener("click", function (e) {
-			var btn = e.target.closest ? e.target.closest(".branding-remove-row") : null;
-			if (btn) {
-				var row = btn.closest("tr");
-				if (row) { row.parentNode.removeChild(row); }
-			}
-		});
+		if (window.Switchery) {
+			document.querySelectorAll('#branding-form [data-plugin="switchery"]').forEach(function (el) {
+				if (!el.nextElementSibling || !el.nextElementSibling.classList.contains("switchery")) {
+					new window.Switchery(el, { color: el.getAttribute("data-color") || "#039cfd" });
+				}
+			});
+		}
+
+		if (!window.xcBrandingRemoveBound) {
+			window.xcBrandingRemoveBound = true;
+			document.addEventListener("click", function (e) {
+				var btn = e.target.closest ? e.target.closest(".branding-remove-row") : null;
+				if (btn) {
+					var row = btn.closest("tr");
+					if (row && row.parentNode) { row.parentNode.removeChild(row); }
+				}
+			});
+		}
 	})();
 </script>
+</body>
+</html>

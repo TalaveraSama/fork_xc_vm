@@ -1,19 +1,19 @@
 <?php
 
-use XcVm\Core\Auth\AuthRepository;
-use XcVm\Core\Auth\SessionManager;
-use XcVm\Core\Config\SettingsManager;
-use XcVm\Core\Http\RequestManager;
-use XcVm\Core\Util\AdminHelpers;
-use XcVm\Core\Util\NetworkUtils;
-use XcVm\Domain\User\UserRepository;
+use Yaxun\Core\Auth\AuthRepository;
+use Yaxun\Core\Auth\SessionManager;
+use Yaxun\Core\Config\SettingsManager;
+use Yaxun\Core\Http\RequestManager;
+use Yaxun\Core\Util\AdminHelpers;
+use Yaxun\Core\Util\NetworkUtils;
+use Yaxun\Domain\User\UserRepository;
 
 if (!defined('MAIN_HOME')) {
 	define('MAIN_HOME', '/home/xc_vm/');
 }
 
 // Импорт глобальных переменных bootstrap'а.
-// XC_Bootstrap::boot(CONTEXT_ADMIN) использует `global` для записи переменных.
+// Yaxun_Bootstrap::boot(CONTEXT_ADMIN) использует `global` для записи переменных.
 // Когда functions.php включается из метода контроллера (не из глобального scope),
 // эти переменные без `global` не видны в текущем scope.
 // В глобальном scope (прямой вызов через nginx) — это no-op.
@@ -22,7 +22,7 @@ global $db, $rSettings, $rMobile, $rServers, $rProxyServers, $rDetect,
        $rServerError, $allServersHealthy, $updateRequired, $rUserInfo;
 
 require_once MAIN_HOME . 'bootstrap.php';
-XC_Bootstrap::boot(XC_Bootstrap::CONTEXT_ADMIN);
+Yaxun_Bootstrap::boot(Yaxun_Bootstrap::CONTEXT_ADMIN);
 
 if ($rMobile) {
 	$rSettings['js_navigate'] = 0;

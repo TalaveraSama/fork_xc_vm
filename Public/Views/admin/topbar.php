@@ -1,8 +1,8 @@
 <?php
 
-use XcVm\Core\Auth\Authorization;
-use XcVm\Core\Http\RequestManager;
-use XcVm\Core\Util\AdminHelpers;
+use Yaxun\Core\Auth\Authorization;
+use Yaxun\Core\Http\RequestManager;
+use Yaxun\Core\Util\AdminHelpers;
 
 if (count(get_included_files()) != 1) {
 	if (!isset($rMobile)) {
@@ -33,8 +33,9 @@ if (count(get_included_files()) != 1) {
 		'asns' => array('Quick Tools' => array('quick_tools', 'quick_tools')),
 		'backups' => array('General Settings' => array('settings', 'settings'), 'Watch Settings' => array('settings_watch', 'folder_watch_settings'), 'Plex Settings' => array('settings_plex', 'folder_watch_settings'), 'Cache Settings' => array('cache', 'backups'), 'Modules' => array('modules', 'settings')),
 		'cache' => array('General Settings' => array('settings', 'settings'), 'Watch Settings' => array('settings_watch', 'folder_watch_settings'), 'Plex Settings' => array('settings_plex', 'folder_watch_settings'), 'Backup Settings' => array('backups', 'database'), 'Modules' => array('modules', 'settings')),
-		'settings' => array('Backup Settings' => array('backups', 'database'), 'Watch Settings' => array('settings_watch', 'folder_watch_settings'), 'Plex Settings' => array('settings_plex', 'folder_watch_settings'), 'Cache Settings' => array('cache', 'backups'), 'Modules' => array('modules', 'settings')),
-		'modules' => array('General Settings' => array('settings', 'settings'), 'Backup Settings' => array('backups', 'database'), 'Cache Settings' => array('cache', 'backups')),
+		'settings' => array('Branding' => array('branding', 'settings'), 'Backup Settings' => array('backups', 'database'), 'Watch Settings' => array('settings_watch', 'folder_watch_settings'), 'Plex Settings' => array('settings_plex', 'folder_watch_settings'), 'Cache Settings' => array('cache', 'backups'), 'Modules' => array('modules', 'settings')),
+		'branding' => array('General Settings' => array('settings', 'settings'), 'Backup Settings' => array('backups', 'database'), 'Cache Settings' => array('cache', 'backups'), 'Modules' => array('modules', 'settings')),
+		'modules' => array('General Settings' => array('settings', 'settings'), 'Branding' => array('branding', 'settings'), 'Backup Settings' => array('backups', 'database'), 'Cache Settings' => array('cache', 'backups')),
 		'settings_watch' => array('Folders' => array('watch', 'folder_watch'), 'General Settings' => array('settings', 'settings'), 'Backup Settings' => array('backups', 'database'), 'Plex Settings' => array('settings_plex', 'folder_watch_settings'), 'Watch Folder Logs' => array('watch_output', 'folder_watch_output')),
 		'settings_plex' => array('Libraries' => array('plex', 'folder_watch'), 'General Settings' => array('settings', 'settings'), 'Backup Settings' => array('backups', 'database'), 'Watch Settings' => array('settings_watch', 'folder_watch_settings'), 'Watch Folder Logs' => array('watch_output', 'folder_watch_output')),
 		'channel_order' => array('Categories' => array('stream_categories', 'categories'), 'Bouquets' => array('bouquets', 'bouquets')),

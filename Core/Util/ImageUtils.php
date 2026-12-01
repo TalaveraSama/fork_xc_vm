@@ -1,16 +1,16 @@
 <?php
 
-namespace XcVm\Core\Util;
+namespace Yaxun\Core\Util;
 
-use XcVm\Core\Config\SettingsManager;
+use Yaxun\Core\Config\SettingsManager;
 
 /**
  * ImageUtils — image utils
  *
- * @package XC_VM_Core_Util
+ * @package Yaxun_Core_Util
  * @author  Divarion_D <https://github.com/Divarion-D>
- * @copyright 2025-2026 Vateron Media
- * @link    https://github.com/Vateron-Media/XC_VM
+ * @copyright 2025-2026 Yaxun
+ * @link    https://github.com/TalaveraSama/fork_xc_vm
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 
@@ -25,7 +25,7 @@ class ImageUtils {
 	public static function validateURL($rURL, $rForceProtocol = null) {
 		if (substr($rURL, 0, 2) == 's:') {
 			$rSplit = explode(':', $rURL, 3);
-			$rServerURL = \XcVm\Domain\Server\ServerRepository::getPublicURL(intval($rSplit[1]), $rForceProtocol);
+			$rServerURL = \Yaxun\Domain\Server\ServerRepository::getPublicURL(intval($rSplit[1]), $rForceProtocol);
 			if ($rServerURL) {
 				return $rServerURL . 'images/' . basename($rURL);
 			}
@@ -47,7 +47,7 @@ class ImageUtils {
 		$rImagePath = IMAGES_PATH . 'admin/' . md5($rURL) . '_' . $rMaxW . '_' . $rMaxH . '.' . $rExtension;
 
 		if (file_exists($rImagePath)) {
-			$rServerInfo = \XcVm\Domain\Server\ServerRepository::getAll()[SERVER_ID];
+			$rServerInfo = \Yaxun\Domain\Server\ServerRepository::getAll()[SERVER_ID];
 			$rDomain = (empty($rServerInfo['domain_name']) ? $rServerInfo['server_ip'] : explode(',', $rServerInfo['domain_name'])[0]);
 
 			return $rServerInfo['server_protocol'] . '://' . $rDomain . ':' . $rServerInfo['request_port'] . '/images/admin/' . md5($rURL) . '_' . $rMaxW . '_' . $rMaxH . '.' . $rExtension;

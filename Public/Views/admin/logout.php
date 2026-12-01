@@ -1,6 +1,6 @@
 <?php
 
-use XcVm\Core\Auth\SessionManager;
+use Yaxun\Core\Auth\SessionManager;
 
 include 'functions.php';
 SessionManager::clearContext('admin');

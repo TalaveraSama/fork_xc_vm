@@ -1,21 +1,21 @@
 <?php
 
-use XcVm\Core\Auth\AuthRepository;
-use XcVm\Core\Auth\SessionManager;
-use XcVm\Core\Http\RequestManager;
-use XcVm\Core\Util\AdminHelpers;
-use XcVm\Core\Util\NetworkUtils;
-use XcVm\Domain\User\UserRepository;/**
+use Yaxun\Core\Auth\AuthRepository;
+use Yaxun\Core\Auth\SessionManager;
+use Yaxun\Core\Http\RequestManager;
+use Yaxun\Core\Util\AdminHelpers;
+use Yaxun\Core\Util\NetworkUtils;
+use Yaxun\Domain\User\UserRepository;/**
  * Reseller functions bootstrap.
  *
  * Extracted from reseller/functions.php for Front Controller use.
  * Loads includes/admin.php, then sets up $rUserInfo, $rPermissions
  * and validates reseller session integrity.
  *
- * @package XC_VM_Infrastructure_Bootstrap
+ * @package Yaxun_Infrastructure_Bootstrap
  * @author  Divarion_D <https://github.com/Divarion-D>
- * @copyright 2025-2026 Vateron Media
- * @link    https://github.com/Vateron-Media/XC_VM
+ * @copyright 2025-2026 Yaxun
+ * @link    https://github.com/TalaveraSama/fork_xc_vm
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 
@@ -24,7 +24,7 @@ if (!defined('MAIN_HOME')) {
 }
 
 require_once MAIN_HOME . 'bootstrap.php';
-XC_Bootstrap::boot(XC_Bootstrap::CONTEXT_ADMIN);
+Yaxun_Bootstrap::boot(Yaxun_Bootstrap::CONTEXT_ADMIN);
 
 if ($rMobile) {
 	$rSettings['js_navigate'] = 0;
@@ -33,12 +33,13 @@ if ($rMobile) {
 if (isset($_SESSION['reseller'])) {
 	$rUserInfo = UserRepository::getRegisteredUserById($_SESSION['reseller']);
 
-	if (strlen($rUserInfo['timezone'] ?? '') > 0) {
-		date_default_timezone_set($rUserInfo['timezone']);
+	$__tz = trim($rUserInfo['timezone'] ?? '', '" ');
+	if ($__tz !== '' && in_array($__tz, timezone_identifiers_list(), true)) {
+		date_default_timezone_set($__tz);
 	}
 
-	setcookie('hue', $rUserInfo['hue'] ?? '', time() + 604800);
-	setcookie('theme', $rUserInfo['theme'] ?? '', time() + 604800);
+	setcookie('hue', (string) ($rUserInfo['hue'] ?? ''), array('expires' => time() + 604800, 'path' => '/', 'samesite' => 'Lax'));
+	setcookie('theme', (string) ($rUserInfo['theme'] ?? ''), array('expires' => time() + 604800, 'path' => '/', 'samesite' => 'Lax'));
 	$language::setLanguage($rUserInfo['lang']);
 
 	$rPermissions = array_merge(AuthRepository::getPermissions($rUserInfo['member_group_id']), AuthRepository::getGroupPermissions($rUserInfo['id']));

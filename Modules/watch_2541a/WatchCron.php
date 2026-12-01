@@ -1,10 +1,10 @@
 <?php
 
-namespace XcVm\Module\Watch;
+namespace Yaxun\Module\Watch;
 
-use XcVm\Core\Config\SettingsManager;
-use XcVm\Core\Process\Multithread;
-use XcVm\Domain\Stream\StreamRepository;
+use Yaxun\Core\Config\SettingsManager;
+use Yaxun\Core\Process\Multithread;
+use Yaxun\Domain\Stream\StreamRepository;
 
 /**
  * WatchCron — cron task for watch folders.
@@ -14,10 +14,10 @@ use XcVm\Domain\Stream\StreamRepository;
  * work items and dispatches `watch_item` console jobs to import or
  * update streams and bouquets.
  *
- * @package XC_VM_Module_Watch
+ * @package Yaxun_Module_Watch
  * @author  Divarion_D <https://github.com/Divarion-D>
- * @copyright 2025-2026 Vateron Media
- * @link    https://github.com/Vateron-Media/XC_VM
+ * @copyright 2025-2026 Yaxun
+ * @link    https://github.com/TalaveraSama/fork_xc_vm
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 
@@ -30,7 +30,7 @@ require_once __DIR__ . '/../../Core/Process/Multithread.php';
  * Provides utility methods and the entrypoint for the watch cron job.
  */
 class WatchCron {
-    use \XcVm\Infrastructure\Database\DatabaseAware;
+    use \Yaxun\Infrastructure\Database\DatabaseAware;
 
 
     /**
@@ -238,16 +238,21 @@ class WatchCron {
                     }
                 }
             } else {
-                if (0 < count($rExtensions)) {
-                    $rExtensions = escapeshellcmd(implode('|', $rExtensions));
-                    $rCommand = '/usr/bin/find "' . escapeshellcmd($rRow['directory']) . '" -regex ".*\\.\\(' . $rExtensions . '\\)"';
+                $rSafeExts = array();
+                foreach ((array) $rExtensions as $rExtItem) {
+                    $rCleanExt = preg_replace('/[^A-Za-z0-9]/', '', (string) $rExtItem);
+                    if ($rCleanExt !== '') {
+                        $rSafeExts[] = $rCleanExt;
+                    }
+                }
+                if (count($rSafeExts) > 0) {
+                    $rCommand = '/usr/bin/find ' . escapeshellarg((string) $rRow['directory']) . ' -regex ' . escapeshellarg('.*\.(' . implode('|', $rSafeExts) . ')');
                 } else {
-                    $rCommand = '/usr/bin/find "' . escapeshellcmd($rRow['directory']) . '"';
+                    $rCommand = '/usr/bin/find ' . escapeshellarg((string) $rRow['directory']);
                 }
                 exec($rCommand, $rFiles, $Ee034ad5c6b0c8a3);
                 if (isset($rRow['auto_subtitles'])) {
-                    $rExtensions = escapeshellcmd(implode('|', array('srt', 'sub', 'sbv')));
-                    $rCommand = '/usr/bin/find "' . escapeshellcmd($rRow['directory']) . '" -regex ".*\\.\\(' . $rExtensions . '\\)"';
+                    $rCommand = '/usr/bin/find ' . escapeshellarg((string) $rRow['directory']) . ' -regex ' . escapeshellarg('.*\.(srt|sub|sbv)');
                     exec($rCommand, $rSubtitles, $Ee034ad5c6b0c8a3);
                 } else {
                     $rSubtitles = array();

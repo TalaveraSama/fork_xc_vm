@@ -1,6 +1,6 @@
 <?php
 
-namespace XcVm\Module\Flussonic\Service;
+namespace Yaxun\Module\Flussonic\Service;
 
 /**
  * FlussonicStreamService — persistence for the streams discovered on the
@@ -12,12 +12,12 @@ namespace XcVm\Module\Flussonic\Service;
  * (`stream_id`). That back-reference is what lets the UI show "Imported" and
  * lets a re-sync update an existing channel instead of duplicating it.
  *
- * @package XC_VM_Module_Flussonic
+ * @package Yaxun_Module_Flussonic
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 class FlussonicStreamService {
 
-	use \XcVm\Infrastructure\Database\DatabaseAware;
+	use \Yaxun\Infrastructure\Database\DatabaseAware;
 
 	/**
 	 * Turn a Flussonic slug into a human-readable channel name.

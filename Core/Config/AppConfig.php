@@ -1,13 +1,11 @@
 <?php
 
 /**
- * XC_VM Application Configuration
+ * Yaxun Application Configuration
  *
- * Copyright (c) 2026 Vateron-Media
- *
- * @author      Divarion_D
+ * @package     Yaxun_Core_Config
  * @license     GNU Affero General Public License v3.0 (AGPL-3.0)
- * @link        https://github.com/Vateron-Media/XC_VM
+ * @link        https://github.com/TalaveraSama/fork_xc_vm
  *
  * This file contains application-level configuration constants,
  * including versioning, Git repositories, and feature flags.
@@ -30,9 +28,12 @@ define('DEV_MODE', false);
 
 // ── Version & Git Configuration ────────────────────────────────
 
-define('XC_VM_VERSION', '2.7.17');
+define('YAXUN_VERSION', '2.7.20');
+if (!defined('XC_VM_VERSION')) {
+    define('XC_VM_VERSION', YAXUN_VERSION);
+}
 
-define('GIT_OWNER',       'Vateron-Media');
+define('GIT_OWNER',       'TalaveraSama');
 define('GIT_REPO_MAIN',   'fork_xc_vm');
 define('GIT_REPO_UPDATE', 'XC_VM_Update');
 define('GIT_REPO_BIN',    'fork_xc_vm');
@@ -50,6 +51,11 @@ define('GIT_OWNER_MAIN',   'TalaveraSama');
 define('GIT_OWNER_BIN',    'TalaveraSama');
 define('GIT_OWNER_UPDATE', 'TalaveraSama');
 define('GIT_OWNER_PROXY',  'TalaveraSama');
+
+// Pinned runtime release compatible with this 2.3.9-based panel (PHP 8.1 +
+// xcvm_core.so + Debian 11 / Rocky 9 tarballs). Upstream XC_VM_Binaries
+// >= 01102026 dropped xcvm_core.so and >= 21102026 upgraded PHP to 8.3.36.
+define('COMPATIBLE_BINARIES_TAG', '29062026');
 
 // ── Miscellaneous Settings ─────────────────────────────────────
 

@@ -1,6 +1,6 @@
 <?php
 
-namespace XcVm\Cli;
+namespace Yaxun\Cli;
 
 /**
  * Реестр CLI-команд.
@@ -12,10 +12,10 @@ namespace XcVm\Cli;
  * cli/Commands/ и cli/CronJobs/ и регистрирует все классы,
  * реализующие CommandInterface.
  *
- * @package XC_VM_CLI
+ * @package Yaxun_CLI
  * @author  Divarion_D <https://github.com/Divarion-D>
- * @copyright 2025-2026 Vateron Media
- * @link    https://github.com/Vateron-Media/XC_VM
+ * @copyright 2025-2026 Yaxun
+ * @link    https://github.com/TalaveraSama/fork_xc_vm
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 
@@ -77,7 +77,7 @@ class CommandRegistry {
 	}
 
 	private function printHelp(): void {
-		echo "XC_VM Console\n";
+		echo "Yaxun Console\n";
 		echo "\n";
 		echo "Usage: /home/xc_vm/console.php <command> [arguments]\n";
 		echo "\n";

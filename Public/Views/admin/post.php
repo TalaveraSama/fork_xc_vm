@@ -1,44 +1,48 @@
 <?php
 
-use XcVm\Core\Auth\AuthRepository;
-use XcVm\Core\Auth\AuthService;
-use XcVm\Core\Auth\PageAuthorization;
-use XcVm\Core\Backup\BackupService;
-use XcVm\Core\Config\SettingsManager;
-use XcVm\Core\Diagnostics\DiagnosticsService;
-use XcVm\Core\Http\ApiClient;
-use XcVm\Core\Http\RequestManager;
-use XcVm\Core\Util\AdminHelpers;
-use XcVm\Domain\Bouquet\BouquetService;
-use XcVm\Domain\Device\EnigmaService;
-use XcVm\Domain\Device\MagService;
-use XcVm\Domain\Epg\EpgService;
-use XcVm\Domain\Line\LineService;
-use XcVm\Domain\Line\PackageService;
-use XcVm\Domain\Security\BlocklistService;
-use XcVm\Domain\Server\ServerRepository;
-use XcVm\Domain\Server\ServerService;
-use XcVm\Domain\Server\SettingsService;
-use XcVm\Domain\Stream\CategoryService;
-use XcVm\Domain\Stream\ChannelService;
-use XcVm\Domain\Stream\ProfileService;
-use XcVm\Domain\Stream\ProviderService;
-use XcVm\Domain\Stream\RadioService;
-use XcVm\Domain\Stream\StreamProcess;
-use XcVm\Domain\Stream\StreamService;
-use XcVm\Domain\User\GroupService;
-use XcVm\Domain\User\UserService;
-use XcVm\Domain\Vod\EpisodeService;
-use XcVm\Domain\Vod\MovieService;
-use XcVm\Domain\Vod\SeriesService;
-use XcVm\Domain\Vod\TMDbService;
-use XcVm\Module\Plex\PlexService;
-use XcVm\Module\Watch\RecordingService;
-use XcVm\Module\Watch\WatchService;
+use Yaxun\Core\Auth\AuthRepository;
+use Yaxun\Core\Auth\AuthService;
+use Yaxun\Core\Auth\PageAuthorization;
+use Yaxun\Core\Backup\BackupService;
+use Yaxun\Core\Config\SettingsManager;
+use Yaxun\Core\Diagnostics\DiagnosticsService;
+use Yaxun\Core\Http\ApiClient;
+use Yaxun\Core\Http\RequestManager;
+use Yaxun\Core\Util\AdminHelpers;
+use Yaxun\Domain\Bouquet\BouquetService;
+use Yaxun\Domain\Device\EnigmaService;
+use Yaxun\Domain\Device\MagService;
+use Yaxun\Domain\Epg\EpgService;
+use Yaxun\Domain\Line\LineService;
+use Yaxun\Domain\Line\PackageService;
+use Yaxun\Domain\Security\BlocklistService;
+use Yaxun\Domain\Server\ServerRepository;
+use Yaxun\Domain\Server\ServerService;
+use Yaxun\Domain\Server\SettingsService;
+use Yaxun\Domain\Stream\CategoryService;
+use Yaxun\Domain\Stream\ChannelService;
+use Yaxun\Domain\Stream\ProfileService;
+use Yaxun\Domain\Stream\ProviderService;
+use Yaxun\Domain\Stream\RadioService;
+use Yaxun\Domain\Stream\StreamProcess;
+use Yaxun\Domain\Stream\StreamService;
+use Yaxun\Domain\User\GroupService;
+use Yaxun\Domain\User\UserService;
+use Yaxun\Domain\Vod\EpisodeService;
+use Yaxun\Domain\Vod\MovieService;
+use Yaxun\Domain\Vod\SeriesService;
+use Yaxun\Domain\Vod\TMDbService;
+use Yaxun\Module\Plex\PlexService;
+use Yaxun\Module\Watch\RecordingService;
+use Yaxun\Module\Watch\WatchService;
 
 $rICount = !empty($GLOBALS['__forcePostMode']) ? 1 : count(get_included_files());
 include 'session.php';
 include 'functions.php';
+\Yaxun\Core\Security\RequestSecurity::sendPanelSecurityHeaders();
+if ($rICount === 1) {
+	\Yaxun\Core\Security\RequestSecurity::enforceSameOriginMutation();
+}
 
 // nginx serves an existing post.php directly (standalone), bypassing the front
 // controller — so the module web boot in index.php never runs and the module
@@ -46,10 +50,10 @@ include 'functions.php';
 // RecordingService) would be unresolved. Load them here. Gated to the standalone
 // POST case only: the FC path (PostController) sets __forcePostMode and has
 // already booted modules, and the footer-render include has $rICount > 1.
-if ($rICount === 1 && empty($GLOBALS['__forcePostMode']) && class_exists(\XcVm\Core\Module\ModuleLoader::class)) {
-	$rModuleLoader = new \XcVm\Core\Module\ModuleLoader();
+if ($rICount === 1 && empty($GLOBALS['__forcePostMode']) && class_exists(\Yaxun\Core\Module\ModuleLoader::class)) {
+	$rModuleLoader = new \Yaxun\Core\Module\ModuleLoader();
 	$rModuleLoader->loadAll();
-	$rModuleLoader->bootAll(\XC_Bootstrap::getContainer());
+	$rModuleLoader->bootAll(\Yaxun_Bootstrap::getContainer());
 }
 
 $_PAGE = AdminHelpers::getPageName();

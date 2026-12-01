@@ -1,6 +1,6 @@
 <?php
 
-namespace XcVm\Module\Flussonic\Service;
+namespace Yaxun\Module\Flussonic\Service;
 
 /**
  * FlussonicUrlBuilder — turns a `flussonic_servers` row plus a stream name into
@@ -20,7 +20,7 @@ namespace XcVm\Module\Flussonic\Service;
  * delivery through a CDN/edge name), so every playback field falls back to its
  * API counterpart when left empty.
  *
- * @package XC_VM_Module_Flussonic
+ * @package Yaxun_Module_Flussonic
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 final class FlussonicUrlBuilder {

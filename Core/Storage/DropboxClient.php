@@ -1,10 +1,10 @@
 <?php
 
-namespace XcVm\Core\Storage;
+namespace Yaxun\Core\Storage;
 
-use XcVm\Core\Auth\Authorization;
-use XcVm\Core\Http\Request;
-use XcVm\Core\Http\Response;
+use Yaxun\Core\Auth\Authorization;
+use Yaxun\Core\Http\Request;
+use Yaxun\Core\Http\Response;
 
 /**
  * DropPHP v2 - A simple Dropbox client that works without cURL.

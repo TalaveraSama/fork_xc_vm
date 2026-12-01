@@ -1,6 +1,6 @@
 <?php
 
-use XcVm\Infrastructure\Bootstrap\WebApiBootstrap;
+use Yaxun\Infrastructure\Bootstrap\WebApiBootstrap;
 
 /**
  * Admin gateway endpoint.
@@ -9,7 +9,7 @@ use XcVm\Infrastructure\Bootstrap\WebApiBootstrap;
  * Calls WebApiBootstrap::init() for DB, settings and core init,
  * then delegates to the handler.
  *
- * @package XC_VM_Public_Admin
+ * @package Yaxun_Public_Admin
  */
 
 if (!defined('MAIN_HOME')) {

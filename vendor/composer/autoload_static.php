@@ -7,9 +7,9 @@ namespace Composer\Autoload;
 class ComposerStaticInit80ff86aa3df258be188ff24c30fbd1e8
 {
     public static $prefixLengthsPsr4 = array (
-        'X' => 
+        'Y' => 
         array (
-            'XcVm\\' => 5,
+            'Yaxun\\' => 6,
         ),
         'P' => 
         array (
@@ -38,7 +38,7 @@ class ComposerStaticInit80ff86aa3df258be188ff24c30fbd1e8
     );
 
     public static $prefixDirsPsr4 = array (
-        'XcVm\\' => 
+        'Yaxun\\' => 
         array (
             0 => __DIR__ . '/../..' . '/',
         ),

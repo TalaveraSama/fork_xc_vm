@@ -1,24 +1,24 @@
 <?php
 
-namespace XcVm\Domain\Stream;
+namespace Yaxun\Domain\Stream;
 
-use XcVm\Core\Config\SettingsManager;
-use XcVm\Core\Diagnostics\DiagnosticsService;
-use XcVm\Core\Http\CurlClient;
-use XcVm\Core\Util\StreamUtils;
+use Yaxun\Core\Config\SettingsManager;
+use Yaxun\Core\Diagnostics\DiagnosticsService;
+use Yaxun\Core\Http\CurlClient;
+use Yaxun\Core\Util\StreamUtils;
 
 /**
  * StreamProcess — stream process
  *
- * @package XC_VM_Domain_Stream
+ * @package Yaxun_Domain_Stream
  * @author  Divarion_D <https://github.com/Divarion-D>
- * @copyright 2025-2026 Vateron Media
- * @link    https://github.com/Vateron-Media/XC_VM
+ * @copyright 2025-2026 Yaxun
+ * @link    https://github.com/TalaveraSama/fork_xc_vm
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 
 class StreamProcess {
-	use \XcVm\Infrastructure\Database\DatabaseAware;
+	use \Yaxun\Infrastructure\Database\DatabaseAware;
 	/**
 	 * Write stream action log to file
 	 *
@@ -218,7 +218,7 @@ class StreamProcess {
 		if (empty($rGpuOptions)) {
 			return '';
 		}
-		$rFFProbeOutput = \XcVm\Streaming\Codec\FFprobeRunner::probeStream($rSourcePath);
+		$rFFProbeOutput = \Yaxun\Streaming\Codec\FFprobeRunner::probeStream($rSourcePath);
 		if (in_array($rFFProbeOutput['codecs']['video']['codec_name'], array('h264', 'hevc', 'mjpeg', 'mpeg1', 'mpeg2', 'mpeg4', 'vc1', 'vp8', 'vp9'))) {
 			return '-c:v ' . $rFFProbeOutput['codecs']['video']['codec_name'] . '_cuvid';
 		}
@@ -272,7 +272,8 @@ class StreamProcess {
 				}
 			}
 			for ($i = 0; $i < $rCount; $i++) {
-				$rSubtitlesMetadata .= '-map ' . ($i + 1) . ' -metadata:s:s:' . $i . ' title=' . escapeshellcmd($rSubtitles['names'][$i]) . ' -metadata:s:s:' . $i . ' language=' . escapeshellcmd($rSubtitles['names'][$i]) . ' ';
+				$rSafeSubName = escapeshellarg((string) ($rSubtitles['names'][$i] ?? ''));
+				$rSubtitlesMetadata .= '-map ' . ($i + 1) . ' -metadata:s:s:' . $i . ' title=' . $rSafeSubName . ' -metadata:s:s:' . $i . ' language=' . $rSafeSubName . ' ';
 			}
 		}
 		return array($rSubtitlesImport, $rSubtitlesMetadata);
@@ -904,13 +905,13 @@ class StreamProcess {
 	public static function stopStream($rStreamID, $rStop = false) {
 		$rMonitor = self::pidFromFileOrColumn($rStreamID, 'monitor_pid', '_.monitor');
 
-		if (0 < $rMonitor && \XcVm\Streaming\Health\ProcessChecker::checkPID($rMonitor, array('XC_VM[' . $rStreamID . ']', 'XC_VMProxy[' . $rStreamID . ']')) && is_numeric($rMonitor)) {
+		if (0 < $rMonitor && \Yaxun\Streaming\Health\ProcessChecker::checkPID($rMonitor, array('Yaxun[' . $rStreamID . ']', 'YaxunProxy[' . $rStreamID . ']', 'XC_VM[' . $rStreamID . ']', 'XC_VMProxy[' . $rStreamID . ']')) && is_numeric($rMonitor)) {
 			posix_kill($rMonitor, 9);
 		}
 
 		$rPID = self::pidFromFileOrColumn($rStreamID, 'pid', '_.pid');
 
-		if (0 < $rPID && \XcVm\Streaming\Health\ProcessChecker::checkPID($rPID, array($rStreamID . '_.m3u8', $rStreamID . '_%d.ts', 'LLOD[' . $rStreamID . ']', 'XC_VMProxy[' . $rStreamID . ']', 'Loopback[' . $rStreamID . ']')) && is_numeric($rPID)) {
+		if (0 < $rPID && \Yaxun\Streaming\Health\ProcessChecker::checkPID($rPID, array($rStreamID . '_.m3u8', $rStreamID . '_%d.ts', 'LLOD[' . $rStreamID . ']', 'YaxunProxy[' . $rStreamID . ']', 'XC_VMProxy[' . $rStreamID . ']', 'Loopback[' . $rStreamID . ']')) && is_numeric($rPID)) {
 			posix_kill($rPID, 9);
 		}
 
@@ -1057,7 +1058,8 @@ class StreamProcess {
 				}
 
 				if ((isset($rMovieServerID) && $rMovieServerID == SERVER_ID || file_exists($rMoviePath)) && $rStream['stream_info']['movie_symlink'] == 1) {
-					$rFFMPEG = 'ln -sfn ' . escapeshellarg($rMoviePath) . ' ' . VOD_PATH . intval($rStreamID) . '.' . escapeshellcmd(pathinfo($rMoviePath)['extension']) . ' >/dev/null 2>/dev/null & echo $! > ' . VOD_PATH . intval($rStreamID) . '_.pid';
+					$rSafeExt = preg_replace('/[^A-Za-z0-9]/', '', (string) (pathinfo($rMoviePath)['extension'] ?? ''));
+					$rFFMPEG = 'ln -sfn ' . escapeshellarg($rMoviePath) . ' ' . VOD_PATH . intval($rStreamID) . '.' . $rSafeExt . ' >/dev/null 2>/dev/null & echo $! > ' . VOD_PATH . intval($rStreamID) . '_.pid';
 				} else {
 					list($rSubtitlesImport, $rSubtitlesMetadata) = self::buildSubtitleImport($rStream['stream_info']['movie_subtitles'], $rServers);
 
@@ -1082,7 +1084,8 @@ class StreamProcess {
 					self::applyDefaultCopyCodecs($rStream['stream_info']['transcode_attributes']);
 					$rStream['stream_info']['transcode_attributes']['-scodec'] = self::subtitleCodecForContainer($rStream['stream_info']['target_container']);
 					$rOutputs = array();
-					$rOutputs[$rStream['stream_info']['target_container']] = '-movflags +faststart -dn ' . $rMap . ' -ignore_unknown ' . $rSubtitlesMetadata . ' ' . VOD_PATH . intval($rStreamID) . '.' . escapeshellcmd($rStream['stream_info']['target_container']);
+					$rSafeTargetContainer = preg_replace('/[^A-Za-z0-9]/', '', (string) $rStream['stream_info']['target_container']);
+					$rOutputs[$rStream['stream_info']['target_container']] = '-movflags +faststart -dn ' . $rMap . ' -ignore_unknown ' . $rSubtitlesMetadata . ' ' . VOD_PATH . intval($rStreamID) . '.' . $rSafeTargetContainer;
 					foreach ($rOutputs as $rOutputCommand) {
 						$rFFMPEG .= implode(' ', StreamUtils::parseTranscode($rStream['stream_info']['transcode_attributes'])) . ' ';
 						$rFFMPEG .= $rOutputCommand;
@@ -1293,18 +1296,21 @@ class StreamProcess {
 					$rStreamSource = StreamUtils::parseStreamURL($rSource);
 					echo 'Checking source: ' . $rSource . "\n";
 					$rURLInfo = parse_url($rStreamSource);
-					$rIsXC_VM = ($rLoopback ? true : StreamUtils::detectXC_VM($rStreamSource));
+					$rIsYaxun = ($rLoopback ? true : StreamUtils::detectYaxun($rStreamSource));
 
-					if ($rIsXC_VM && !$rLoopback && $rSettings['send_xc_vm_header']) {
+					if ($rIsYaxun && !$rLoopback && $rSettings['send_xc_vm_header']) {
+						$rStream['stream_arguments'] = self::appendHeaderArgument($rStream['stream_arguments'], 'X-Yaxun-Detect:1');
 						$rStream['stream_arguments'] = self::appendHeaderArgument($rStream['stream_arguments'], 'X-XC_VM-Detect:1');
 					}
 
 					$rProbeArguments = $rStream['stream_arguments'];
 
-					if ($rIsXC_VM && $rStream['server_info']['on_demand'] == 1 && $rSettings['request_prebuffer'] == 1) {
+					if ($rIsYaxun && $rStream['server_info']['on_demand'] == 1 && $rSettings['request_prebuffer'] == 1) {
+						$rStream['stream_arguments'] = self::appendHeaderArgument($rStream['stream_arguments'], 'X-Yaxun-Prebuffer:1');
 						$rStream['stream_arguments'] = self::appendHeaderArgument($rStream['stream_arguments'], 'X-XC_VM-Prebuffer:1');
 					}
 
+					$rProbeArguments = self::appendHeaderArgument($rProbeArguments, 'X-Yaxun-Prebuffer:1');
 					$rProbeArguments = self::appendHeaderArgument($rProbeArguments, 'X-XC_VM-Prebuffer:1');
 
 					$rProtocol = strtolower(substr($rStreamSource, 0, strpos($rStreamSource, '://')));
@@ -1315,7 +1321,7 @@ class StreamProcess {
 
 					if ($rSkipFFProbe) {
 						$rFFProbeOutput = self::skipFFProbeOutput();
-						error_log('[XC_VM] Stream ' . $rStreamID . ': FFProbe skipped');
+						error_log('[Yaxun] Stream ' . $rStreamID . ': FFProbe skipped');
 						echo 'Got stream information via skip_ffprobe (assumed h264/aac)' . "\n";
 
 						if (empty($rSource)) {
@@ -1342,7 +1348,7 @@ class StreamProcess {
 					}
 
 					if (!($rStream['server_info']['on_demand'] && $rLLOD)) {
-						if ($rIsXC_VM && $rSettings['api_probe']) {
+						if ($rIsYaxun && $rSettings['api_probe']) {
 							$rProbeURL = $rURLInfo['scheme'] . '://' . $rURLInfo['host'] . (isset($rURLInfo['port']) ? ':' . $rURLInfo['port'] : '') . '/probe/' . base64_encode($rURLInfo['path'] ?? '');
 							$rFFProbeOutput = json_decode(CurlClient::getURL($rProbeURL), true);
 
@@ -1365,7 +1371,7 @@ class StreamProcess {
 				}
 				if (!($rStream['server_info']['on_demand'] && $rLLOD)) {
 					if (!isset($rFFProbeOutput['codecs'])) {
-						$rFFProbeOutput = \XcVm\Streaming\Codec\FFprobeRunner::parseFFProbe($rFFProbeOutput);
+						$rFFProbeOutput = \Yaxun\Streaming\Codec\FFprobeRunner::parseFFProbe($rFFProbeOutput);
 					}
 
 					if (empty($rFFProbeOutput)) {

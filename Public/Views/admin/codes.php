@@ -1,6 +1,6 @@
 <div class="wrapper boxed-layout" <?php 
-use XcVm\Core\Auth\AuthRepository;
-use XcVm\Core\Config\SettingsManager;
+use Yaxun\Core\Auth\AuthRepository;
+use Yaxun\Core\Config\SettingsManager;
 
 if (!empty($_SERVER['HTTP_X_REQUESTED_WITH']) && strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) == 'xmlhttprequest'): ?> style="display: none;" <?php endif; ?>>
 	<div class="container-fluid">
@@ -46,7 +46,7 @@ if (!empty($_SERVER['HTTP_X_REQUESTED_WITH']) && strtolower($_SERVER['HTTP_X_REQ
 									<tr id="code-<?= $rCode['id']; ?>">
 										<td class="text-center"><?= $rCode['id']; ?></td>
 										<td><?= $rCode['code']; ?></td>
-										<td class="text-center"><?= array('Admin', 'Reseller', 'Ministra', 'Admin API', 'Reseller API', 'Ministra XC_VM - Disbanded', 'Web Player')[$rCode['type']]; ?></td>
+										<td class="text-center"><?= array('Admin', 'Reseller', 'Ministra', 'Admin API', 'Reseller API', 'Ministra Yaxun - Disbanded', 'Web Player')[$rCode['type']]; ?></td>
 										<td class="text-center">
 											<?php if ($rCode['enabled']): ?>
 												<i class="text-success fas fa-square"></i>

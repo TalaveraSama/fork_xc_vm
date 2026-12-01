@@ -1,8 +1,8 @@
 <div class="wrapper boxed-layout" <?php 
-use XcVm\Core\Auth\AuthRepository;
-use XcVm\Core\Config\SettingsManager;
-use XcVm\Core\Util\AdminHelpers;
-use XcVm\Domain\Server\ServerRepository;
+use Yaxun\Core\Auth\AuthRepository;
+use Yaxun\Core\Config\SettingsManager;
+use Yaxun\Core\Util\AdminHelpers;
+use Yaxun\Domain\Server\ServerRepository;
 
 if (!empty($_SERVER['HTTP_X_REQUESTED_WITH']) && strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) == 'xmlhttprequest') {
                                         echo ' style="display: none;"';

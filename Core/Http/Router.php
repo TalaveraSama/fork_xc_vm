@@ -1,9 +1,9 @@
 <?php
 
-namespace XcVm\Core\Http;
+namespace Yaxun\Core\Http;
 
-use XcVm\Core\Container\ServiceContainer;
-use XcVm\Core\Module\ModuleInterface;
+use Yaxun\Core\Container\ServiceContainer;
+use Yaxun\Core\Module\ModuleInterface;
 
 /**
  * HTTP Router
@@ -64,10 +64,10 @@ use XcVm\Core\Module\ModuleInterface;
  * @see core/Http/Response.php
  * @see ModuleInterface::registerRoutes()
  *
- * @package XC_VM_Core_Http
+ * @package Yaxun_Core_Http
  * @author  Divarion_D <https://github.com/Divarion-D>
- * @copyright 2025-2026 Vateron Media
- * @link    https://github.com/Vateron-Media/XC_VM
+ * @copyright 2025-2026 Yaxun
+ * @link    https://github.com/TalaveraSama/fork_xc_vm
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 
@@ -473,9 +473,9 @@ class Router {
 
         $perm = $entry['permission'];
 
-        // Поддержка формата ['type', 'key'] для \XcVm\Core\Auth\Authorization::check()
+        // Поддержка формата ['type', 'key'] для \Yaxun\Core\Auth\Authorization::check()
         if (is_array($perm) && count($perm) === 2 && is_string($perm[0])) {
-            return \XcVm\Core\Auth\Authorization::check($perm[0], $perm[1]);
+            return \Yaxun\Core\Auth\Authorization::check($perm[0], $perm[1]);
         }
 
         // Произвольный callable
@@ -503,8 +503,8 @@ class Router {
             $method = $handler[1];
 
             // Попытка получить экземпляр через ServiceContainer (DI)
-            if (class_exists(\XcVm\Core\Container\ServiceContainer::class, false)) {
-                $container = \XcVm\Core\Container\ServiceContainer::getInstance();
+            if (class_exists(\Yaxun\Core\Container\ServiceContainer::class, false)) {
+                $container = \Yaxun\Core\Container\ServiceContainer::getInstance();
                 try {
                     $obj = $container->get($class);
                 } catch (\Throwable $e) {
@@ -526,7 +526,7 @@ class Router {
      */
     protected function denyAccess() {
         if (function_exists('goHome')) {
-            \XcVm\Core\Util\AdminHelpers::goHome();
+            \Yaxun\Core\Util\AdminHelpers::goHome();
         } else {
             http_response_code(403);
             echo 'Access denied';

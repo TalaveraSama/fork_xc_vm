@@ -1,8 +1,8 @@
 <?php
 
-use XcVm\Core\Auth\Authorization;
-use XcVm\Core\Http\RequestManager;
-use XcVm\Core\Util\AdminHelpers;
+use Yaxun\Core\Auth\Authorization;
+use Yaxun\Core\Http\RequestManager;
+use Yaxun\Core\Util\AdminHelpers;
 
 if (count(get_included_files()) != 1) {
 	$rPage = AdminHelpers::getPageName();

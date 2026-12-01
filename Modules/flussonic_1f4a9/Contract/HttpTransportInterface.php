@@ -1,5 +1,5 @@
 <?php
-namespace XcVm\Module\Flussonic\Contract;
+namespace Yaxun\Module\Flussonic\Contract;
 
 interface HttpTransportInterface {
 	/** @return array{status:int,headers:array<string,string>,body:string} */

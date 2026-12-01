@@ -1,5 +1,5 @@
 <?php
-namespace XcVm\Module\Flussonic\Exception;
+namespace Yaxun\Module\Flussonic\Exception;
 
 use RuntimeException;
 

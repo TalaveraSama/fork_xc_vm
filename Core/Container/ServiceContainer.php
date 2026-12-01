@@ -1,13 +1,13 @@
 <?php
 
-namespace XcVm\Core\Container;
+namespace Yaxun\Core\Container;
 
-use XcVm\Core\Config\SettingsManager;
-use XcVm\Core\Container\Psr\ContainerInterface;
-use XcVm\Core\Container\Psr\NotFoundException;
-use XcVm\Core\Database\DatabaseHandler;
-use XcVm\Core\Http\Request;
-use XcVm\Core\Module\ModuleInterface;
+use Yaxun\Core\Config\SettingsManager;
+use Yaxun\Core\Container\Psr\ContainerInterface;
+use Yaxun\Core\Container\Psr\NotFoundException;
+use Yaxun\Core\Database\DatabaseHandler;
+use Yaxun\Core\Http\Request;
+use Yaxun\Core\Module\ModuleInterface;
 
 /**
  * Минимальный DI-контейнер (Service Container)
@@ -74,15 +74,15 @@ use XcVm\Core\Module\ModuleInterface;
  *           $db    = $container->get('db');
  *           $cache = $container->get('cache');
  *           $container->set('plex.service', function($c) {
- *               return new \XcVm\Module\Plex\PlexService($c->get('db'), $c->get('settings'));
+ *               return new \Yaxun\Module\Plex\PlexService($c->get('db'), $c->get('settings'));
  *           });
  *       }
  *   }
  *
- * @package XC_VM_Core_Container
+ * @package Yaxun_Core_Container
  * @author  Divarion_D <https://github.com/Divarion-D>
- * @copyright 2025-2026 Vateron Media
- * @link    https://github.com/Vateron-Media/XC_VM
+ * @copyright 2025-2026 Yaxun
+ * @link    https://github.com/TalaveraSama/fork_xc_vm
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 
@@ -242,13 +242,13 @@ class ServiceContainer implements ContainerInterface {
      */
     public function decorate(string $id, string|callable $decorator, int $priority = 0): static {
         if (in_array($id, $this->protectedServices, true)) {
-            throw new \XcVm\Core\Exception\Container\ContainerException(
+            throw new \Yaxun\Core\Exception\Container\ContainerException(
                 "ServiceContainer: сервис '{$id}' защищён от декорирования модулями."
             );
         }
 
         if (!isset($this->factories[$id]) && !array_key_exists($id, $this->resolved)) {
-            throw new \XcVm\Core\Exception\Container\ContainerException(
+            throw new \Yaxun\Core\Exception\Container\ContainerException(
                 "ServiceContainer: невозможно декорировать незарегистрированный сервис '{$id}'."
             );
         }
@@ -299,12 +299,12 @@ class ServiceContainer implements ContainerInterface {
             try {
                 $service = call_user_func($this->factories[$id], $this);
                 $service = $this->applyDecorators($id, $service);
-            } catch (\XcVm\Core\Exception\XcVmException $e) {
+            } catch (\Yaxun\Core\Exception\YaxunException $e) {
                 unset($this->creating[$id]);
                 throw $e;
             } catch (\Exception $e) {
                 unset($this->creating[$id]);
-                throw new \XcVm\Core\Exception\Container\ServiceCreationException(
+                throw new \Yaxun\Core\Exception\Container\ServiceCreationException(
                     "ServiceContainer: ошибка при создании сервиса '{$id}': " . $e->getMessage(),
                     0,
                     $e
@@ -489,14 +489,14 @@ class ServiceContainer implements ContainerInterface {
     // ─────────────────────────────────────────────────────────
 
     /**
-     * Throw a \XcVm\Core\Exception\Container\CircularDependencyException describing the resolution chain.
+     * Throw a \Yaxun\Core\Exception\Container\CircularDependencyException describing the resolution chain.
      *
      * @param string $id Service id whose creation closed the cycle.
      * @return never
-     * @throws \XcVm\Core\Exception\Container\CircularDependencyException Always.
+     * @throws \Yaxun\Core\Exception\Container\CircularDependencyException Always.
      */
     private function throwCircularDependency(string $id): never {
-        throw new \XcVm\Core\Exception\Container\CircularDependencyException(
+        throw new \Yaxun\Core\Exception\Container\CircularDependencyException(
             "ServiceContainer: циклическая зависимость при создании сервиса '{$id}'. "
             . "Цепочка: " . implode(' → ', array_keys($this->creating)) . " → {$id}"
         );

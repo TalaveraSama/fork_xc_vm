@@ -1,30 +1,30 @@
 <?php
 
-namespace XcVm\Public\Controllers\Admin;
+namespace Yaxun\Public\Controllers\Admin;
 
-use XcVm\Core\Auth\Authorization;
-use XcVm\Core\Auth\AuthRepository;
-use XcVm\Core\Backup\BackupService;
-use XcVm\Core\Config\SettingsManager;
-use XcVm\Core\Http\RequestManager;
-use XcVm\Core\Util\TimeUtils;
-use XcVm\Domain\Device\EnigmaService;
-use XcVm\Domain\Device\MagService;
-use XcVm\Domain\Epg\EpgService;
-use XcVm\Domain\Line\PackageService;
-use XcVm\Domain\Server\ServerRepository;
-use XcVm\Domain\Stream\CategoryService;
-use XcVm\Domain\Stream\ConnectionTracker;
-use XcVm\Domain\User\UserRepository;
-use XcVm\Infrastructure\Bootstrap\WebApiBootstrap;
-use XcVm\Infrastructure\Redis\RedisManager;
+use Yaxun\Core\Auth\Authorization;
+use Yaxun\Core\Auth\AuthRepository;
+use Yaxun\Core\Backup\BackupService;
+use Yaxun\Core\Config\SettingsManager;
+use Yaxun\Core\Http\RequestManager;
+use Yaxun\Core\Util\TimeUtils;
+use Yaxun\Domain\Device\EnigmaService;
+use Yaxun\Domain\Device\MagService;
+use Yaxun\Domain\Epg\EpgService;
+use Yaxun\Domain\Line\PackageService;
+use Yaxun\Domain\Server\ServerRepository;
+use Yaxun\Domain\Stream\CategoryService;
+use Yaxun\Domain\Stream\ConnectionTracker;
+use Yaxun\Domain\User\UserRepository;
+use Yaxun\Infrastructure\Bootstrap\WebApiBootstrap;
+use Yaxun\Infrastructure\Redis\RedisManager;
 
 /**
  * TableController — DataTables JSON endpoint for admin panel.
  *
  * Procedural legacy body is temporarily hosted here during migration.
  *
- * @package XC_VM_Public_Controllers_Admin
+ * @package Yaxun_Public_Controllers_Admin
  */
 class TableController extends BaseAdminController {
 	public function index() {
@@ -59,7 +59,7 @@ class TableController extends BaseAdminController {
 			$rUserID = $db->get_row()["id"];
 			$rIsAPI = true;
 			require_once MAIN_HOME . "bootstrap.php";
-			\XC_Bootstrap::boot(\XC_Bootstrap::CONTEXT_ADMIN);
+			\Yaxun_Bootstrap::boot(\Yaxun_Bootstrap::CONTEXT_ADMIN);
 			$rUserInfo = UserRepository::getRegisteredUserById($rUserID);
 			$rPermissions = AuthRepository::getPermissions($rUserInfo["member_group_id"]);
 			$rPermissions["advanced"] = json_decode($rPermissions["allowed_pages"], true);
@@ -69,7 +69,7 @@ class TableController extends BaseAdminController {
 		} elseif ($_SERVER["REMOTE_ADDR"] == "127.0.0.1" && isset(RequestManager::getAll()["api_user_id"])) {
 			$rIsAPI = true;
 			require_once MAIN_HOME . "bootstrap.php";
-			\XC_Bootstrap::boot(\XC_Bootstrap::CONTEXT_ADMIN);
+			\Yaxun_Bootstrap::boot(\Yaxun_Bootstrap::CONTEXT_ADMIN);
 			$rUserInfo = UserRepository::getRegisteredUserById(RequestManager::getAll()["api_user_id"]);
 			$rPermissions = AuthRepository::getPermissions($rUserInfo["member_group_id"]);
 			$rPermissions["advanced"] = json_decode($rPermissions["allowed_pages"], true);
@@ -4924,6 +4924,14 @@ class TableController extends BaseAdminController {
 		if (!Authorization::check("adv", "folder_watch_output")) {
 			exit;
 		}
+		$rStatusBadges = is_array($rWatchStatusArray) ? $rWatchStatusArray : [
+			1 => '<span class="badge badge-success">ADDED</span>',
+			2 => '<span class="badge badge-danger">SQL FAILED</span>',
+			3 => '<span class="badge badge-danger">NO CATEGORY</span>',
+			4 => '<span class="badge badge-danger">NO TMDb MATCH</span>',
+			5 => '<span class="badge badge-danger">INVALID FILE</span>',
+			6 => '<span class="badge badge-info">UPGRADED</span>',
+		];
 		$rOrder = ["`watch_logs`.`id`", "`watch_logs`.`type`", "`watch_logs`.`server_id`", "`watch_logs`.`filename`", "`watch_logs`.`status`", "`watch_logs`.`dateadded`", false];
 		$rOrderColumn = RequestManager::getAll()["order"][0]["column"] ?? '';
 		$rOrderRow = (0 < strlen((string) $rOrderColumn)) ? (int) $rOrderColumn : 0;
@@ -4976,23 +4984,26 @@ class TableController extends BaseAdminController {
 						if (0 < $rRow["stream_id"]) {
 							if ($rRow["type"] == 1) {
 								if (Authorization::check("adv", "edit_movie")) {
-									$rButtons = "<a href=\"stream_view?id=" . $rRow["stream_id"] . "\"><button title=\"View Movie\" type=\"button\" class=\"btn btn-light waves-effect waves-light btn-xs tooltip\"><i class=\"mdi mdi-eye\"></i></button></a>";
+									$rButtons .= "<a href=\"stream_view?id=" . (int) $rRow["stream_id"] . "\"><button title=\"View Movie\" type=\"button\" class=\"btn btn-light waves-effect waves-light btn-xs tooltip\"><i class=\"mdi mdi-eye\"></i></button></a>";
 								}
 							} elseif (Authorization::check("adv", "edit_episode")) {
-								$rButtons = "<a href=\"stream_view?id=" . $rRow["stream_id"] . "\"><button title=\"View Episode\" type=\"button\" class=\"btn btn-light waves-effect waves-light btn-xs tooltip\"><i class=\"mdi mdi-eye\"></i></button></a>";
+								$rButtons .= "<a href=\"stream_view?id=" . (int) $rRow["stream_id"] . "\"><button title=\"View Episode\" type=\"button\" class=\"btn btn-light waves-effect waves-light btn-xs tooltip\"><i class=\"mdi mdi-eye\"></i></button></a>";
 							}
 						}
 						if (1 < $rRow["status"] && $rRow["type"] == 1) {
 							$rButtons .= "<a href=\"movie?path=" . urlencode("s:" . $rRow["server_id"] . ":" . $rRow["filename"]) . "\"><button type=\"button\" title=\"Manual Match\" class=\"btn btn-light waves-effect waves-light btn-xs tooltip\"><i class=\"mdi mdi-plus\"></i></button></a>";
 						}
-						$rButtons .= "<button type=\"button\" title=\"Delete\" class=\"btn btn-light waves-effect waves-light btn-xs tooltip\" onClick=\"api(" . $rRow["id"] . ", 'delete');\"><i class=\"mdi mdi-close\"></i></button>";
+						$rButtons .= "<button type=\"button\" title=\"Delete\" class=\"btn btn-light waves-effect waves-light btn-xs tooltip\" onClick=\"api(" . (int) $rRow["id"] . ", 'delete');\"><i class=\"mdi mdi-close\"></i></button>";
 						$rButtons .= "</div>";
+						$rSafeServerName = htmlspecialchars((string) ($rRow["server_name"] ?? ("Server #" . (int) $rRow["server_id"])), ENT_QUOTES);
 						if (Authorization::check("adv", "servers")) {
-							$rServer = "<a href='server_view?id=" . $rRow["server_id"] . "'>" . $rRow["server_name"] . "</a>";
+							$rServer = "<a href='server_view?id=" . (int) $rRow["server_id"] . "'>" . $rSafeServerName . "</a>";
 						} else {
-							$rServer = $rRow["server_name"];
+							$rServer = $rSafeServerName;
 						}
-						$rReturn["data"][] = [$rRow["id"], ["1" => "Movies", "2" => "Series"][$rRow["type"]], $rServer, $rRow["filename"], $rWatchStatusArray[$rRow["status"]], $rRow["dateadded"], $rButtons];
+						$rTypeLabel = ["1" => "Movies", "2" => "Series"][(string) $rRow["type"]] ?? "";
+						$rStatusBadge = $rStatusBadges[(int) $rRow["status"]] ?? "";
+						$rReturn["data"][] = [$rRow["id"], $rTypeLabel, $rServer, $rRow["filename"], $rStatusBadge, $rRow["dateadded"], $rButtons];
 					}
 				}
 			}

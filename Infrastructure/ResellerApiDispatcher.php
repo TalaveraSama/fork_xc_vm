@@ -1,24 +1,24 @@
 <?php
 
-namespace XcVm\Infrastructure;
+namespace Yaxun\Infrastructure;
 
-use XcVm\Core\Auth\Authorization;
-use XcVm\Core\Config\SettingsManager;
-use XcVm\Core\Database\Database;
-use XcVm\Core\Http\RequestManager;
-use XcVm\Core\Util\ImageUtils;
-use XcVm\Domain\Device\EnigmaService;
-use XcVm\Domain\Device\MagService;
-use XcVm\Domain\Epg\EPG;
-use XcVm\Domain\Epg\EpgService;
-use XcVm\Domain\Line\LineService;
-use XcVm\Domain\Line\PackageService;
-use XcVm\Domain\Stream\CategoryService;
-use XcVm\Domain\Stream\ConnectionTracker;
-use XcVm\Domain\User\TicketRepository;
-use XcVm\Domain\User\UserRepository;
-use XcVm\Domain\User\UserService;
-use XcVm\Infrastructure\Redis\RedisManager;
+use Yaxun\Core\Auth\Authorization;
+use Yaxun\Core\Config\SettingsManager;
+use Yaxun\Core\Database\Database;
+use Yaxun\Core\Http\RequestManager;
+use Yaxun\Core\Util\ImageUtils;
+use Yaxun\Domain\Device\EnigmaService;
+use Yaxun\Domain\Device\MagService;
+use Yaxun\Domain\Epg\EPG;
+use Yaxun\Domain\Epg\EpgService;
+use Yaxun\Domain\Line\LineService;
+use Yaxun\Domain\Line\PackageService;
+use Yaxun\Domain\Stream\CategoryService;
+use Yaxun\Domain\Stream\ConnectionTracker;
+use Yaxun\Domain\User\TicketRepository;
+use Yaxun\Domain\User\UserRepository;
+use Yaxun\Domain\User\UserService;
+use Yaxun\Infrastructure\Redis\RedisManager;
 
 /**
  * ResellerApiDispatcher — dispatcher for reseller API actions.
@@ -26,10 +26,10 @@ use XcVm\Infrastructure\Redis\RedisManager;
  * Routes action requests to private static handler methods.
  * Each handler outputs JSON and calls exit().
  *
- * @package XC_VM_Infrastructure
+ * @package Yaxun_Infrastructure
  * @author  Divarion_D <https://github.com/Divarion-D>
- * @copyright 2025-2026 Vateron Media
- * @link    https://github.com/Vateron-Media/XC_VM
+ * @copyright 2025-2026 Yaxun
+ * @link    https://github.com/TalaveraSama/fork_xc_vm
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 
@@ -75,7 +75,7 @@ class ResellerApiDispatcher {
 	 *
 	 * @param array  $rUserInfo    Authenticated reseller user.
 	 * @param array  $rPermissions Effective permissions.
-	 * @param \XcVm\Core\Database\DatabaseHandler $db           Database handler.
+	 * @param \Yaxun\Core\Database\DatabaseHandler $db           Database handler.
 	 * @return void
 	 */
 	private static function handleDashboard(array $rUserInfo, array $rPermissions, $db): void {
@@ -116,7 +116,7 @@ class ResellerApiDispatcher {
 	 *
 	 * @param array  $rUserInfo    Authenticated reseller user.
 	 * @param array  $rPermissions Effective permissions.
-	 * @param \XcVm\Core\Database\DatabaseHandler $db           Database handler.
+	 * @param \Yaxun\Core\Database\DatabaseHandler $db           Database handler.
 	 * @return void
 	 */
 	private static function handleConnections(array $rUserInfo, array $rPermissions, $db): void {
@@ -158,7 +158,7 @@ class ResellerApiDispatcher {
 	 *
 	 * @param array  $rUserInfo    Authenticated reseller user.
 	 * @param array  $rPermissions Effective permissions.
-	 * @param \XcVm\Core\Database\DatabaseHandler $db           Database handler.
+	 * @param \Yaxun\Core\Database\DatabaseHandler $db           Database handler.
 	 * @return void
 	 */
 	private static function handleLine(array $rUserInfo, array $rPermissions, $db): void {
@@ -230,7 +230,7 @@ class ResellerApiDispatcher {
 	 *
 	 * @param array  $rUserInfo    Authenticated reseller user.
 	 * @param array  $rPermissions Effective permissions.
-	 * @param \XcVm\Core\Database\DatabaseHandler $db           Database handler.
+	 * @param \Yaxun\Core\Database\DatabaseHandler $db           Database handler.
 	 * @return void
 	 */
 	private static function handleLineActivity(array $rUserInfo, array $rPermissions, $db): void {
@@ -276,7 +276,7 @@ class ResellerApiDispatcher {
 	 *
 	 * @param array  $rUserInfo    Authenticated reseller user.
 	 * @param array  $rPermissions Effective permissions.
-	 * @param \XcVm\Core\Database\DatabaseHandler $db           Database handler.
+	 * @param \Yaxun\Core\Database\DatabaseHandler $db           Database handler.
 	 * @return void
 	 */
 	private static function handleAdjustCredits(array $rUserInfo, array $rPermissions, $db): void {
@@ -313,7 +313,7 @@ class ResellerApiDispatcher {
 	 *
 	 * @param array  $rUserInfo    Authenticated reseller user.
 	 * @param array  $rPermissions Effective permissions.
-	 * @param \XcVm\Core\Database\DatabaseHandler $db           Database handler.
+	 * @param \Yaxun\Core\Database\DatabaseHandler $db           Database handler.
 	 * @return void
 	 */
 	private static function handleRegUser(array $rUserInfo, array $rPermissions, $db): void {
@@ -364,7 +364,7 @@ class ResellerApiDispatcher {
 	 *
 	 * @param array  $rUserInfo    Authenticated reseller user.
 	 * @param array  $rPermissions Effective permissions.
-	 * @param \XcVm\Core\Database\DatabaseHandler $db           Database handler.
+	 * @param \Yaxun\Core\Database\DatabaseHandler $db           Database handler.
 	 * @return void
 	 */
 	private static function handleTicket(array $rUserInfo, array $rPermissions, $db): void {
@@ -403,7 +403,7 @@ class ResellerApiDispatcher {
 	 *
 	 * @param array  $rUserInfo    Authenticated reseller user.
 	 * @param array  $rPermissions Effective permissions.
-	 * @param \XcVm\Core\Database\DatabaseHandler $db           Database handler.
+	 * @param \Yaxun\Core\Database\DatabaseHandler $db           Database handler.
 	 * @return void
 	 */
 	private static function handleMag(array $rUserInfo, array $rPermissions, $db): void {
@@ -483,7 +483,7 @@ class ResellerApiDispatcher {
 	 *
 	 * @param array  $rUserInfo    Authenticated reseller user.
 	 * @param array  $rPermissions Effective permissions.
-	 * @param \XcVm\Core\Database\DatabaseHandler $db           Database handler.
+	 * @param \Yaxun\Core\Database\DatabaseHandler $db           Database handler.
 	 * @return void
 	 */
 	private static function handleEnigma(array $rUserInfo, array $rPermissions, $db): void {
@@ -563,7 +563,7 @@ class ResellerApiDispatcher {
 	 *
 	 * @param array  $rUserInfo    Authenticated reseller user.
 	 * @param array  $rPermissions Effective permissions.
-	 * @param \XcVm\Core\Database\DatabaseHandler $db           Database handler.
+	 * @param \Yaxun\Core\Database\DatabaseHandler $db           Database handler.
 	 * @return void
 	 */
 	private static function handleGetPackage(array $rUserInfo, array $rPermissions, $db): void {
@@ -617,7 +617,7 @@ class ResellerApiDispatcher {
 	 *
 	 * @param array  $rUserInfo    Authenticated reseller user.
 	 * @param array  $rPermissions Effective permissions.
-	 * @param \XcVm\Core\Database\DatabaseHandler $db           Database handler.
+	 * @param \Yaxun\Core\Database\DatabaseHandler $db           Database handler.
 	 * @return void
 	 */
 	private static function handleGetPackageTrial(array $rUserInfo, array $rPermissions, $db): void {
@@ -649,7 +649,7 @@ class ResellerApiDispatcher {
 	 *
 	 * @param array  $rUserInfo    Authenticated reseller user.
 	 * @param array  $rPermissions Effective permissions.
-	 * @param \XcVm\Core\Database\DatabaseHandler $db           Database handler.
+	 * @param \Yaxun\Core\Database\DatabaseHandler $db           Database handler.
 	 * @return void
 	 */
 	private static function handleHeaderStats(array $rUserInfo, array $rPermissions, $db): void {
@@ -685,7 +685,7 @@ class ResellerApiDispatcher {
 	 *
 	 * @param array  $rUserInfo    Authenticated reseller user.
 	 * @param array  $rPermissions Effective permissions.
-	 * @param \XcVm\Core\Database\DatabaseHandler $db           Database handler.
+	 * @param \Yaxun\Core\Database\DatabaseHandler $db           Database handler.
 	 * @return void
 	 */
 	private static function handleStats(array $rUserInfo, array $rPermissions, $db): void {
@@ -729,7 +729,7 @@ class ResellerApiDispatcher {
 	 *
 	 * @param array  $rUserInfo    Authenticated reseller user.
 	 * @param array  $rPermissions Effective permissions.
-	 * @param \XcVm\Core\Database\DatabaseHandler $db           Database handler.
+	 * @param \Yaxun\Core\Database\DatabaseHandler $db           Database handler.
 	 * @return void
 	 */
 	private static function handleUserList(array $rUserInfo, array $rPermissions, $db): void {
@@ -758,7 +758,7 @@ class ResellerApiDispatcher {
 	 *
 	 * @param array  $rUserInfo    Authenticated reseller user.
 	 * @param array  $rPermissions Effective permissions.
-	 * @param \XcVm\Core\Database\DatabaseHandler $db           Database handler.
+	 * @param \Yaxun\Core\Database\DatabaseHandler $db           Database handler.
 	 * @return void
 	 */
 	private static function handleSendEvent(array $rUserInfo, array $rPermissions, $db): void {
@@ -806,7 +806,7 @@ class ResellerApiDispatcher {
 	 *
 	 * @param array  $rUserInfo    Authenticated reseller user.
 	 * @param array  $rPermissions Effective permissions.
-	 * @param \XcVm\Core\Database\DatabaseHandler $db           Database handler.
+	 * @param \Yaxun\Core\Database\DatabaseHandler $db           Database handler.
 	 * @return void
 	 */
 	private static function handleStreamList(array $rUserInfo, array $rPermissions, $db): void {
@@ -838,7 +838,7 @@ class ResellerApiDispatcher {
 	 *
 	 * @param array  $rUserInfo    Authenticated reseller user.
 	 * @param array  $rPermissions Effective permissions.
-	 * @param \XcVm\Core\Database\DatabaseHandler $db           Database handler.
+	 * @param \Yaxun\Core\Database\DatabaseHandler $db           Database handler.
 	 * @return void
 	 */
 	private static function handleIpWhois(array $rUserInfo, array $rPermissions, $db): void {
@@ -877,7 +877,7 @@ class ResellerApiDispatcher {
 	 *
 	 * @param array  $rUserInfo    Authenticated reseller user.
 	 * @param array  $rPermissions Effective permissions.
-	 * @param \XcVm\Core\Database\DatabaseHandler $db           Database handler.
+	 * @param \Yaxun\Core\Database\DatabaseHandler $db           Database handler.
 	 * @return void
 	 */
 	private static function handleGetEpg(array $rUserInfo, array $rPermissions, $db): void {
@@ -981,7 +981,7 @@ class ResellerApiDispatcher {
 	 *
 	 * @param array  $rUserInfo    Authenticated reseller user.
 	 * @param array  $rPermissions Effective permissions.
-	 * @param \XcVm\Core\Database\DatabaseHandler $db           Database handler.
+	 * @param \Yaxun\Core\Database\DatabaseHandler $db           Database handler.
 	 * @return void
 	 */
 	private static function handleGetProgramme(array $rUserInfo, array $rPermissions, $db): void {

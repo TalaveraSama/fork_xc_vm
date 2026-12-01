@@ -5,7 +5,7 @@
  * flussonic-api.php — standalone CLI probe for a Flussonic Media Server.
  *
  * Handy for debugging credentials and inspecting raw API payloads without
- * touching the panel. It boots nothing from XC_VM: only the module's own
+ * touching the panel. It boots nothing from Yaxun: only the module's own
  * transport/client classes are loaded, so it runs anywhere PHP + cURL exist.
  *
  * Environment:
@@ -25,14 +25,14 @@
  *   flussonic-api.php stream <name>
  *   flussonic-api.php sessions [limit]
  *
- * @package XC_VM_Module_Flussonic
+ * @package Yaxun_Module_Flussonic
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 
 declare(strict_types=1);
 
-use XcVm\Module\Flussonic\Http\CurlTransport;
-use XcVm\Module\Flussonic\Service\FlussonicApiClient;
+use Yaxun\Module\Flussonic\Http\CurlTransport;
+use Yaxun\Module\Flussonic\Service\FlussonicApiClient;
 
 $root = dirname(__DIR__);
 require $root . '/Contract/HttpTransportInterface.php';

@@ -1,6 +1,6 @@
 <?php
 
-namespace XcVm\Core\Parsing;
+namespace Yaxun\Core\Parsing;
 
 class File implements StreamInterface {
 	private $handle;

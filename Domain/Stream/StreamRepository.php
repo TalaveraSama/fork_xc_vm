@@ -1,24 +1,24 @@
 <?php
 
-namespace XcVm\Domain\Stream;
+namespace Yaxun\Domain\Stream;
 
-use XcVm\Core\Util\AdminHelpers;
-use XcVm\Domain\Bouquet\BouquetService;
-use XcVm\Domain\Server\ServerRepository;
-use XcVm\Domain\Vod\MovieService;
+use Yaxun\Core\Util\AdminHelpers;
+use Yaxun\Domain\Bouquet\BouquetService;
+use Yaxun\Domain\Server\ServerRepository;
+use Yaxun\Domain\Vod\MovieService;
 
 /**
  * StreamRepository — stream repository
  *
- * @package XC_VM_Domain_Stream
+ * @package Yaxun_Domain_Stream
  * @author  Divarion_D <https://github.com/Divarion-D>
- * @copyright 2025-2026 Vateron Media
- * @link    https://github.com/Vateron-Media/XC_VM
+ * @copyright 2025-2026 Yaxun
+ * @link    https://github.com/TalaveraSama/fork_xc_vm
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 
 class StreamRepository {
-	use \XcVm\Infrastructure\Database\DatabaseAware;
+	use \Yaxun\Infrastructure\Database\DatabaseAware;
 	/**
 	 * Fetch recent error-log entries for a stream.
 	 *
@@ -278,7 +278,7 @@ class StreamRepository {
 			$db->query('DELETE FROM `streams_logs` WHERE `stream_id` = ?;', $rID);
 			$db->query('DELETE FROM `streams_options` WHERE `stream_id` = ?;', $rID);
 			$db->query('DELETE FROM `streams_stats` WHERE `stream_id` = ?;', $rID);
-			\XcVm\Core\Events\EventDispatcher::dispatch(new \XcVm\Core\Events\Stream\StreamsDeletedEvent([(int) $rID]));
+			\Yaxun\Core\Events\EventDispatcher::dispatch(new \Yaxun\Core\Events\Stream\StreamsDeletedEvent([(int) $rID]));
 			$db->query('DELETE FROM `recordings` WHERE `created_id` = ? OR `stream_id` = ?;', $rID, $rID);
 			$db->query('UPDATE `lines_activity` SET `stream_id` = 0 WHERE `stream_id` = ?;', $rID);
 			$db->query('SELECT `server_id` FROM `streams_servers` WHERE `stream_id` = ?;', $rID);
@@ -332,7 +332,7 @@ class StreamRepository {
 			$db->query('DELETE FROM `streams_logs` WHERE `stream_id` IN (' . implode(',', $rIDs) . ');');
 			$db->query('DELETE FROM `streams_options` WHERE `stream_id` IN (' . implode(',', $rIDs) . ');');
 			$db->query('DELETE FROM `streams_stats` WHERE `stream_id` IN (' . implode(',', $rIDs) . ');');
-			\XcVm\Core\Events\EventDispatcher::dispatch(new \XcVm\Core\Events\Stream\StreamsDeletedEvent($rIDs));
+			\Yaxun\Core\Events\EventDispatcher::dispatch(new \Yaxun\Core\Events\Stream\StreamsDeletedEvent($rIDs));
 			$db->query('DELETE FROM `lines_live` WHERE `stream_id` IN (' . implode(',', $rIDs) . ');');
 			$db->query('DELETE FROM `recordings` WHERE `created_id` IN (' . implode(',', $rIDs) . ') OR `stream_id` IN (' . implode(',', $rIDs) . ');');
 			$db->query('UPDATE `lines_activity` SET `stream_id` = 0 WHERE `stream_id` IN (' . implode(',', $rIDs) . ');');

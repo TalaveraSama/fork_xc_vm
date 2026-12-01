@@ -1,6 +1,6 @@
 #!/usr/bin/python3
 """
-Finish an XC_VM install whose database step failed.
+Finish a Yaxun install whose database step failed.
 
 `install` sets up MariaDB assuming it can reach root without a password
 (the unix_socket default on a fresh Debian/Ubuntu). On a server where root
@@ -97,10 +97,10 @@ def panel_credentials():
         try:
             with open(CREDS, "r", encoding="utf-8", errors="replace") as f:
                 text = f.read()
-            m = re.search(r"^XC_VM Username:\s*(.+)$", text, re.M)
+            m = re.search(r"^(?:Yaxun|XC_VM) Username:\s*(.+)$", text, re.M)
             if m:
                 creds["username"] = m.group(1).strip()
-            m = re.search(r"^XC_VM Password:\s*(.+)$", text, re.M)
+            m = re.search(r"^(?:Yaxun|XC_VM) Password:\s*(.+)$", text, re.M)
             if m:
                 creds["password"] = m.group(1).strip()
             m = re.search(r"^Database:\s*(.+)$", text, re.M)
@@ -198,7 +198,7 @@ def main():
     global ARGS
     ap = argparse.ArgumentParser(
         prog="repair-database",
-        description="Create the XC_VM databases, schema and user that a failed install skipped.",
+        description="Create the Yaxun databases, schema and user that a failed install skipped.",
     )
     ap.add_argument("--mysql-root-password", help="MariaDB root password (otherwise auto-detected or prompted)")
     ap.add_argument("--dry-run", action="store_true", help="show what would happen, change nothing")
@@ -209,7 +209,7 @@ def main():
         say("Run this as root:  sudo python3 repair-database", col.FAIL)
         return 1
 
-    print(col.BOLD + "\nXC_VM database repair" + col.END)
+    print(col.BOLD + "\nYaxun database repair" + col.END)
     if ARGS.dry_run:
         say("Dry run — nothing will be changed.", col.WARN)
 

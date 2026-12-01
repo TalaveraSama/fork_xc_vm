@@ -1,8 +1,8 @@
 <?php
 
-use XcVm\Core\Config\SettingsManager;
-use XcVm\Core\Util\AdminHelpers;
-use XcVm\Domain\User\UserRepository;/**
+use Yaxun\Core\Config\SettingsManager;
+use Yaxun\Core\Util\AdminHelpers;
+use Yaxun\Domain\User\UserRepository;/**
  * User (sub-reseller) — clean view template.
  * Variables from controller: $rUser, $rGroups
  * ViewGlobals: $rUserInfo, $rPermissions, $rSettings, $language, $rRequest

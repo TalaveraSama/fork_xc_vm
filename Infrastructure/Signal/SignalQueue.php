@@ -1,6 +1,6 @@
 <?php
 
-namespace XcVm\Infrastructure\Signal;
+namespace Yaxun\Infrastructure\Signal;
 
 /**
  * SignalQueue — a tiny cross-process queue for deferred work.
@@ -15,10 +15,10 @@ namespace XcVm\Infrastructure\Signal;
  * '/'-separated segment selects the consumer action, e.g. `isp/<lineId>` or
  * `forced_country/<lineId>`.
  *
- * @package XC_VM_Infrastructure_Signal
+ * @package Yaxun_Infrastructure_Signal
  * @author  Divarion_D <https://github.com/Divarion-D>
- * @copyright 2025-2026 Vateron Media
- * @link    https://github.com/Vateron-Media/XC_VM
+ * @copyright 2025-2026 Yaxun
+ * @link    https://github.com/TalaveraSama/fork_xc_vm
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 final class SignalQueue {
@@ -45,7 +45,10 @@ final class SignalQueue {
 	 * @return void
 	 */
 	public static function push(string $rKey, $rData): void {
-		file_put_contents(self::pathFor($rKey), json_encode(array($rKey, $rData)));
+		if ($rKey === '') {
+			return;
+		}
+		file_put_contents(self::pathFor($rKey), json_encode(array($rKey, $rData)), LOCK_EX);
 	}
 
 	/**

@@ -7,9 +7,9 @@
                     <div class="page-title-box">
                         <div class="page-title-right">
                             <?php 
-use XcVm\Core\Config\SettingsManager;
-use XcVm\Core\Http\RequestManager;
-use XcVm\Domain\Stream\CategoryService;
+use Yaxun\Core\Config\SettingsManager;
+use Yaxun\Core\Http\RequestManager;
+use Yaxun\Domain\Stream\CategoryService;
 
 include 'topbar.php'; ?>
                         </div>

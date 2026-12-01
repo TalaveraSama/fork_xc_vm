@@ -1,17 +1,17 @@
 <?php
 
-namespace XcVm\Module\Plex;
+namespace Yaxun\Module\Plex;
 
-use XcVm\Core\Config\SettingsManager;
-use XcVm\Core\Process\Multithread;
+use Yaxun\Core\Config\SettingsManager;
+use Yaxun\Core\Process\Multithread;
 
 /**
  * PlexCron — модуль синхронизации Plex (крон-задача).
  *
- * @package XC_VM_Module_Plex
+ * @package Yaxun_Module_Plex
  * @author  Divarion_D <https://github.com/Divarion-D>
- * @copyright 2025-2026 Vateron Media
- * @link    https://github.com/Vateron-Media/XC_VM
+ * @copyright 2025-2026 Yaxun
+ * @link    https://github.com/TalaveraSama/fork_xc_vm
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 
@@ -19,7 +19,7 @@ require_once __DIR__ . '/../../Core/Process/Thread.php';
 require_once __DIR__ . '/../../Core/Process/Multithread.php';
 
 class PlexCron {
-    use \XcVm\Infrastructure\Database\DatabaseAware;
+    use \Yaxun\Infrastructure\Database\DatabaseAware;
 
 
     /**

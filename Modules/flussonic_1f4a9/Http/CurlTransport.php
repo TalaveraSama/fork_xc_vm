@@ -1,8 +1,8 @@
 <?php
-namespace XcVm\Module\Flussonic\Http;
+namespace Yaxun\Module\Flussonic\Http;
 
-use XcVm\Module\Flussonic\Contract\HttpTransportInterface;
-use XcVm\Module\Flussonic\Exception\FlussonicApiException;
+use Yaxun\Module\Flussonic\Contract\HttpTransportInterface;
+use Yaxun\Module\Flussonic\Exception\FlussonicApiException;
 
 final class CurlTransport implements HttpTransportInterface {
 	public function request(string $method, string $url, array $headers, ?string $body, array $options): array {

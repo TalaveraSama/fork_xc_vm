@@ -1,12 +1,12 @@
 <?php
 
-namespace XcVm\Cli\CronJobs;
+namespace Yaxun\Cli\CronJobs;
 
-use XcVm\Cli\CommandInterface;
-use XcVm\Cli\CronTrait;
-use XcVm\Core\Config\SettingsManager;
-use XcVm\Core\Proxy\ProxyArchiveUpdater;
-use XcVm\Core\Updates\GitHubReleases;
+use Yaxun\Cli\CommandInterface;
+use Yaxun\Cli\CronTrait;
+use Yaxun\Core\Config\SettingsManager;
+use Yaxun\Core\Proxy\ProxyArchiveUpdater;
+use Yaxun\Core\Updates\GitHubReleases;
 
 require_once __DIR__ . '/../CronTrait.php';
 
@@ -19,10 +19,10 @@ require_once __DIR__ . '/../CronTrait.php';
  * table (filename 'proxy') via the xc_vm user crontab — runs as xc_vm, which owns
  * bin/install/, so no sudo/chown is needed.
  *
- * @package XC_VM_CLI_CronJobs
+ * @package Yaxun_CLI_CronJobs
  * @author  Divarion_D <https://github.com/Divarion-D>
- * @copyright 2025-2026 Vateron Media
- * @link    https://github.com/Vateron-Media/XC_VM
+ * @copyright 2025-2026 Yaxun
+ * @link    https://github.com/TalaveraSama/fork_xc_vm
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 class ProxyArchiveCronJob implements CommandInterface {
@@ -37,7 +37,7 @@ class ProxyArchiveCronJob implements CommandInterface {
 	}
 
 	public function execute(array $rArgs): int {
-		if (!$this->assertRunAsXcVm()) {
+		if (!$this->assertRunAsSystemUser()) {
 			return 1;
 		}
 

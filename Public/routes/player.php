@@ -1,18 +1,18 @@
 <?php
 
-use XcVm\Core\Http\Router;
-use XcVm\Public\Controllers\Player\EpisodesController;
-use XcVm\Public\Controllers\Player\HomeController;
-use XcVm\Public\Controllers\Player\ListingsController;
-use XcVm\Public\Controllers\Player\LiveController;
-use XcVm\Public\Controllers\Player\MoviesController;
-use XcVm\Public\Controllers\Player\PlayerLoginController;
-use XcVm\Public\Controllers\Player\PlayerLogoutController;
-use XcVm\Public\Controllers\Player\PlayerMovieController;
-use XcVm\Public\Controllers\Player\PlayerProfileController;
-use XcVm\Public\Controllers\Player\PlayerProxyController;
-use XcVm\Public\Controllers\Player\PlayerResizeController;
-use XcVm\Public\Controllers\Player\SeriesController;
+use Yaxun\Core\Http\Router;
+use Yaxun\Public\Controllers\Player\EpisodesController;
+use Yaxun\Public\Controllers\Player\HomeController;
+use Yaxun\Public\Controllers\Player\ListingsController;
+use Yaxun\Public\Controllers\Player\LiveController;
+use Yaxun\Public\Controllers\Player\MoviesController;
+use Yaxun\Public\Controllers\Player\PlayerLoginController;
+use Yaxun\Public\Controllers\Player\PlayerLogoutController;
+use Yaxun\Public\Controllers\Player\PlayerMovieController;
+use Yaxun\Public\Controllers\Player\PlayerProfileController;
+use Yaxun\Public\Controllers\Player\PlayerProxyController;
+use Yaxun\Public\Controllers\Player\PlayerResizeController;
+use Yaxun\Public\Controllers\Player\SeriesController;
 
 /**
  * Player Routes
@@ -24,10 +24,10 @@ use XcVm\Public\Controllers\Player\SeriesController;
  * @see public/index.php
  * @see core/Http/Router.php
  *
- * @package XC_VM_Public_Routes
+ * @package Yaxun_Public_Routes
  * @author  Divarion_D <https://github.com/Divarion-D>
- * @copyright 2025-2026 Vateron Media
- * @link    https://github.com/Vateron-Media/XC_VM
+ * @copyright 2025-2026 Yaxun
+ * @link    https://github.com/TalaveraSama/fork_xc_vm
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 

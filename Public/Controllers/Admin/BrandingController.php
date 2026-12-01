@@ -1,8 +1,8 @@
 <?php
 
-namespace XcVm\Public\Controllers\Admin;
+namespace Yaxun\Public\Controllers\Admin;
 
-use XcVm\Domain\Branding\BrandingService;
+use Yaxun\Domain\Branding\BrandingService;
 
 /**
  * BrandingController — personalizacion del panel (logo, video del login, textos
@@ -15,7 +15,7 @@ use XcVm\Domain\Branding\BrandingService;
  *
  * @renders Views/admin/branding.php
  *
- * @package XC_VM_Public_Controllers_Admin
+ * @package Yaxun_Public_Controllers_Admin
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 class BrandingController extends BaseAdminController {
@@ -31,21 +31,25 @@ class BrandingController extends BaseAdminController {
 		$rError = '';
 
 		if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
-			$rReset = trim((string) ($_POST['reset_field'] ?? ''));
-
-			if ($rReset !== '') {
-				if (BrandingService::resetField($rReset)) {
-					$rMessage = 'Valor de fabrica restaurado en "' . $rReset . '".';
-				} else {
-					$rError = 'No se pudo restaurar "' . $rReset . '".';
-				}
+			if (!BrandingService::verifyCsrf(isset($_POST['_csrf']) ? (string) $_POST['_csrf'] : null)) {
+				$rError = 'Token CSRF invalido o sesion caducada. Recarga la pagina e intentalo de nuevo.';
 			} else {
-				$rResult = BrandingService::saveFromPost($_POST, $_FILES);
+				$rReset = trim((string) ($_POST['reset_field'] ?? ''));
 
-				if (!empty($rResult['ok'])) {
-					$rMessage = 'Branding guardado.';
+				if ($rReset !== '') {
+					if (BrandingService::resetField($rReset)) {
+						$rMessage = 'Valor de fabrica restaurado en "' . $rReset . '".';
+					} else {
+						$rError = 'No se pudo restaurar "' . $rReset . '".';
+					}
 				} else {
-					$rError = implode(' | ', (array) ($rResult['errors'] ?? array('No se pudo guardar.')));
+					$rResult = BrandingService::saveFromPost($_POST, $_FILES);
+
+					if (!empty($rResult['ok'])) {
+						$rMessage = 'Branding guardado.';
+					} else {
+						$rError = implode(' | ', (array) ($rResult['errors'] ?? array('No se pudo guardar.')));
+					}
 				}
 			}
 		}
@@ -55,6 +59,7 @@ class BrandingController extends BaseAdminController {
 		$this->render('branding', array(
 			'rBranding' => BrandingService::all(true),
 			'rDefaults' => BrandingService::defaults(),
+			'rCsrf'     => BrandingService::csrfToken(),
 			'rMessage'  => $rMessage,
 			'rError'    => $rError,
 		));

@@ -1,9 +1,9 @@
 <?php
-use XcVm\Core\Config\SettingsManager;
-use XcVm\Core\Http\RequestManager;
-use XcVm\Domain\Server\ServerRepository;
-use XcVm\Domain\Stream\StreamConfigRepository;
-use XcVm\Domain\Stream\StreamRepository;
+use Yaxun\Core\Config\SettingsManager;
+use Yaxun\Core\Http\RequestManager;
+use Yaxun\Domain\Server\ServerRepository;
+use Yaxun\Domain\Stream\StreamConfigRepository;
+use Yaxun\Domain\Stream\StreamRepository;
 ?>
 <?php
 echo '<div class="wrapper boxed-layout"';

@@ -1,16 +1,16 @@
 <?php
 
-namespace XcVm\Public\Controllers\Api;
+namespace Yaxun\Public\Controllers\Api;
 
-use XcVm\Core\Http\RequestManager;
+use Yaxun\Core\Http\RequestManager;
 
 /**
  * ResellerRestApiController — reseller rest api controller
  *
- * @package XC_VM_Public_Controllers_Api
+ * @package Yaxun_Public_Controllers_Api
  * @author  Divarion_D <https://github.com/Divarion-D>
- * @copyright 2025-2026 Vateron Media
- * @link    https://github.com/Vateron-Media/XC_VM
+ * @copyright 2025-2026 Yaxun
+ * @link    https://github.com/TalaveraSama/fork_xc_vm
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 
@@ -28,11 +28,11 @@ foreach (get_defined_constants(true)['user'] as $rKey => $rValue) {
 }
 $rData = RequestManager::getAll();
 ResellerAPIWrapper::$db = &$db;
-ResellerAPIWrapper::$rKey = $rData['api_key'];
-if (!empty(RequestManager::getAll()['api_key']) && ResellerAPIWrapper::createSession()) {
-    $rAction = $rData['action'];
-    $rStart = (intval($rData['start']) ?: 0);
-    $rLimit = (intval($rData['limit']) ?: 50);
+ResellerAPIWrapper::$rKey = isset($rData['api_key']) && is_string($rData['api_key']) ? trim($rData['api_key']) : '';
+if (ResellerAPIWrapper::$rKey !== '' && ResellerAPIWrapper::createSession()) {
+    $rAction = (string) ($rData['action'] ?? '');
+    $rStart = (intval($rData['start'] ?? 0) ?: 0);
+    $rLimit = min(max((intval($rData['limit'] ?? 50) ?: 50), 1), 1000);
     unset($rData['api_key'], $rData['action'], $rData['start'], $rData['limit']);
     if (isset(RequestManager::getAll()['show_columns'])) {
         $rShowColumns = explode(',', RequestManager::getAll()['show_columns']);

@@ -1,9 +1,9 @@
 <?php
 
-namespace XcVm\Module\Flussonic\Dev\Support;
+namespace Yaxun\Module\Flussonic\Dev\Support;
 
-use XcVm\Module\Flussonic\Contract\HttpTransportInterface;
-use XcVm\Module\Flussonic\Exception\FlussonicApiException;
+use Yaxun\Module\Flussonic\Contract\HttpTransportInterface;
+use Yaxun\Module\Flussonic\Exception\FlussonicApiException;
 
 /**
  * DevTransport — an in-memory Flussonic Media Server for the preview.
@@ -17,7 +17,7 @@ use XcVm\Module\Flussonic\Exception\FlussonicApiException;
  * Two demo origins are provided; anything else answers 401/connection refused
  * so the error paths can be exercised too.
  *
- * @package XC_VM_Module_Flussonic_Dev
+ * @package Yaxun_Module_Flussonic_Dev
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 class DevTransport implements HttpTransportInterface {

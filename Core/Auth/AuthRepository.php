@@ -1,17 +1,17 @@
 <?php
 
-namespace XcVm\Core\Auth;
+namespace Yaxun\Core\Auth;
 
-use XcVm\Core\Http\ApiClient;
+use Yaxun\Core\Http\ApiClient;
 
 /**
  * Консолидированный репозиторий аутентификации.
  * Объединяет: \CodeRepository, HMACRepository.
  *
- * @package XC_VM_Domain_Auth
+ * @package Yaxun_Domain_Auth
  * @author  Divarion_D <https://github.com/Divarion-D>
- * @copyright 2025-2026 Vateron Media
- * @link    https://github.com/Vateron-Media/XC_VM
+ * @copyright 2025-2026 Yaxun
+ * @link    https://github.com/TalaveraSama/fork_xc_vm
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 
@@ -228,7 +228,7 @@ class AuthRepository {
 		global $db;
 		$rStart = round(microtime(true) * 1000);
 		$rReturn = array('create_line' => false, 'create_mag' => false, 'create_enigma' => false, 'stream_ids' => array(), 'series_ids' => array(), 'category_ids' => array(), 'users' => array(), 'direct_reports' => array(), 'all_reports' => array(), 'report_map' => array());
-		$rUser = \XcVm\Domain\User\UserRepository::getRegisteredUserById($rUserID);
+		$rUser = \Yaxun\Domain\User\UserRepository::getRegisteredUserById($rUserID);
 
 		if (!$rUser) {
 		} else {
@@ -261,7 +261,7 @@ class AuthRepository {
 
 			if (!$rUsers) {
 			} else {
-				$rReturn['users'] = \XcVm\Domain\User\UserRepository::getSubUsers($rUser['id']);
+				$rReturn['users'] = \Yaxun\Domain\User\UserRepository::getSubUsers($rUser['id']);
 
 				foreach ($rReturn['users'] as $rUserID => $rUserData) {
 					if ($rUser['id'] != $rUserData['parent']) {

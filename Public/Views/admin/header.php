@@ -1,10 +1,10 @@
 <?php 
-use XcVm\Core\Auth\Authorization;
-use XcVm\Core\Config\SettingsManager;
-use XcVm\Core\Http\RequestManager;
-use XcVm\Core\Module\CoreNavbarProvider;
-use XcVm\Core\Module\NavbarItem;
-use XcVm\Core\Module\NavbarRegistry;
+use Yaxun\Core\Auth\Authorization;
+use Yaxun\Core\Config\SettingsManager;
+use Yaxun\Core\Http\RequestManager;
+use Yaxun\Core\Module\CoreNavbarProvider;
+use Yaxun\Core\Module\NavbarItem;
+use Yaxun\Core\Module\NavbarRegistry;
 
 if (count(get_included_files()) != 1 || TRUE):
     $rModal = isset(RequestManager::getAll()['modal']);
@@ -17,11 +17,11 @@ if (count(get_included_files()) != 1 || TRUE):
 
     <head>
         <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
-        <title><?= $rSettings['server_name'] ?: 'XC_VM'; ?> <?= isset($_TITLE) ? ' | ' . $_TITLE : ''; ?></title>
+        <title><?= $rSettings['server_name'] ?: 'Yaxun'; ?> <?= isset($_TITLE) ? ' | ' . $_TITLE : ''; ?></title>
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <meta http-equiv="X-UA-Compatible" content="IE=edge" />
         <meta name="robots" content="noindex,nofollow">
-        <link rel="shortcut icon" href="<?= \XcVm\Domain\Branding\BrandingService::asset('favicon'); ?>">
+        <link rel="shortcut icon" href="<?= htmlspecialchars(\Yaxun\Domain\Branding\BrandingService::asset('favicon'), ENT_QUOTES); ?>">
         <link href="assets/libs/jquery-nice-select/nice-select.css" rel="stylesheet" type="text/css" />
         <link href="assets/libs/switchery/switchery.min.css" rel="stylesheet" type="text/css" />
         <link href="assets/libs/select2/select2.min.css" rel="stylesheet" type="text/css" />
@@ -73,10 +73,10 @@ if (count(get_included_files()) != 1 || TRUE):
                         <div class="logo-box">
                             <a href="index" class="logo text-center">
                                 <span class="logo-lg<?= (isset($rUserInfo['hue']) && strlen($rUserInfo['hue']) > 0) ? ' whiteout' : ''; ?>">
-                                    <img src="<?= \XcVm\Domain\Branding\BrandingService::asset('logo_topbar'); ?>" alt="" height="60">
+                                    <img src="<?= htmlspecialchars(\Yaxun\Domain\Branding\BrandingService::asset('logo_topbar'), ENT_QUOTES); ?>" alt="" height="60">
                                 </span>
                                 <span class="logo-sm<?= (isset($rUserInfo['hue']) && strlen($rUserInfo['hue']) > 0) ? ' whiteout' : ''; ?>">
-                                    <img src="<?= \XcVm\Domain\Branding\BrandingService::asset('logo_topbar'); ?>" alt="" height="50">
+                                    <img src="<?= htmlspecialchars(\Yaxun\Domain\Branding\BrandingService::asset('logo_topbar'), ENT_QUOTES); ?>" alt="" height="50">
                                 </span>
                             </a>
                         </div>
@@ -234,7 +234,7 @@ if (count(get_included_files()) != 1 || TRUE):
                                     </li>
                                 <?php endif; ?>
 
-                                <?php if (!$rMobile && isset($rUpdate) && is_array($rUpdate) && isset($rUpdate['version']) && (version_compare($rUpdate['version'], XC_VM_VERSION) >= 0)): ?>
+                                <?php if (!$rMobile && isset($rUpdate) && is_array($rUpdate) && isset($rUpdate['version']) && (version_compare($rUpdate['version'], YAXUN_VERSION) >= 0)): ?>
                                     <li class="notification-list">
                                         <a href="settings" class="nav-link right-bar-toggle waves-effect <?php echo $rUserInfo['theme'] == 1 ? 'text-white' : 'text-warning'; ?>" title="Official Release v<?php echo $rUpdate['version']; ?> is available to download.">
                                             <i class="mdi mdi-update noti-icon"></i>

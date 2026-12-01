@@ -24,7 +24,7 @@
  * `bundled` entries need no source fields — their files come with the panel and
  * are installed on-disk by syncBundledModules().
  *
- * @package XC_VM_Config
+ * @package Yaxun_Config
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 
@@ -38,7 +38,7 @@ return [
         'hash_id'    => '2541abe329f151202d7a3c4ecfb17db4',
         'name'       => 'watch',
         'source'     => 'git',
-        'repository' => 'https://github.com/Vateron-Media/Module_Watch',
+        'repository' => 'https://github.com/Vateron-Media/Module_Watchfolder',
         'channel'    => 'stable',
     ],
     [

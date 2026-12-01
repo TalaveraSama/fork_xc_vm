@@ -1,10 +1,10 @@
 <?php
-use XcVm\Core\Config\SettingsManager;
-use XcVm\Core\Http\RequestManager;
-use XcVm\Core\Util\AdminHelpers;
-use XcVm\Core\Util\TimeUtils;
-use XcVm\Domain\Stream\StreamRepository;
-use XcVm\Domain\Stream\StreamService;
+use Yaxun\Core\Config\SettingsManager;
+use Yaxun\Core\Http\RequestManager;
+use Yaxun\Core\Util\AdminHelpers;
+use Yaxun\Core\Util\TimeUtils;
+use Yaxun\Domain\Stream\StreamRepository;
+use Yaxun\Domain\Stream\StreamService;
 ?>
 <?php
 ?>

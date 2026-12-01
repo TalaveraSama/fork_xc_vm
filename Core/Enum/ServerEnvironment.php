@@ -1,8 +1,8 @@
 <?php
 
-namespace XcVm\Core\Enum;
+namespace Yaxun\Core\Enum;
 
-use XcVm\Core\Module\ModuleLoader;
+use Yaxun\Core\Module\ModuleLoader;
 
 /**
  * Server deployment environment.
@@ -10,9 +10,9 @@ use XcVm\Core\Module\ModuleLoader;
  * Used by ModuleLoader to filter modules by their target environment.
  * Determined from SERVER_TYPE constant at runtime.
  *
- * @package XC_VM_Core_Enum
+ * @package Yaxun_Core_Enum
  * @author  Divarion_D <https://github.com/Divarion-D>
- * @copyright 2025-2026 Vateron Media
+ * @copyright 2025-2026 Yaxun
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 enum ServerEnvironment: string {

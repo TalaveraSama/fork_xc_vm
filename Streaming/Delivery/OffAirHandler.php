@@ -1,19 +1,19 @@
 <?php
 
-namespace XcVm\Streaming\Delivery;
+namespace Yaxun\Streaming\Delivery;
 
-use XcVm\Core\Util\Encryption;
-use XcVm\Domain\Stream\ConnectionTracker;
-use XcVm\Streaming\Auth\StreamAuth;
-use XcVm\Streaming\Balancer\ProxySelector;
+use Yaxun\Core\Util\Encryption;
+use Yaxun\Domain\Stream\ConnectionTracker;
+use Yaxun\Streaming\Auth\StreamAuth;
+use Yaxun\Streaming\Balancer\ProxySelector;
 
 /**
  * OffAirHandler — off air handler
  *
- * @package XC_VM_Streaming_Delivery
+ * @package Yaxun_Streaming_Delivery
  * @author  Divarion_D <https://github.com/Divarion-D>
- * @copyright 2025-2026 Vateron Media
- * @link    https://github.com/Vateron-Media/XC_VM
+ * @copyright 2025-2026 Yaxun
+ * @link    https://github.com/TalaveraSama/fork_xc_vm
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 

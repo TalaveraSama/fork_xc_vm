@@ -1,8 +1,8 @@
 <?php
 
-namespace XcVm\Core\Cache;
+namespace Yaxun\Core\Cache;
 
-use XcVm\Core\Container\ServiceContainer;
+use Yaxun\Core\Container\ServiceContainer;
 
 /**
  * Cache Interface (Contract)
@@ -36,10 +36,10 @@ use XcVm\Core\Container\ServiceContainer;
  *   delegate to FileCache. No changes needed in existing code.
  *   New code should use the CacheInterface via ServiceContainer.
  *
- * @package XC_VM_Core_Cache
+ * @package Yaxun_Core_Cache
  * @author  Divarion_D <https://github.com/Divarion-D>
- * @copyright 2025-2026 Vateron Media
- * @link    https://github.com/Vateron-Media/XC_VM
+ * @copyright 2025-2026 Yaxun
+ * @link    https://github.com/TalaveraSama/fork_xc_vm
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 

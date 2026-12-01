@@ -1,13 +1,13 @@
 <?php
 
-namespace XcVm\Core\Module\Contract;
+namespace Yaxun\Core\Module\Contract;
 
-use XcVm\Cli\CommandInterface;
+use Yaxun\Cli\CommandInterface;
 
 /**
- * @package XC_VM_Core_Module
+ * @package Yaxun_Core_Module
  * @author  Divarion_D <https://github.com/Divarion-D>
- * @copyright 2025-2026 Vateron Media
+ * @copyright 2025-2026 Yaxun
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 interface CommandProviderInterface {
@@ -18,7 +18,7 @@ interface CommandProviderInterface {
      * Module explicitly instantiates and registers CommandInterface instances.
      * No filesystem scanning — all registration is explicit PHP.
      *
-     * @param \XcVm\Cli\CommandRegistry $registry
+     * @param \Yaxun\Cli\CommandRegistry $registry
      */
-    public function registerCommands(\XcVm\Cli\CommandRegistry $registry): void;
+    public function registerCommands(\Yaxun\Cli\CommandRegistry $registry): void;
 }

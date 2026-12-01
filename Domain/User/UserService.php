@@ -1,26 +1,26 @@
 <?php
 
-namespace XcVm\Domain\User;
+namespace Yaxun\Domain\User;
 
-use XcVm\Core\Auth\Authenticator;
-use XcVm\Core\Auth\Authorization;
-use XcVm\Core\Database\QueryHelper;
-use XcVm\Core\Util\AdminHelpers;
-use XcVm\Core\Validation\InputValidator;
-use XcVm\Domain\Line\LineService;
+use Yaxun\Core\Auth\Authenticator;
+use Yaxun\Core\Auth\Authorization;
+use Yaxun\Core\Database\QueryHelper;
+use Yaxun\Core\Util\AdminHelpers;
+use Yaxun\Core\Validation\InputValidator;
+use Yaxun\Domain\Line\LineService;
 
 /**
  * UserService — user service
  *
- * @package XC_VM_Domain_User
+ * @package Yaxun_Domain_User
  * @author  Divarion_D <https://github.com/Divarion-D>
- * @copyright 2025-2026 Vateron Media
- * @link    https://github.com/Vateron-Media/XC_VM
+ * @copyright 2025-2026 Yaxun
+ * @link    https://github.com/TalaveraSama/fork_xc_vm
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 
 class UserService {
-	use \XcVm\Infrastructure\Database\DatabaseAware;
+	use \Yaxun\Infrastructure\Database\DatabaseAware;
 	/**
 	 * Bulk delete a set of selected users.
 	 *

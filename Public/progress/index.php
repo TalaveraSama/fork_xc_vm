@@ -6,7 +6,7 @@
  * Receives FFmpeg progress data from localhost and writes it to a stream
  * progress file. Only accepts POST from 127.0.0.1.
  *
- * @package XC_VM_Public_Progress
+ * @package Yaxun_Public_Progress
  */
 
 ignore_user_abort(true);

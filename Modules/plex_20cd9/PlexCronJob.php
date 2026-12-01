@@ -1,18 +1,18 @@
 <?php
 
-namespace XcVm\Module\Plex;
+namespace Yaxun\Module\Plex;
 
-use XcVm\Cli\CommandInterface;
-use XcVm\Cli\CronTrait;
-use XcVm\Core\Process\ProcessManager;
+use Yaxun\Cli\CommandInterface;
+use Yaxun\Cli\CronTrait;
+use Yaxun\Core\Process\ProcessManager;
 
 /**
  * PlexCronJob — plex cron job
  *
- * @package XC_VM_Module_Plex
+ * @package Yaxun_Module_Plex
  * @author  Divarion_D <https://github.com/Divarion-D>
- * @copyright 2025-2026 Vateron Media
- * @link    https://github.com/Vateron-Media/XC_VM
+ * @copyright 2025-2026 Yaxun
+ * @link    https://github.com/TalaveraSama/fork_xc_vm
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 
@@ -30,7 +30,7 @@ class PlexCronJob implements CommandInterface {
     }
 
     public function execute(array $rArgs): int {
-        if (!$this->assertRunAsXcVm()) {
+        if (!$this->assertRunAsSystemUser()) {
             return 1;
         }
 
@@ -63,7 +63,7 @@ class PlexCronJob implements CommandInterface {
 
         $this->rIdentifier = CACHE_TMP_PATH . 'plex_pid';
         file_put_contents($this->rIdentifier, getmypid());
-        $this->setProcessTitle('XC_VM[Plex Sync]');
+        $this->setProcessTitle('Yaxun[Plex Sync]');
 
         set_time_limit(0);
         PlexCron::run($rForce);

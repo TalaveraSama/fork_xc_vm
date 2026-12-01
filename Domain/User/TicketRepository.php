@@ -1,19 +1,19 @@
 <?php
 
-namespace XcVm\Domain\User;
+namespace Yaxun\Domain\User;
 
 /**
  * TicketRepository — ticket repository
  *
- * @package XC_VM_Domain_User
+ * @package Yaxun_Domain_User
  * @author  Divarion_D <https://github.com/Divarion-D>
- * @copyright 2025-2026 Vateron Media
- * @link    https://github.com/Vateron-Media/XC_VM
+ * @copyright 2025-2026 Yaxun
+ * @link    https://github.com/TalaveraSama/fork_xc_vm
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 
 class TicketRepository {
-	use \XcVm\Infrastructure\Database\DatabaseAware;
+	use \Yaxun\Infrastructure\Database\DatabaseAware;
 	/**
 	 * Fetch a single ticket (with its messages) by id.
 	 *

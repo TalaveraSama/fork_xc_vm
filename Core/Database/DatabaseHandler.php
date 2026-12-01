@@ -1,8 +1,8 @@
 <?php
 
-namespace XcVm\Core\Database;
+namespace Yaxun\Core\Database;
 
-use XcVm\Core\Container\ServiceContainer;
+use Yaxun\Core\Container\ServiceContainer;
 
 /**
  * Менеджер базы данных (\PDO)
@@ -64,10 +64,10 @@ use XcVm\Core\Container\ServiceContainer;
  * @see core/Database/Database.php  Base \PDO wrapper class
  * @see core/Container/ServiceContainer.php  DI container
  *
- * @package XC_VM_Core_Database
+ * @package Yaxun_Core_Database
  * @author  Divarion_D <https://github.com/Divarion-D>
- * @copyright 2025-2026 Vateron Media
- * @link    https://github.com/Vateron-Media/XC_VM
+ * @copyright 2025-2026 Yaxun
+ * @link    https://github.com/TalaveraSama/fork_xc_vm
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 

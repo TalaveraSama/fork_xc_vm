@@ -44,6 +44,10 @@ concurrency:
 
 env:
   UPSTREAM: Vateron-Media/XC_VM_Binaries
+  # Pinned runtime tag compatible with this 2.3.9-based panel (PHP 8.1 +
+  # xcvm_core.so). Upstream >= 01102026 dropped xcvm_core.so and >= 21102026
+  # upgraded PHP to 8.3.36. Bump only when upgrading the panel core.
+  PINNED_TAG: '29062026'
 
   # gh infers which repository to act on from the git checkout it is run in.
   # These mirror jobs deliberately never check the tree out — they only move
@@ -72,6 +76,9 @@ jobs:
         run: |
           set -euo pipefail
           tag='${{ inputs.tag }}'
+          if [ -z "$tag" ]; then
+            tag="${PINNED_TAG:-}"
+          fi
           if [ -z "$tag" ]; then
             tag=$(gh release view --repo "$UPSTREAM" --json tagName --jq .tagName)
           fi
@@ -152,11 +159,13 @@ jobs:
           set -euo pipefail
           if ! gh release view "$MIRROR_TAG" > /dev/null 2>&1; then
             gh release create "$MIRROR_TAG" \
-              --title "XC_VM binaries $TAG" \
+              --title "Yaxun binaries $TAG" \
               --notes "Mirror of [\`$UPSTREAM\` $TAG](https://github.com/$UPSTREAM/releases/tag/$TAG), verified against its \`hashes.md5\`.
 
           Published here so panel installs do not depend on the upstream repository. Contents are unmodified." \
               --prerelease
+          else
+            gh release edit "$MIRROR_TAG" --draft=false --prerelease=true
           fi
           gh release upload "$MIRROR_TAG" dl/* --clobber
 

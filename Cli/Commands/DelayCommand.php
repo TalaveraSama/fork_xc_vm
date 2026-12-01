@@ -1,19 +1,19 @@
 <?php
 
-namespace XcVm\Cli\Commands;
+namespace Yaxun\Cli\Commands;
 
-use XcVm\Cli\CommandInterface;
-use XcVm\Core\Config\SettingsManager;
-use XcVm\Core\Process\ProcessManager;
-use XcVm\Domain\Stream\StreamProcess;
+use Yaxun\Cli\CommandInterface;
+use Yaxun\Core\Config\SettingsManager;
+use Yaxun\Core\Process\ProcessManager;
+use Yaxun\Domain\Stream\StreamProcess;
 
 /**
  * DelayCommand — delay command
  *
- * @package XC_VM_CLI_Commands
+ * @package Yaxun_CLI_Commands
  * @author  Divarion_D <https://github.com/Divarion-D>
- * @copyright 2025-2026 Vateron Media
- * @link    https://github.com/Vateron-Media/XC_VM
+ * @copyright 2025-2026 Yaxun
+ * @link    https://github.com/TalaveraSama/fork_xc_vm
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 
@@ -29,7 +29,7 @@ class DelayCommand implements CommandInterface {
 
 	public function execute(array $rArgs): int {
 		if (posix_getpwuid(posix_geteuid())['name'] != 'xc_vm') {
-			echo "Please run as \XC_VM!\n";
+			echo "Please run as the Yaxun service user (xc_vm)!\n";
 			return 1;
 		}
 
@@ -51,7 +51,7 @@ class DelayCommand implements CommandInterface {
 
 		$this->checkRunning($rStreamID);
 		set_time_limit(0);
-		cli_set_process_title('XC_VMDelay[' . $rStreamID . ']');
+		cli_set_process_title('YaxunDelay[' . $rStreamID . ']');
 
 		$db->query('SELECT * FROM `streams` t1 INNER JOIN `streams_servers` t2 ON t2.stream_id = t1.id AND t2.server_id = ? WHERE t1.id = ?', SERVER_ID, $rStreamID);
 		if ($db->num_rows() <= 0) {
@@ -187,11 +187,11 @@ class DelayCommand implements CommandInterface {
 			$rPID = intval(file_get_contents(STREAMS_PATH . $rStreamID . '_.monitor_delay'));
 		}
 		if (empty($rPID)) {
-			shell_exec("kill -9 `ps -ef | grep 'XC_VMDelay\\[" . intval($rStreamID) . "\\]' | grep -v grep | awk '{print \$2}'`;");
+			shell_exec("kill -9 `ps -ef | grep -E '(YaxunDelay|XC_VMDelay)\\[" . intval($rStreamID) . "\\]' | grep -v grep | awk '{print \$2}'`;");
 		} else {
 			if (file_exists('/proc/' . $rPID)) {
 				$rCommand = trim(file_get_contents('/proc/' . $rPID . '/cmdline'));
-				if ($rCommand == 'XC_VMDelay[' . $rStreamID . ']' && is_numeric($rPID) && 0 < $rPID) {
+				if (in_array($rCommand, array('YaxunDelay[' . $rStreamID . ']', 'XC_VMDelay[' . $rStreamID . ']'), true) && is_numeric($rPID) && 0 < $rPID) {
 					posix_kill($rPID, 9);
 				}
 			}

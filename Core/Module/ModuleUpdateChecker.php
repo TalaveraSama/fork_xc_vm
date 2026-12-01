@@ -1,8 +1,8 @@
 <?php
 
-namespace XcVm\Core\Module;
+namespace Yaxun\Core\Module;
 
-use XcVm\Core\Updates\GitHubReleases;
+use Yaxun\Core\Updates\GitHubReleases;
 
 /**
  * ModuleUpdateChecker — resolve the latest available version of a module from its
@@ -19,10 +19,10 @@ use XcVm\Core\Updates\GitHubReleases;
  *   - url      : a `version.json` (`{"version":"…"}`) at `update.url` (https only)
  *   - platform : the SaaS store via the xcvm_core extension (best-effort; skipped if absent)
  *
- * @package XC_VM_Core_Module
+ * @package Yaxun_Core_Module
  * @author  Divarion_D <https://github.com/Divarion-D>
- * @copyright 2025-2026 Vateron Media
- * @link    https://github.com/Vateron-Media/XC_VM
+ * @copyright 2025-2026 Yaxun
+ * @link    https://github.com/TalaveraSama/fork_xc_vm
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 class ModuleUpdateChecker {
@@ -100,11 +100,11 @@ class ModuleUpdateChecker {
 
     /** SaaS store latest version — best-effort; skipped if the extension has no such API. */
     private function fromPlatform(array $update): ?string {
-        if (!class_exists('XC_VM') || !method_exists('XC_VM', 'module_latest')) {
+        if (!\Yaxun\Core\Runtime\NativeRuntime::hasMethod('module_latest')) {
             return null; // store resolves "latest approved" at install time
         }
         try {
-            $r = \XC_VM::module_latest((string) ($update['slug'] ?? ''));
+            $r = \Yaxun\Core\Runtime\NativeRuntime::moduleLatest((string) ($update['slug'] ?? ''));
             return is_array($r) && !empty($r['version']) ? (string) $r['version'] : null;
         } catch (\Throwable $e) {
             $this->lastError = $e->getMessage();
@@ -119,7 +119,7 @@ class ModuleUpdateChecker {
         curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 15);
         curl_setopt($ch, CURLOPT_TIMEOUT, 30);
         curl_setopt($ch, CURLOPT_FOLLOWLOCATION, true);
-        curl_setopt($ch, CURLOPT_USERAGENT, 'XC_VM-ModuleUpdateChecker');
+        curl_setopt($ch, CURLOPT_USERAGENT, 'Yaxun-ModuleUpdateChecker');
         $body = curl_exec($ch);
         curl_close($ch);
         return is_string($body) ? $body : '';

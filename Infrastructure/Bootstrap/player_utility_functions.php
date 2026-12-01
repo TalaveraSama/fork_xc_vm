@@ -1,10 +1,10 @@
 <?php
 
-use XcVm\Core\Config\DomainResolver;
-use XcVm\Core\Config\SettingsManager;
-use XcVm\Core\Validation\InputValidator;
-use XcVm\Domain\Stream\CategoryService;
-use XcVm\Domain\Stream\StreamSorter;/**
+use Yaxun\Core\Config\DomainResolver;
+use Yaxun\Core\Config\SettingsManager;
+use Yaxun\Core\Validation\InputValidator;
+use Yaxun\Domain\Stream\CategoryService;
+use Yaxun\Domain\Stream\StreamSorter;/**
  * Player Utility Functions
  *
  * Extracted from player/functions.php — only the utility functions,
@@ -17,10 +17,10 @@ use XcVm\Domain\Stream\StreamSorter;/**
  * Shared with includes/admin.php: sortArrayByArray, getSerie,
  * getMovieTMDB, getSeriesTMDB, getSeasonTMDB.
  *
- * @package XC_VM_Infrastructure_Bootstrap
+ * @package Yaxun_Infrastructure_Bootstrap
  * @author  Divarion_D <https://github.com/Divarion-D>
- * @copyright 2025-2026 Vateron Media
- * @link    https://github.com/Vateron-Media/XC_VM
+ * @copyright 2025-2026 Yaxun
+ * @link    https://github.com/TalaveraSama/fork_xc_vm
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 

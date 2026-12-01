@@ -1,6 +1,6 @@
 # Flussonic module
 
-Turns XC_VM into a control panel for one or more **Flussonic Media Server**
+Turns Yaxun into a control panel for one or more **Flussonic Media Server**
 origins: register a server, browse every stream it publishes, and import the
 ones you want as live channels of the panel.
 

@@ -1,11 +1,11 @@
 <?php
 
-namespace XcVm\Domain\Stream;
+namespace Yaxun\Domain\Stream;
 
-use XcVm\Core\Config\SettingsManager;
-use XcVm\Core\Process\ProcessManager;
-use XcVm\Core\Util\GeoIP;
-use XcVm\Domain\Server\ServerRepository;
+use Yaxun\Core\Config\SettingsManager;
+use Yaxun\Core\Process\ProcessManager;
+use Yaxun\Core\Util\GeoIP;
+use Yaxun\Domain\Server\ServerRepository;
 
 /**
  * ConnectionTracker — live streaming connection management.
@@ -15,15 +15,15 @@ use XcVm\Domain\Server\ServerRepository;
  * Provides server load calculation, batch connection queries by user/server/stream,
  * and closed connection activity logging.
  *
- * @package XC_VM_Domain_Stream
+ * @package Yaxun_Domain_Stream
  * @author  Divarion_D <https://github.com/Divarion-D>
- * @copyright 2025-2026 Vateron Media
- * @link    https://github.com/Vateron-Media/XC_VM
+ * @copyright 2025-2026 Yaxun
+ * @link    https://github.com/TalaveraSama/fork_xc_vm
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 
 class ConnectionTracker {
-	use \XcVm\Infrastructure\Database\DatabaseAware;
+	use \Yaxun\Infrastructure\Database\DatabaseAware;
 	/**
 	 * Calculate server/proxy load capacity.
 	 *
@@ -37,7 +37,7 @@ class ConnectionTracker {
 	public static function getCapacity(bool $rProxy = false): array {
 		global $rSettings, $rServers;
 		$db = self::db();
-		$rRedis = \XcVm\Infrastructure\Redis\RedisManager::instance();
+		$rRedis = \Yaxun\Infrastructure\Redis\RedisManager::instance();
 		$rFile = ($rProxy ? 'proxy_capacity' : 'servers_capacity');
 		if ($rSettings['redis_handler'] && $rProxy && $rSettings['split_by'] == 'maxclients') {
 			$rSettings['split_by'] = 'guar_band';
@@ -60,7 +60,7 @@ class ConnectionTracker {
 					$rResults = $rMulti->exec();
 					break;
 				} catch (\RedisException $e) {
-					$rRedis = \XcVm\Infrastructure\Redis\RedisManager::reconnect();
+					$rRedis = \Yaxun\Infrastructure\Redis\RedisManager::reconnect();
 				}
 			}
 			if (!is_array($rResults)) {
@@ -140,7 +140,7 @@ class ConnectionTracker {
 	public static function getConnections(?int $rServerID = null, ?int $rUserID = null, ?int $rStreamID = null): array {
 		global $rSettings;
 		$db = self::db();
-		$rRedis = \XcVm\Infrastructure\Redis\RedisManager::instance();
+		$rRedis = \Yaxun\Infrastructure\Redis\RedisManager::instance();
 		if ($rSettings['redis_handler'] && $rRedis) {
 			if ($rServerID) {
 				$rKeys = $rRedis->zRangeByScore('SERVER#' . $rServerID, '-inf', '+inf');
@@ -261,7 +261,7 @@ class ConnectionTracker {
 	 * @return array|null Updated connection data, or null on exec failure.
 	 */
 	public static function updateConnection(array $rData, array $rChanges = [], ?string $rOption = null): ?array {
-		$rRedis = \XcVm\Infrastructure\Redis\RedisManager::instance();
+		$rRedis = \Yaxun\Infrastructure\Redis\RedisManager::instance();
 		if (!$rRedis) {
 			return null;
 		}
@@ -323,7 +323,7 @@ class ConnectionTracker {
 	 * @return array|false MULTI/EXEC result.
 	 */
 	public static function redisSignal(int $rPID, int $rServerID, int $rRTMP, $rCustomData = null) {
-		$rRedis = \XcVm\Infrastructure\Redis\RedisManager::instance();
+		$rRedis = \Yaxun\Infrastructure\Redis\RedisManager::instance();
 		if (!$rRedis) {
 			return false;
 		}
@@ -343,7 +343,7 @@ class ConnectionTracker {
 	 * @return array Map of userID => connections[] (or count, or keys).
 	 */
 	public static function getUserConnections(array $rUserIDs, bool $rCount = false, bool $rKeysOnly = false): array {
-		$rRedis = \XcVm\Infrastructure\Redis\RedisManager::instance();
+		$rRedis = \Yaxun\Infrastructure\Redis\RedisManager::instance();
 		if (!$rRedis) {
 			return [];
 		}
@@ -390,7 +390,7 @@ class ConnectionTracker {
 	 * @return array Map of serverID => connections[] (or count, or keys).
 	 */
 	public static function getServerConnections(array $rServerIDs, bool $rProxy = false, bool $rCount = false, bool $rKeysOnly = false): array {
-		$rRedis = \XcVm\Infrastructure\Redis\RedisManager::instance();
+		$rRedis = \Yaxun\Infrastructure\Redis\RedisManager::instance();
 		if (!$rRedis) {
 			return [];
 		}
@@ -434,7 +434,7 @@ class ConnectionTracker {
 	 * @return array<int, array> Map of userID => connection data.
 	 */
 	public static function getFirstConnection(array $rUserIDs): array {
-		$rRedis = \XcVm\Infrastructure\Redis\RedisManager::instance();
+		$rRedis = \Yaxun\Infrastructure\Redis\RedisManager::instance();
 		if (!$rRedis) {
 			return [];
 		}
@@ -473,7 +473,7 @@ class ConnectionTracker {
 	 * @return array Map of streamID => connections[] (or count).
 	 */
 	public static function getStreamConnections(array $rStreamIDs, bool $rGroup = true, bool $rCount = false): array {
-		$rRedis = \XcVm\Infrastructure\Redis\RedisManager::instance();
+		$rRedis = \Yaxun\Infrastructure\Redis\RedisManager::instance();
 		if (!$rRedis) {
 			return [];
 		}
@@ -584,7 +584,7 @@ class ConnectionTracker {
 	 * @return array Connections grouped by identity, or [count, unique].
 	 */
 	public static function getRedisConnections(?int $rUserID = null, ?int $rServerID = null, ?int $rStreamID = null, bool $rOpenOnly = false, bool $rCountOnly = false, bool $rGroup = true, bool $rHLSOnly = false): array {
-		$rRedis = \XcVm\Infrastructure\Redis\RedisManager::instance();
+		$rRedis = \Yaxun\Infrastructure\Redis\RedisManager::instance();
 		if (!$rRedis) {
 			return ($rCountOnly ? array(0, 0) : array());
 		}
@@ -643,7 +643,7 @@ class ConnectionTracker {
 	 * @return array|null Deserialized connection data, or null if not found.
 	 */
 	public static function getConnection(string $rUUID): ?array {
-		$rRedis = \XcVm\Infrastructure\Redis\RedisManager::instance();
+		$rRedis = \Yaxun\Infrastructure\Redis\RedisManager::instance();
 		if (!$rRedis) {
 			return null;
 		}
@@ -662,7 +662,7 @@ class ConnectionTracker {
 	 * @return array|false MULTI/EXEC result.
 	 */
 	public static function createConnection(array $rData) {
-		$rRedis = \XcVm\Infrastructure\Redis\RedisManager::instance();
+		$rRedis = \Yaxun\Infrastructure\Redis\RedisManager::instance();
 		if (!$rRedis) {
 			return false;
 		}
@@ -817,7 +817,7 @@ class ConnectionTracker {
 	 * @return array UUID keys or deserialized connection data.
 	 */
 	public static function getLineConnections(int $rUserID, bool $rActive = false, bool $rKeys = false): array {
-		$rRedis = \XcVm\Infrastructure\Redis\RedisManager::instance();
+		$rRedis = \Yaxun\Infrastructure\Redis\RedisManager::instance();
 		if (!$rRedis) {
 			return [];
 		}
@@ -837,7 +837,7 @@ class ConnectionTracker {
 	 * @return array Array of deserialized ended connection data.
 	 */
 	public static function getEnded(): array {
-		$rRedis = \XcVm\Infrastructure\Redis\RedisManager::instance();
+		$rRedis = \Yaxun\Infrastructure\Redis\RedisManager::instance();
 		if (!$rRedis) {
 			return [];
 		}
@@ -889,11 +889,11 @@ class ConnectionTracker {
 		if (!empty($rActivityInfo)) {
 			global $rSettings, $rServers;
 			$db = self::db();
-			if (!$rSettings['redis_handler'] || is_object(\XcVm\Infrastructure\Redis\RedisManager::instance())) {
+			if (!$rSettings['redis_handler'] || is_object(\Yaxun\Infrastructure\Redis\RedisManager::instance())) {
 			} else {
-				\XcVm\Infrastructure\Redis\RedisManager::ensureConnected();
+				\Yaxun\Infrastructure\Redis\RedisManager::ensureConnected();
 			}
-			$rRedisObj = \XcVm\Infrastructure\Redis\RedisManager::instance();
+			$rRedisObj = \Yaxun\Infrastructure\Redis\RedisManager::instance();
 			if (!$rRedisObj && $rSettings['redis_handler']) {
 				return false;
 			}

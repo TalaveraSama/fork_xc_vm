@@ -1,5 +1,5 @@
 #!/usr/bin/python3
-"""Check that a published XC_VM release can actually be installed.
+"""Check that a published Yaxun release can actually be installed.
 
 The release archive is deliberately not self-contained: it carries the panel
 and the shared data, and the distribution-specific runtime (php, nginx,
@@ -259,7 +259,7 @@ def run(args, work):
             "stable channel, so the updater will not offer it")
 
     assets = assets_of(rel)
-    for want in ("XC_VM.zip", "xc_vm.tar.gz", "hashes.md5"):
+    for want in ("Yaxun.zip", "xc_vm.tar.gz", "hashes.md5"):
         if want not in assets:
             bad(f"release {tag} has no {want}")
     if _problems:
@@ -270,14 +270,14 @@ def run(args, work):
     dl = os.path.join(work, "dl")
     os.makedirs(dl)
     sizes = {}
-    for name in ("hashes.md5", "XC_VM.zip", "xc_vm.tar.gz"):
+    for name in ("hashes.md5", "Yaxun.zip", "xc_vm.tar.gz"):
         sizes[name] = fetch(assets[name], os.path.join(dl, name))
         print(f"      downloaded {name} ({human(sizes[name])})")
 
     expected = read_hashes(os.path.join(dl, "hashes.md5"))
     if not expected:
         bad("hashes.md5 is empty or unparseable")
-    for name in ("XC_VM.zip", "xc_vm.tar.gz"):
+    for name in ("Yaxun.zip", "xc_vm.tar.gz"):
         if name not in expected:
             bad(f"hashes.md5 does not cover {name}")
             continue
@@ -288,14 +288,14 @@ def run(args, work):
             bad(f"{name} md5 mismatch: published {expected[name]}, downloaded {got}")
 
     # ---- 2. what the user actually unzips ------------------------------
-    print("\n-- XC_VM.zip --")
-    with zipfile.ZipFile(os.path.join(dl, "XC_VM.zip")) as z:
+    print("\n-- Yaxun.zip --")
+    with zipfile.ZipFile(os.path.join(dl, "Yaxun.zip")) as z:
         names = z.namelist()
         for want in ("install", "xc_vm.tar.gz"):
             if want in names:
                 ok(f"zip contains {want}")
             else:
-                bad(f"zip has no top-level {want} — 'unzip XC_VM.zip && sudo python3 install' "
+                bad(f"zip has no top-level {want} — 'unzip Yaxun.zip && sudo python3 install' "
                     f"would fail (found: {', '.join(names[:6])})")
         if "install" in names:
             z.extract("install", dl)
@@ -311,7 +311,7 @@ def run(args, work):
             if inner == outer:
                 ok("the tarball inside the zip is the published one")
             else:
-                bad("the tarball inside XC_VM.zip differs from the published "
+                bad("the tarball inside Yaxun.zip differs from the published "
                     "xc_vm.tar.gz — two different trees are being shipped under one release")
 
     # ---- 3. the deploy tree --------------------------------------------

@@ -1,14 +1,14 @@
 <?php
 
-namespace XcVm\Module\Watch;
+namespace Yaxun\Module\Watch;
 
-use XcVm\Core\Auth\Authorization;
-use XcVm\Core\Http\RequestManager;
-use XcVm\Core\Util\AdminHelpers;
-use XcVm\Public\Controllers\Admin\TableController;
-use XcVm\Domain\Bouquet\BouquetService;
-use XcVm\Domain\Stream\StreamRepository;
-use XcVm\Infrastructure\Database\DatabaseFactory;
+use Yaxun\Core\Auth\Authorization;
+use Yaxun\Core\Http\RequestManager;
+use Yaxun\Core\Util\AdminHelpers;
+use Yaxun\Public\Controllers\Admin\TableController;
+use Yaxun\Domain\Bouquet\BouquetService;
+use Yaxun\Domain\Stream\StreamRepository;
+use Yaxun\Infrastructure\Database\DatabaseFactory;
 
 /**
  * Watch Module Controller
@@ -23,10 +23,10 @@ use XcVm\Infrastructure\Database\DatabaseFactory;
  * @see WatchService
  * @see WatchModule
  *
- * @package XC_VM_Module_Watch
+ * @package Yaxun_Module_Watch
  * @author  Divarion_D <https://github.com/Divarion-D>
- * @copyright 2025-2026 Vateron Media
- * @link    https://github.com/Vateron-Media/XC_VM
+ * @copyright 2025-2026 Yaxun
+ * @link    https://github.com/TalaveraSama/fork_xc_vm
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 

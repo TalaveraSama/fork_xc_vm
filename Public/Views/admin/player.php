@@ -1,11 +1,11 @@
 <?php
 
-use XcVm\Core\Auth\PageAuthorization;
-use XcVm\Core\Config\SettingsManager;
-use XcVm\Core\Http\RequestManager;
-use XcVm\Core\Util\AdminHelpers;
-use XcVm\Core\Util\Encryption;
-use XcVm\Core\Util\NetworkUtils;
+use Yaxun\Core\Auth\PageAuthorization;
+use Yaxun\Core\Config\SettingsManager;
+use Yaxun\Core\Http\RequestManager;
+use Yaxun\Core\Util\AdminHelpers;
+use Yaxun\Core\Util\Encryption;
+use Yaxun\Core\Util\NetworkUtils;
 
 include 'session.php';
 include 'functions.php';

@@ -9,7 +9,7 @@
  *
  *     php -S 0.0.0.0:8080 Modules/flussonic_1f4a9/dev/index.php
  *
- * @package XC_VM_Module_Flussonic_Dev
+ * @package Yaxun_Module_Flussonic_Dev
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 
@@ -55,9 +55,9 @@ define('PAGE_NAME', $rPage);
 
 require __DIR__ . '/bootstrap.php';
 
-use XcVm\Core\Http\Router;
-use XcVm\Module\Flussonic\FlussonicController;
-use XcVm\Module\Flussonic\FlussonicModule;
+use Yaxun\Core\Http\Router;
+use Yaxun\Module\Flussonic\FlussonicController;
+use Yaxun\Module\Flussonic\FlussonicModule;
 
 $rModule = new FlussonicModule();
 $rRouter = new Router();

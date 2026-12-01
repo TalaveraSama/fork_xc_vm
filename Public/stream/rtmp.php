@@ -1,25 +1,25 @@
 <?php
 
-use XcVm\Core\Auth\BruteforceGuard;
-use XcVm\Core\GeoIP\GeoIPService;
-use XcVm\Core\Logging\DatabaseLogger;
-use XcVm\Core\Process\ProcessManager;
-use XcVm\Core\Util\Encryption;
-use XcVm\Domain\Security\BlocklistService;
-use XcVm\Domain\Stream\ConnectionTracker;
-use XcVm\Domain\User\UserRepository;
-use XcVm\Infrastructure\Redis\RedisManager;
-use XcVm\Streaming\Auth\StreamAuth;
-use XcVm\Streaming\Delivery\StreamRedirector;
-use XcVm\Streaming\Protection\ConnectionLimiter;
+use Yaxun\Core\Auth\BruteforceGuard;
+use Yaxun\Core\GeoIP\GeoIPService;
+use Yaxun\Core\Logging\DatabaseLogger;
+use Yaxun\Core\Process\ProcessManager;
+use Yaxun\Core\Util\Encryption;
+use Yaxun\Domain\Security\BlocklistService;
+use Yaxun\Domain\Stream\ConnectionTracker;
+use Yaxun\Domain\User\UserRepository;
+use Yaxun\Infrastructure\Redis\RedisManager;
+use Yaxun\Streaming\Auth\StreamAuth;
+use Yaxun\Streaming\Delivery\StreamRedirector;
+use Yaxun\Streaming\Protection\ConnectionLimiter;
 
 /**
  * RTMP stream handler
  *
- * @package XC_VM_Web_Stream
+ * @package Yaxun_Web_Stream
  * @author  Divarion_D <https://github.com/Divarion-D>
- * @copyright 2025-2026 Vateron Media
- * @link    https://github.com/Vateron-Media/XC_VM
+ * @copyright 2025-2026 Yaxun
+ * @link    https://github.com/TalaveraSama/fork_xc_vm
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 
@@ -41,8 +41,8 @@ if (!($_GET['addr'] == '127.0.0.1' && $_GET['call'] == 'publish')) {
 	$rRestreamDetect = false;
 
 	foreach (getallheaders() as $rKey => $rValue) {
-		if (strtoupper($rKey) != 'X-XC_VM-DETECT') {
-		} else {
+		$rUpperKey = strtoupper($rKey);
+		if ($rUpperKey === 'X-YAXUN-DETECT' || $rUpperKey === 'X-XC_VM-DETECT') {
 			$rRestreamDetect = true;
 		}
 	}

@@ -1,18 +1,18 @@
 <?php
 
-namespace XcVm\Public\Controllers\Admin;
+namespace Yaxun\Public\Controllers\Admin;
 
-use XcVm\Core\Config\SettingsManager;
-use XcVm\Core\Container\ServiceContainer;
-use XcVm\Core\Module\ModuleManager;
-use XcVm\Core\Module\ModuleUpdateChecker;
+use Yaxun\Core\Config\SettingsManager;
+use Yaxun\Core\Container\ServiceContainer;
+use Yaxun\Core\Module\ModuleManager;
+use Yaxun\Core\Module\ModuleUpdateChecker;
 
 /**
  * ModulesController — admin module management page.
  *
  * @renders Views/admin/modules.php
  *
- * @package XC_VM_Public_Controllers_Admin
+ * @package Yaxun_Public_Controllers_Admin
  */
 class ModulesController extends BaseAdminController {
     public function index() {

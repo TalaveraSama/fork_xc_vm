@@ -1,18 +1,18 @@
 <?php
 
-use XcVm\Core\Config\ConfigReader;
-use XcVm\Core\Init\LegacyInitializer;
-use XcVm\Core\Util\Encryption;
-use XcVm\Streaming\AsyncFileOperations;
-use XcVm\Streaming\Delivery\SignalSender;
+use Yaxun\Core\Config\ConfigReader;
+use Yaxun\Core\Init\LegacyInitializer;
+use Yaxun\Core\Util\Encryption;
+use Yaxun\Streaming\AsyncFileOperations;
+use Yaxun\Streaming\Delivery\SignalSender;
 
 /**
  * HLS segment delivery endpoint
  *
- * @package XC_VM_Web_Stream
+ * @package Yaxun_Web_Stream
  * @author  Divarion_D <https://github.com/Divarion-D>
- * @copyright 2025-2026 Vateron Media
- * @link    https://github.com/Vateron-Media/XC_VM
+ * @copyright 2025-2026 Yaxun
+ * @link    https://github.com/TalaveraSama/fork_xc_vm
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 

@@ -1,12 +1,12 @@
 <?php
 
-namespace XcVm\Cli\CronJobs;
+namespace Yaxun\Cli\CronJobs;
 
-use XcVm\Cli\CommandInterface;
-use XcVm\Cli\CronTrait;
-use XcVm\Core\Config\SettingsManager;
-use XcVm\Core\Container\ServiceContainer;
-use XcVm\Core\Module\ModuleManager;
+use Yaxun\Cli\CommandInterface;
+use Yaxun\Cli\CronTrait;
+use Yaxun\Core\Config\SettingsManager;
+use Yaxun\Core\Container\ServiceContainer;
+use Yaxun\Core\Module\ModuleManager;
 
 require_once __DIR__ . '/../CronTrait.php';
 
@@ -23,7 +23,7 @@ require_once __DIR__ . '/../CronTrait.php';
  * Modules with NO .lic are unlicensed-encoded and skipped (no SaaS call), so on
  * setups where platform licensing is off this cron is a cheap no-op.
  *
- * @package XC_VM_CLI
+ * @package Yaxun_CLI
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 class ModuleLicensesCronJob implements CommandInterface {
@@ -41,7 +41,7 @@ class ModuleLicensesCronJob implements CommandInterface {
         $this->setProcessTitle('xc_vm: module licenses');
 
         // Licensing only applies when the ionCube loader + extension are present.
-        if (!function_exists('ioncube_server_data') || !class_exists('XC_VM')) {
+        if (!function_exists('ioncube_server_data') || !\Yaxun\Core\Runtime\NativeRuntime::isAvailable()) {
             echo "ionCube loader/extension not present — nothing to do.\n";
             return 0;
         }

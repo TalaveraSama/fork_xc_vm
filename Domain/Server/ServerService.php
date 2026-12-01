@@ -1,26 +1,26 @@
 <?php
 
-namespace XcVm\Domain\Server;
+namespace Yaxun\Domain\Server;
 
-use XcVm\Cli\CronJobs\RootSignalsCronJob;
-use XcVm\Core\Auth\Authorization;
-use XcVm\Core\Backup\BackupService;
-use XcVm\Core\Database\QueryHelper;
-use XcVm\Core\Http\ApiClient;
-use XcVm\Core\Util\AdminHelpers;
+use Yaxun\Cli\CronJobs\RootSignalsCronJob;
+use Yaxun\Core\Auth\Authorization;
+use Yaxun\Core\Backup\BackupService;
+use Yaxun\Core\Database\QueryHelper;
+use Yaxun\Core\Http\ApiClient;
+use Yaxun\Core\Util\AdminHelpers;
 
 /**
  * ServerService — server service
  *
- * @package XC_VM_Domain_Server
+ * @package Yaxun_Domain_Server
  * @author  Divarion_D <https://github.com/Divarion-D>
- * @copyright 2025-2026 Vateron Media
- * @link    https://github.com/Vateron-Media/XC_VM
+ * @copyright 2025-2026 Yaxun
+ * @link    https://github.com/TalaveraSama/fork_xc_vm
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 
 class ServerService {
-	use \XcVm\Infrastructure\Database\DatabaseAware;
+	use \Yaxun\Infrastructure\Database\DatabaseAware;
 	/**
 	 * Create or update a server from admin form data.
 	 *

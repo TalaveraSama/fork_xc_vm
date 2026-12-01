@@ -5,9 +5,9 @@
 				<div class="page-title-box">
 					<div class="page-title-right">
 						<?php 
-use XcVm\Core\Config\SettingsManager;
-use XcVm\Core\Util\AdminHelpers;
-use XcVm\Domain\User\GroupService;
+use Yaxun\Core\Config\SettingsManager;
+use Yaxun\Core\Util\AdminHelpers;
+use Yaxun\Domain\User\GroupService;
 
 include 'topbar.php'; ?>
 					</div>

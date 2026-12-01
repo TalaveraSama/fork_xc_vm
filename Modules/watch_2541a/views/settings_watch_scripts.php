@@ -1,10 +1,16 @@
-<script>
+<script id="scripts">
     (function() {
         var $ = window.jQuery;
         if (!$) {
             return;
         }
-        var toast = window.xcToast || function() {};
+        var toast = function(msg, type) {
+            if (window.xcToast) {
+                window.xcToast(msg, type);
+            } else if ($.toast) {
+                $.toast({ text: String(msg || ''), icon: (type === 'error' ? 'error' : (type || 'success')) });
+            }
+        };
 
         $(function() {
             // Numeric-only filter for the tuning inputs.
@@ -82,3 +88,5 @@
         });
     })();
 </script>
+</body>
+</html>

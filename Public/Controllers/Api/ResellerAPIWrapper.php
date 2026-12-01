@@ -1,16 +1,16 @@
 <?php
 
-namespace XcVm\Public\Controllers\Api;
+namespace Yaxun\Public\Controllers\Api;
 
-use XcVm\Core\Auth\Authorization;
-use XcVm\Domain\Device\EnigmaService;
-use XcVm\Domain\Device\MagService;
-use XcVm\Domain\Line\LineService;
-use XcVm\Domain\Line\PackageService;
-use XcVm\Domain\Server\ServerRepository;
-use XcVm\Domain\User\ResellerAPI;
-use XcVm\Domain\User\UserRepository;
-use XcVm\Domain\User\UserService;
+use Yaxun\Core\Auth\Authorization;
+use Yaxun\Domain\Device\EnigmaService;
+use Yaxun\Domain\Device\MagService;
+use Yaxun\Domain\Line\LineService;
+use Yaxun\Domain\Line\PackageService;
+use Yaxun\Domain\Server\ServerRepository;
+use Yaxun\Domain\User\ResellerAPI;
+use Yaxun\Domain\User\UserRepository;
+use Yaxun\Domain\User\UserService;
 
 class ResellerAPIWrapper {
     public static $db = null;

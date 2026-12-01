@@ -1,8 +1,8 @@
 <?php
 
-use XcVm\Core\Auth\Authorization;
-use XcVm\Core\Config\SettingsManager;
-use XcVm\Domain\User\TicketRepository;
+use Yaxun\Core\Auth\Authorization;
+use Yaxun\Core\Config\SettingsManager;
+use Yaxun\Domain\User\TicketRepository;
 
 echo '<div class="wrapper"';
 

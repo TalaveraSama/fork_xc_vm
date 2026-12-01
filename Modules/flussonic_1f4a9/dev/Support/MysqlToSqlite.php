@@ -1,6 +1,6 @@
 <?php
 
-namespace XcVm\Module\Flussonic\Dev\Support;
+namespace Yaxun\Module\Flussonic\Dev\Support;
 
 /**
  * MysqlToSqlite — best-effort dialect shim for the dev sandbox.
@@ -17,7 +17,7 @@ namespace XcVm\Module\Flussonic\Dev\Support;
  * This exists only to make the preview runnable. Production always talks to
  * MySQL through the panel's own DatabaseHandler.
  *
- * @package XC_VM_Module_Flussonic_Dev
+ * @package Yaxun_Module_Flussonic_Dev
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 class MysqlToSqlite {

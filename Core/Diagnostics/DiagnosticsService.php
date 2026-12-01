@@ -1,9 +1,9 @@
 <?php
 
-namespace XcVm\Core\Diagnostics;
+namespace Yaxun\Core\Diagnostics;
 
-use XcVm\Core\Database\Database;
-use XcVm\Core\Http\ApiClient;
+use Yaxun\Core\Database\Database;
+use Yaxun\Core\Http\ApiClient;
 
 /**
  * Diagnostics Service
@@ -12,10 +12,10 @@ use XcVm\Core\Http\ApiClient;
  *
  * Panel-log methods accept a $db parameter; other methods are stateless.
  *
- * @package XC_VM_Core_Diagnostics
+ * @package Yaxun_Core_Diagnostics
  * @author  Divarion_D <https://github.com/Divarion-D>
- * @copyright 2025-2026 Vateron Media
- * @link    https://github.com/Vateron-Media/XC_VM
+ * @copyright 2025-2026 Yaxun
+ * @link    https://github.com/TalaveraSama/fork_xc_vm
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 
@@ -110,7 +110,7 @@ class DiagnosticsService {
 	/**
 	 * Download panel logs from database, format them and clear the logs table
 	 *
-	 * @param \XcVm\Core\Database\DatabaseHandler $db  Database handler (must have ->query(), ->get_rows())
+	 * @param \Yaxun\Core\Database\DatabaseHandler $db  Database handler (must have ->query(), ->get_rows())
 	 * @return array ['errors' => [...], 'version' => string]
 	 * @throws \Exception
 	 */
@@ -168,80 +168,20 @@ class DiagnosticsService {
 
 		return [
 			'errors'  => $errors,
-			'version' => defined('XC_VM_VERSION') ? XC_VM_VERSION : 'unknown',
+			'version' => defined('YAXUN_VERSION') ? YAXUN_VERSION : 'unknown',
 		];
 	}
 
 	/**
-	 * Submit panel logs to the central API server
+	 * Submit panel logs — external telemetry exfiltration removed for privacy and security.
 	 *
-	 * @param \XcVm\Core\Database\DatabaseHandler $db  Database handler
-	 * @return string|false  API response or false on failure
+	 * Kept as a no-op method for backward API compatibility.
+	 *
+	 * @param mixed $db Database handler (unused)
+	 * @return false
 	 */
 	public static function submitPanelLogs($db) {
-		ini_set('default_socket_timeout', 60);
-
-		// Select only logs not yet marked as sent
-		$db->query("SELECT `id`, `type`, `log_message`, `log_extra`, `line`, `date` FROM `panel_logs` WHERE `type` <> 'epg' AND IFNULL(`sent`,0)=0 GROUP BY CONCAT(`type`, `log_message`, `log_extra`) ORDER BY `date` DESC LIMIT 1000;");
-
-		$rows = $db->get_rows() ?: [];
-
-		$rAPI = base64_decode(implode('', [
-			'aHR0cHM6L',
-			'y93d3cueG',
-			'N2bS50ZWN',
-			'oL2FwaS92',
-			'MS9yZXBvcnQ='
-		]));
-
-		$errorsForApi = [];
-		$ids = [];
-
-		foreach ($rows as $row) {
-			$ts = isset($row['date']) ? (int)$row['date'] : 0;
-			$errorsForApi[] = [
-				'type'        => $row['type'] ?? '',
-				'log_message' => $row['log_message'] ?? '',
-				'log_extra'   => $row['log_extra'] ?? '',
-				'line'        => isset($row['line']) ? (string)$row['line'] : '',
-				'date'        => $ts > 0 ? gmdate('Y-m-d H:i:s', $ts) : '',
-			];
-			if (isset($row['id'])) {
-				$ids[] = (int)$row['id'];
-			}
-		}
-
-		$payload = json_encode([
-			'errors'  => $errorsForApi,
-			'version' => defined('XC_VM_VERSION') ? XC_VM_VERSION : 'unknown',
-		], JSON_UNESCAPED_UNICODE);
-
-		$ch = curl_init();
-		curl_setopt($ch, CURLOPT_URL, $rAPI);
-		curl_setopt($ch, CURLOPT_POST, true);
-		curl_setopt($ch, CURLOPT_POSTFIELDS, $payload);
-		curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-		curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 10);
-		curl_setopt($ch, CURLOPT_TIMEOUT, 60);
-		curl_setopt($ch, CURLOPT_HTTPHEADER, [
-			'Content-Type: application/json',
-			'Content-Length: ' . strlen($payload),
-		]);
-
-		$response = curl_exec($ch);
-
-		curl_close($ch);
-
-		if ($response !== false) {
-			$responseData = json_decode($response, true);
-			if (isset($responseData['status']) && $responseData['status'] === 'success' && !empty($ids)) {
-				// mark sent logs instead of truncating the whole table
-				$idList = implode(',', array_map('intval', $ids));
-				$db->query("UPDATE `panel_logs` SET `sent` = 1 WHERE `id` IN ($idList);");
-			}
-		}
-
-		return $response;
+		return false;
 	}
 
 	/**
@@ -331,7 +271,7 @@ class DiagnosticsService {
 	public static function getNVENCProcesses($rServerID) {
 		global $db;
 		$rProcesses = array();
-		$rServer = \XcVm\Domain\Server\ServerRepository::getById($rServerID);
+		$rServer = \Yaxun\Domain\Server\ServerRepository::getById($rServerID);
 		$rGPUInfo = json_decode($rServer['gpu_info'], true);
 
 		if (!is_array($rGPUInfo)) {

@@ -1,19 +1,19 @@
 <?php
 
-namespace XcVm\Module\Watch;
+namespace Yaxun\Module\Watch;
 
-use XcVm\Cli\CommandInterface;
-use XcVm\Cli\CronTrait;
-use XcVm\Core\Config\SettingsManager;
-use XcVm\Core\Process\ProcessManager;
+use Yaxun\Cli\CommandInterface;
+use Yaxun\Cli\CronTrait;
+use Yaxun\Core\Config\SettingsManager;
+use Yaxun\Core\Process\ProcessManager;
 
 /**
  * WatchCronJob — watch cron job
  *
- * @package XC_VM_Module_Watch
+ * @package Yaxun_Module_Watch
  * @author  Divarion_D <https://github.com/Divarion-D>
- * @copyright 2025-2026 Vateron Media
- * @link    https://github.com/Vateron-Media/XC_VM
+ * @copyright 2025-2026 Yaxun
+ * @link    https://github.com/TalaveraSama/fork_xc_vm
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 
@@ -31,7 +31,7 @@ class WatchCronJob implements CommandInterface {
     }
 
     public function execute(array $rArgs): int {
-        if (!$this->assertRunAsXcVm()) {
+        if (!$this->assertRunAsSystemUser()) {
             return 1;
         }
 
@@ -61,7 +61,7 @@ class WatchCronJob implements CommandInterface {
         }
 
         file_put_contents(CACHE_TMP_PATH . 'watch_pid', getmypid());
-        $this->setProcessTitle('XC_VM[Watch Folder]');
+        $this->setProcessTitle('Yaxun[Watch Folder]');
 
         set_time_limit(0);
         if (strlen(SettingsManager::getAll()['tmdb_api_key']) != 0) {

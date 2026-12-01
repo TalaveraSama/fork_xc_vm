@@ -1,36 +1,36 @@
 <?php
 
-namespace XcVm\Public\Controllers\Api;
+namespace Yaxun\Public\Controllers\Api;
 
-use XcVm\Core\Auth\AuthRepository;
-use XcVm\Core\Auth\AuthService;
-use XcVm\Core\Config\SettingsManager;
-use XcVm\Core\Http\ApiClient;
-use XcVm\Domain\Bouquet\BouquetService;
-use XcVm\Domain\Device\EnigmaService;
-use XcVm\Domain\Device\MagService;
-use XcVm\Domain\Epg\EpgService;
-use XcVm\Domain\Line\LineService;
-use XcVm\Domain\Line\PackageService;
-use XcVm\Domain\Security\BlocklistService;
-use XcVm\Domain\Server\ServerRepository;
-use XcVm\Domain\Server\ServerService;
-use XcVm\Domain\Server\SettingsService;
-use XcVm\Domain\Stream\CategoryService;
-use XcVm\Domain\Stream\ChannelService;
-use XcVm\Domain\Stream\ProfileService;
-use XcVm\Domain\Stream\ProviderService;
-use XcVm\Domain\Stream\RadioService;
-use XcVm\Domain\Stream\StreamConfigRepository;
-use XcVm\Domain\Stream\StreamRepository;
-use XcVm\Domain\Stream\StreamService;
-use XcVm\Domain\User\GroupService;
-use XcVm\Domain\User\UserRepository;
-use XcVm\Domain\User\UserService;
-use XcVm\Domain\Vod\EpisodeService;
-use XcVm\Domain\Vod\MovieService;
-use XcVm\Domain\Vod\SeriesService;
-use XcVm\Module\Watch\WatchService;
+use Yaxun\Core\Auth\AuthRepository;
+use Yaxun\Core\Auth\AuthService;
+use Yaxun\Core\Config\SettingsManager;
+use Yaxun\Core\Http\ApiClient;
+use Yaxun\Domain\Bouquet\BouquetService;
+use Yaxun\Domain\Device\EnigmaService;
+use Yaxun\Domain\Device\MagService;
+use Yaxun\Domain\Epg\EpgService;
+use Yaxun\Domain\Line\LineService;
+use Yaxun\Domain\Line\PackageService;
+use Yaxun\Domain\Security\BlocklistService;
+use Yaxun\Domain\Server\ServerRepository;
+use Yaxun\Domain\Server\ServerService;
+use Yaxun\Domain\Server\SettingsService;
+use Yaxun\Domain\Stream\CategoryService;
+use Yaxun\Domain\Stream\ChannelService;
+use Yaxun\Domain\Stream\ProfileService;
+use Yaxun\Domain\Stream\ProviderService;
+use Yaxun\Domain\Stream\RadioService;
+use Yaxun\Domain\Stream\StreamConfigRepository;
+use Yaxun\Domain\Stream\StreamRepository;
+use Yaxun\Domain\Stream\StreamService;
+use Yaxun\Domain\User\GroupService;
+use Yaxun\Domain\User\UserRepository;
+use Yaxun\Domain\User\UserService;
+use Yaxun\Domain\Vod\EpisodeService;
+use Yaxun\Domain\Vod\MovieService;
+use Yaxun\Domain\Vod\SeriesService;
+use Yaxun\Module\Watch\WatchService;
 
 class AdminAPIWrapper {
     public static $db = null;
@@ -1470,8 +1470,14 @@ class AdminAPIWrapper {
         return array('status' => 'STATUS_SUCCESS');
     }
     public static function runQuery($rQuery) {
+        if (!defined('DB_ACCESS_ENABLED') || DB_ACCESS_ENABLED !== true) {
+            return array(
+                'status' => 'STATUS_NO_PERMISSIONS',
+                'error'  => 'Direct SQL execution via API is disabled (DB_ACCESS_ENABLED=false).',
+            );
+        }
         global $db;
-        if (!$db->query($rQuery)) {
+        if (!is_string($rQuery) || trim($rQuery) === '' || !$db->query($rQuery)) {
             return array('status' => 'STATUS_FAILURE');
         }
         return array('status' => 'STATUS_SUCCESS', 'data' => $db->get_rows(), 'insert_id' => $db->last_insert_id());
