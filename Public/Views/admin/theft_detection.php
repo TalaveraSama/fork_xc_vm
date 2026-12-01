@@ -1,7 +1,7 @@
 <?php
 
-use XcVm\Core\Auth\Authorization;
-use XcVm\Core\Config\SettingsManager;
+use Yaxun\Core\Auth\Authorization;
+use Yaxun\Core\Config\SettingsManager;
 
 echo '<div class="wrapper boxed-layout-ext"';
 

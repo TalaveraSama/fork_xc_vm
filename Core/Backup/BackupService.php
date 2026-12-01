@@ -1,10 +1,11 @@
 <?php
 
-namespace XcVm\Core\Backup;
+namespace Yaxun\Core\Backup;
 
-use XcVm\Core\Config\SettingsManager;
-use XcVm\Core\Database\Database;
-use XcVm\Core\Storage\DropboxClient;
+use Yaxun\Core\Config\SettingsManager;
+use Yaxun\Core\Database\Database;
+use Yaxun\Core\Runtime\NativeRuntime;
+use Yaxun\Core\Storage\DropboxClient;
 
 /**
  * Backup & Database Privileges Service
@@ -12,10 +13,10 @@ use XcVm\Core\Storage\DropboxClient;
  * All methods accept explicit dependencies (config array, db object)
  * instead of reading CoreUtilities static properties.
  *
- * @package XC_VM_Core_Backup
+ * @package Yaxun_Core_Backup
  * @author  Divarion_D <https://github.com/Divarion-D>
  * @copyright 2025-2026 Vateron Media
- * @link    https://github.com/Vateron-Media/XC_VM
+ * @link    https://github.com/TalaveraSama/fork_xc_vm
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 
@@ -36,7 +37,7 @@ class BackupService {
 	 * @param string $filename Output SQL file path
 	 */
 	public static function create($filename) {
-		\XC_VM::db_dump($filename, self::$ignoreTables);
+		NativeRuntime::dbDump($filename, self::$ignoreTables);
 	}
 
 	/**
@@ -47,10 +48,10 @@ class BackupService {
 	 * @return bool Whether the import succeeded
 	 */
 	public static function restore($filename) {
-		if (!\XC_VM::db_restore($filename)) {
+		if (!NativeRuntime::dbRestore($filename)) {
 			return false;
 		}
-		\XC_VM::db_dump($filename, self::$ignoreTables);
+		NativeRuntime::dbDump($filename, self::$ignoreTables);
 		return true;
 	}
 
@@ -60,7 +61,7 @@ class BackupService {
 	 * @param string $host Remote host IP
 	 */
 	public static function grantPrivileges($host) {
-		\XC_VM::db_grant($host);
+		NativeRuntime::dbGrant($host);
 	}
 
 	/**
@@ -69,7 +70,7 @@ class BackupService {
 	 * @param string $host Remote host IP
 	 */
 	public static function revokePrivileges($host) {
-		\XC_VM::db_revoke($host);
+		NativeRuntime::dbRevoke($host);
 	}
 
 	/**

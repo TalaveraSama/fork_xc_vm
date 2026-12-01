@@ -1,8 +1,8 @@
 <?php
 
-namespace XcVm\Public\Controllers\Admin;
+namespace Yaxun\Public\Controllers\Admin;
 
-use XcVm\Domain\Branding\BrandingService;
+use Yaxun\Domain\Branding\BrandingService;
 
 /**
  * BrandingController — personalizacion del panel (logo, video del login, textos
@@ -15,7 +15,7 @@ use XcVm\Domain\Branding\BrandingService;
  *
  * @renders Views/admin/branding.php
  *
- * @package XC_VM_Public_Controllers_Admin
+ * @package Yaxun_Public_Controllers_Admin
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 class BrandingController extends BaseAdminController {

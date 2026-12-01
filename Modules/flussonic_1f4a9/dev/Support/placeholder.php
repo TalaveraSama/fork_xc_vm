@@ -7,7 +7,7 @@
  * that leaves the module lands on this page instead of a 404. It still renders
  * through the real admin layout, which keeps the navbar usable.
  *
- * @package XC_VM_Module_Flussonic_Dev
+ * @package Yaxun_Module_Flussonic_Dev
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 

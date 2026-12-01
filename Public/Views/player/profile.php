@@ -26,7 +26,7 @@
 								<a class="nav-link active" data-toggle="tab" href="#tab-profile" role="tab" aria-controls="tab-profile" aria-selected="true">Profile</a>
 							</li>
 							<?php 
-use XcVm\Core\Config\SettingsManager;
+use Yaxun\Core\Config\SettingsManager;
 
 if (SettingsManager::getAll()['player_allow_bouquet']): ?>
 							<li class="nav-item">
@@ -177,10 +177,10 @@ if (SettingsManager::getAll()['player_allow_bouquet']): ?>
 			</div>
 			<?php endif; ?>
 		</div>
-		<?php if (\XcVm\Domain\Branding\BrandingService::supportVisibleFor('user')) : ?>
+		<?php if (\Yaxun\Domain\Branding\BrandingService::supportVisibleFor('user')) : ?>
 		<div class="row" style="margin-top: 24px;">
 			<div class="col-12">
-				<?= \XcVm\Domain\Branding\BrandingService::renderSupportCard($language ?? null) ?>
+				<?= \Yaxun\Domain\Branding\BrandingService::renderSupportCard($language ?? null) ?>
 			</div>
 		</div>
 		<?php endif; ?>

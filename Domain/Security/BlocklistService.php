@@ -1,24 +1,24 @@
 <?php
 
-namespace XcVm\Domain\Security;
+namespace Yaxun\Domain\Security;
 
-use XcVm\Core\Auth\Authorization;
-use XcVm\Core\Cache\FileCache;
-use XcVm\Core\Database\QueryHelper;
-use XcVm\Core\Util\AdminHelpers;
+use Yaxun\Core\Auth\Authorization;
+use Yaxun\Core\Cache\FileCache;
+use Yaxun\Core\Database\QueryHelper;
+use Yaxun\Core\Util\AdminHelpers;
 
 /**
  * BlocklistService — blocklist service
  *
- * @package XC_VM_Domain_Security
+ * @package Yaxun_Domain_Security
  * @author  Divarion_D <https://github.com/Divarion-D>
  * @copyright 2025-2026 Vateron Media
- * @link    https://github.com/Vateron-Media/XC_VM
+ * @link    https://github.com/TalaveraSama/fork_xc_vm
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 
 class BlocklistService {
-	use \XcVm\Infrastructure\Database\DatabaseAware;
+	use \Yaxun\Infrastructure\Database\DatabaseAware;
 	/**
 	 * Add an IP (or CIDR) to the blocklist.
 	 *

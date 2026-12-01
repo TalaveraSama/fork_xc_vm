@@ -17,7 +17,7 @@
 	</div>
 </section>
 <?php 
-use XcVm\Domain\Stream\CategoryService;
+use Yaxun\Domain\Stream\CategoryService;
 
 if (!$rSearchBy): ?>
 <div class="filter">

@@ -1,6 +1,6 @@
 <?php
 
-namespace XcVm\Core\Util;
+namespace Yaxun\Core\Util;
 
 /**
  * GeoIP Utilities
@@ -15,10 +15,10 @@ namespace XcVm\Core\Util;
  *   - CONS_TMP_PATH constant — path for file cache
  *   - MaxMind\Db\Reader class (Composer package maxmind-db/reader, pure PHP — no maxminddb extension required)
  *
- * @package XC_VM_Core_Util
+ * @package Yaxun_Core_Util
  * @author  Divarion_D <https://github.com/Divarion-D>
  * @copyright 2025-2026 Vateron Media
- * @link    https://github.com/Vateron-Media/XC_VM
+ * @link    https://github.com/TalaveraSama/fork_xc_vm
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 

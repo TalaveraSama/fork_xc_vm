@@ -1,6 +1,6 @@
 <?php
 
-namespace XcVm\Core\Module;
+namespace Yaxun\Core\Module;
 
 /**
  * MigratableInterface — module upgrade migrations contract.
@@ -16,15 +16,15 @@ namespace XcVm\Core\Module;
  * Example:
  *   public function getMigrations(): array {
  *       return [
- *           '1.1.0' => function (\XcVm\Core\Container\ServiceContainer $c) { $c->get('db')->execute('ALTER TABLE ...'); },
- *           '2.0.0' => function (\XcVm\Core\Container\ServiceContainer $c) { $c->get('db')->execute('CREATE TABLE ...'); },
+ *           '1.1.0' => function (\Yaxun\Core\Container\ServiceContainer $c) { $c->get('db')->execute('ALTER TABLE ...'); },
+ *           '2.0.0' => function (\Yaxun\Core\Container\ServiceContainer $c) { $c->get('db')->execute('CREATE TABLE ...'); },
  *       ];
  *   }
  *
- * @package XC_VM_Core_Module
+ * @package Yaxun_Core_Module
  * @author  Divarion_D <https://github.com/Divarion-D>
  * @copyright 2025-2026 Vateron Media
- * @link    https://github.com/Vateron-Media/XC_VM
+ * @link    https://github.com/TalaveraSama/fork_xc_vm
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 interface MigratableInterface {
@@ -33,9 +33,9 @@ interface MigratableInterface {
      *
      * Keys are semver strings (e.g. "1.1.0"). Values are callables
      * that perform the schema or data change for that version step.
-     * Each callable receives the \XcVm\Core\Container\ServiceContainer — use it to access db, settings, etc.
+     * Each callable receives the \Yaxun\Core\Container\ServiceContainer — use it to access db, settings, etc.
      *
-     * @return array<string, callable(\XcVm\Core\Container\ServiceContainer): void>
+     * @return array<string, callable(\Yaxun\Core\Container\ServiceContainer): void>
      */
     public function getMigrations(): array;
 }

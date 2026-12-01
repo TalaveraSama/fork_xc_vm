@@ -1,11 +1,11 @@
 <?php
 
-namespace XcVm\Cli\CronJobs;
+namespace Yaxun\Cli\CronJobs;
 
-use XcVm\Cli\CommandInterface;
-use XcVm\Core\Container\ServiceContainer;
-use XcVm\Core\Module\ModuleManager;
-use XcVm\Core\Module\ModuleUpdateChecker;
+use Yaxun\Cli\CommandInterface;
+use Yaxun\Core\Container\ServiceContainer;
+use Yaxun\Core\Module\ModuleManager;
+use Yaxun\Core\Module\ModuleUpdateChecker;
 
 /**
  * ModuleUpdatesCronJob — weekly check of module update availability.
@@ -22,10 +22,10 @@ use XcVm\Core\Module\ModuleUpdateChecker;
  *
  * Scheduled via the `crontab` table (migration 008_add_module_updates_cron.sql).
  *
- * @package XC_VM_CLI_CronJobs
+ * @package Yaxun_CLI_CronJobs
  * @author  Divarion_D <https://github.com/Divarion-D>
  * @copyright 2025-2026 Vateron Media
- * @link    https://github.com/Vateron-Media/XC_VM
+ * @link    https://github.com/TalaveraSama/fork_xc_vm
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 class ModuleUpdatesCronJob implements CommandInterface {

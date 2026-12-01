@@ -1,30 +1,30 @@
 <?php
 
-namespace XcVm\Public\Controllers\Admin;
+namespace Yaxun\Public\Controllers\Admin;
 
-use XcVm\Core\Auth\Authorization;
-use XcVm\Core\Auth\AuthRepository;
-use XcVm\Core\Backup\BackupService;
-use XcVm\Core\Config\SettingsManager;
-use XcVm\Core\Http\RequestManager;
-use XcVm\Core\Util\TimeUtils;
-use XcVm\Domain\Device\EnigmaService;
-use XcVm\Domain\Device\MagService;
-use XcVm\Domain\Epg\EpgService;
-use XcVm\Domain\Line\PackageService;
-use XcVm\Domain\Server\ServerRepository;
-use XcVm\Domain\Stream\CategoryService;
-use XcVm\Domain\Stream\ConnectionTracker;
-use XcVm\Domain\User\UserRepository;
-use XcVm\Infrastructure\Bootstrap\WebApiBootstrap;
-use XcVm\Infrastructure\Redis\RedisManager;
+use Yaxun\Core\Auth\Authorization;
+use Yaxun\Core\Auth\AuthRepository;
+use Yaxun\Core\Backup\BackupService;
+use Yaxun\Core\Config\SettingsManager;
+use Yaxun\Core\Http\RequestManager;
+use Yaxun\Core\Util\TimeUtils;
+use Yaxun\Domain\Device\EnigmaService;
+use Yaxun\Domain\Device\MagService;
+use Yaxun\Domain\Epg\EpgService;
+use Yaxun\Domain\Line\PackageService;
+use Yaxun\Domain\Server\ServerRepository;
+use Yaxun\Domain\Stream\CategoryService;
+use Yaxun\Domain\Stream\ConnectionTracker;
+use Yaxun\Domain\User\UserRepository;
+use Yaxun\Infrastructure\Bootstrap\WebApiBootstrap;
+use Yaxun\Infrastructure\Redis\RedisManager;
 
 /**
  * TableController — DataTables JSON endpoint for admin panel.
  *
  * Procedural legacy body is temporarily hosted here during migration.
  *
- * @package XC_VM_Public_Controllers_Admin
+ * @package Yaxun_Public_Controllers_Admin
  */
 class TableController extends BaseAdminController {
 	public function index() {
@@ -59,7 +59,7 @@ class TableController extends BaseAdminController {
 			$rUserID = $db->get_row()["id"];
 			$rIsAPI = true;
 			require_once MAIN_HOME . "bootstrap.php";
-			\XC_Bootstrap::boot(\XC_Bootstrap::CONTEXT_ADMIN);
+			\Yaxun_Bootstrap::boot(\Yaxun_Bootstrap::CONTEXT_ADMIN);
 			$rUserInfo = UserRepository::getRegisteredUserById($rUserID);
 			$rPermissions = AuthRepository::getPermissions($rUserInfo["member_group_id"]);
 			$rPermissions["advanced"] = json_decode($rPermissions["allowed_pages"], true);
@@ -69,7 +69,7 @@ class TableController extends BaseAdminController {
 		} elseif ($_SERVER["REMOTE_ADDR"] == "127.0.0.1" && isset(RequestManager::getAll()["api_user_id"])) {
 			$rIsAPI = true;
 			require_once MAIN_HOME . "bootstrap.php";
-			\XC_Bootstrap::boot(\XC_Bootstrap::CONTEXT_ADMIN);
+			\Yaxun_Bootstrap::boot(\Yaxun_Bootstrap::CONTEXT_ADMIN);
 			$rUserInfo = UserRepository::getRegisteredUserById(RequestManager::getAll()["api_user_id"]);
 			$rPermissions = AuthRepository::getPermissions($rUserInfo["member_group_id"]);
 			$rPermissions["advanced"] = json_decode($rPermissions["allowed_pages"], true);

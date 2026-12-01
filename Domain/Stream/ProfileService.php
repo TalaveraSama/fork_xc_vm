@@ -1,22 +1,22 @@
 <?php
 
-namespace XcVm\Domain\Stream;
+namespace Yaxun\Domain\Stream;
 
-use XcVm\Core\Database\QueryHelper;
-use XcVm\Core\Validation\InputValidator;
+use Yaxun\Core\Database\QueryHelper;
+use Yaxun\Core\Validation\InputValidator;
 
 /**
  * ProfileService — profile service
  *
- * @package XC_VM_Domain_Stream
+ * @package Yaxun_Domain_Stream
  * @author  Divarion_D <https://github.com/Divarion-D>
  * @copyright 2025-2026 Vateron Media
- * @link    https://github.com/Vateron-Media/XC_VM
+ * @link    https://github.com/TalaveraSama/fork_xc_vm
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 
 class ProfileService {
-	use \XcVm\Infrastructure\Database\DatabaseAware;
+	use \Yaxun\Infrastructure\Database\DatabaseAware;
 	/**
 	 * Create or update a transcode profile from admin form data.
 	 *

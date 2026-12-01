@@ -1,11 +1,11 @@
 <?php
 
-use XcVm\Core\Auth\SessionManager;
-use XcVm\Core\Config\SettingsManager;
-use XcVm\Domain\Server\ServerRepository;
-use XcVm\Domain\Stream\ConnectionTracker;
-use XcVm\Domain\User\UserRepository;
-use XcVm\Domain\Vod\TMDbService;/**
+use Yaxun\Core\Auth\SessionManager;
+use Yaxun\Core\Config\SettingsManager;
+use Yaxun\Domain\Server\ServerRepository;
+use Yaxun\Domain\Stream\ConnectionTracker;
+use Yaxun\Domain\User\UserRepository;
+use Yaxun\Domain\Vod\TMDbService;/**
  * Player functions bootstrap.
  *
  * Loads core dependencies, verifies player session integrity,
@@ -14,10 +14,10 @@ use XcVm\Domain\Vod\TMDbService;/**
  * Equivalent to the bootstrap section of player/functions.php,
  * but using the standard includes/admin.php chain.
  *
- * @package XC_VM_Infrastructure_Bootstrap
+ * @package Yaxun_Infrastructure_Bootstrap
  * @author  Divarion_D <https://github.com/Divarion-D>
  * @copyright 2025-2026 Vateron Media
- * @link    https://github.com/Vateron-Media/XC_VM
+ * @link    https://github.com/TalaveraSama/fork_xc_vm
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 
@@ -30,7 +30,7 @@ if (!defined('MAIN_HOME')) {
 }
 
 require_once MAIN_HOME . 'bootstrap.php';
-XC_Bootstrap::boot(XC_Bootstrap::CONTEXT_ADMIN);
+Yaxun_Bootstrap::boot(Yaxun_Bootstrap::CONTEXT_ADMIN);
 TMDbService::requireLibrary();
 
 if (!defined('SERVER_ID')) {

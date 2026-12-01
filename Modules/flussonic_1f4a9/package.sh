@@ -1,6 +1,6 @@
 #!/bin/sh
 #
-# Build an installable module archive for the XC_VM admin panel.
+# Build an installable module archive for the Yaxun admin panel.
 #
 #   Modules → Upload module → pick the .zip
 #
@@ -8,7 +8,7 @@
 # `name` and `hash_id` from module.json, places the files under
 # Modules/{name}_{hash_id:0:5}/, applies database.sql and runs install().
 # Nothing here talks to the marketplace, so the archive installs offline on
-# any XC_VM >= 2.3 regardless of how the panel itself was deployed.
+# any Yaxun >= 2.3 regardless of how the panel itself was deployed.
 #
 # Usage:  sh package.sh [output-directory]      (default: ./dist)
 

@@ -12,10 +12,10 @@
                 <?php endif; ?>
             </div>
         </div>
-        <?php if (\XcVm\Domain\Branding\BrandingService::supportVisibleFor('reseller')) : ?>
+        <?php if (\Yaxun\Domain\Branding\BrandingService::supportVisibleFor('reseller')) : ?>
         <div class="row">
             <div class="col-12">
-                <?= \XcVm\Domain\Branding\BrandingService::renderSupportCard($language ?? null) ?>
+                <?= \Yaxun\Domain\Branding\BrandingService::renderSupportCard($language ?? null) ?>
             </div>
         </div>
         <?php endif; ?>

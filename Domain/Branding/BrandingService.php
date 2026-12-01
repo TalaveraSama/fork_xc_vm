@@ -1,6 +1,6 @@
 <?php
 
-namespace XcVm\Domain\Branding;
+namespace Yaxun\Domain\Branding;
 
 /**
  * BrandingService — personalizacion del panel sin tocar la base de datos.
@@ -14,7 +14,7 @@ namespace XcVm\Domain\Branding;
  * del panel se sirven bajo `/{CODIGO}/`, y nginx mapea `/{CODIGO}/assets/` a
  * `Public/assets/admin/`.
  *
- * @package XC_VM_Domain_Branding
+ * @package Yaxun_Domain_Branding
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 class BrandingService {
@@ -40,7 +40,7 @@ class BrandingService {
 	 */
 	public static function defaults(): array {
 		return array(
-			'panel_name'       => '',
+			'panel_name'       => 'Yaxun',
 			'footer_text'      => '',
 			'logo_login'       => 'assets/images/logo.png',
 			'logo_topbar'      => 'assets/images/logo-topbar.png',
@@ -196,7 +196,7 @@ class BrandingService {
 	public static function panelName(): string {
 		$rValue = trim((string) self::get('panel_name', ''));
 
-		return $rValue !== '' ? $rValue : 'XC_VM';
+		return $rValue !== '' ? $rValue : 'Yaxun';
 	}
 
 	/**

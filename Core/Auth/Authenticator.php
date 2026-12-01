@@ -1,17 +1,17 @@
 <?php
 
 declare(strict_types=1);
-namespace XcVm\Core\Auth;
+namespace Yaxun\Core\Auth;
 
-use XcVm\Core\Logging\Logger;
+use Yaxun\Core\Logging\Logger;
 
 /**
  * Authenticator — authenticator
  *
- * @package XC_VM_Core_Auth
+ * @package Yaxun_Core_Auth
  * @author  Divarion_D <https://github.com/Divarion-D>
  * @copyright 2025-2026 Vateron Media
- * @link    https://github.com/Vateron-Media/XC_VM
+ * @link    https://github.com/TalaveraSama/fork_xc_vm
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 
@@ -45,7 +45,8 @@ class Authenticator {
 		curl_setopt($rCurl, CURLOPT_POSTFIELDS, $rPost);
 		curl_setopt($rCurl, CURLOPT_CONNECTTIMEOUT, 5);
 		curl_setopt($rCurl, CURLOPT_TIMEOUT, 10);
-		curl_setopt($rCurl, CURLOPT_SSL_VERIFYPEER, false);
+		curl_setopt($rCurl, CURLOPT_SSL_VERIFYPEER, true);
+		curl_setopt($rCurl, CURLOPT_SSL_VERIFYHOST, 2);
 		$rRaw = curl_exec($rCurl);
 		if ($rRaw === false) {
 			$rErr = 'curl error: ' . curl_error($rCurl);
@@ -94,8 +95,8 @@ class Authenticator {
 			}
 		}
 
-		$rIP = \XcVm\Core\Util\NetworkUtils::getUserIP();
-		$rUserInfo = \XcVm\Domain\User\UserRepository::getAuthUserByCredentials($rData['username'], $rData['password']);
+		$rIP = \Yaxun\Core\Util\NetworkUtils::getUserIP();
+		$rUserInfo = \Yaxun\Domain\User\UserRepository::getAuthUserByCredentials($rData['username'], $rData['password']);
 		$rAccessCode = AuthRepository::getCurrentCode(true);
 
 		if (!isset($rUserInfo)) {
@@ -166,8 +167,8 @@ class Authenticator {
 			}
 		}
 
-		$rIP = \XcVm\Core\Util\NetworkUtils::getUserIP();
-		$rUserInfo = \XcVm\Domain\User\UserRepository::getAuthUserByCredentials($rData['username'], $rData['password']);
+		$rIP = \Yaxun\Core\Util\NetworkUtils::getUserIP();
+		$rUserInfo = \Yaxun\Domain\User\UserRepository::getAuthUserByCredentials($rData['username'], $rData['password']);
 		$rAccessCode = AuthRepository::getCurrentCode(true);
 
 		if (!isset($rUserInfo)) {

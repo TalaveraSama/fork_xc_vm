@@ -1,29 +1,29 @@
 <?php
 
-namespace XcVm\Infrastructure;
+namespace Yaxun\Infrastructure;
 
-use XcVm\Core\Config\SettingsManager;
-use XcVm\Core\Database\Database;
-use XcVm\Core\Http\RequestManager;
-use XcVm\Core\Util\TimeUtils;
-use XcVm\Domain\Device\EnigmaService;
-use XcVm\Domain\Device\MagService;
-use XcVm\Domain\Line\PackageService;
-use XcVm\Domain\Server\ServerRepository;
-use XcVm\Domain\Stream\CategoryService;
-use XcVm\Domain\Stream\ConnectionTracker;
-use XcVm\Domain\User\UserRepository;
-use XcVm\Infrastructure\Redis\RedisManager;
+use Yaxun\Core\Config\SettingsManager;
+use Yaxun\Core\Database\Database;
+use Yaxun\Core\Http\RequestManager;
+use Yaxun\Core\Util\TimeUtils;
+use Yaxun\Domain\Device\EnigmaService;
+use Yaxun\Domain\Device\MagService;
+use Yaxun\Domain\Line\PackageService;
+use Yaxun\Domain\Server\ServerRepository;
+use Yaxun\Domain\Stream\CategoryService;
+use Yaxun\Domain\Stream\ConnectionTracker;
+use Yaxun\Domain\User\UserRepository;
+use Yaxun\Infrastructure\Redis\RedisManager;
 
 /**
  * ResellerTableRenderer — DataTables handler for reseller panel.
  *
  * All $rType branches are private static handler methods.
  *
- * @package XC_VM_Infrastructure
+ * @package Yaxun_Infrastructure
  * @author  Divarion_D <https://github.com/Divarion-D>
  * @copyright 2025-2026 Vateron Media
- * @link    https://github.com/Vateron-Media/XC_VM
+ * @link    https://github.com/TalaveraSama/fork_xc_vm
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 
@@ -101,7 +101,7 @@ class ResellerTableRenderer {
 	 * @param array  $rUserInfo    Authenticated reseller user.
 	 * @param array  $rPermissions Effective permissions.
 	 * @param array  $rSettings    Panel settings.
-	 * @param \XcVm\Core\Database\DatabaseHandler $db           Database handler.
+	 * @param \Yaxun\Core\Database\DatabaseHandler $db           Database handler.
 	 * @param int    $rStart       Pagination offset.
 	 * @param int    $rLimit       Page size.
 	 * @return void
@@ -379,7 +379,7 @@ class ResellerTableRenderer {
 	 * @param array  $rUserInfo    Authenticated reseller user.
 	 * @param array  $rPermissions Effective permissions.
 	 * @param array  $rSettings    Panel settings.
-	 * @param \XcVm\Core\Database\DatabaseHandler $db           Database handler.
+	 * @param \Yaxun\Core\Database\DatabaseHandler $db           Database handler.
 	 * @param int    $rStart       Pagination offset.
 	 * @param int    $rLimit       Page size.
 	 * @return void
@@ -574,7 +574,7 @@ class ResellerTableRenderer {
 	 * @param array  $rUserInfo    Authenticated reseller user.
 	 * @param array  $rPermissions Effective permissions.
 	 * @param array  $rSettings    Panel settings.
-	 * @param \XcVm\Core\Database\DatabaseHandler $db           Database handler.
+	 * @param \Yaxun\Core\Database\DatabaseHandler $db           Database handler.
 	 * @param int    $rStart       Pagination offset.
 	 * @param int    $rLimit       Page size.
 	 * @return void
@@ -768,7 +768,7 @@ class ResellerTableRenderer {
 	 * @param array  $rUserInfo    Authenticated reseller user.
 	 * @param array  $rPermissions Effective permissions.
 	 * @param array  $rSettings    Panel settings.
-	 * @param \XcVm\Core\Database\DatabaseHandler $db           Database handler.
+	 * @param \Yaxun\Core\Database\DatabaseHandler $db           Database handler.
 	 * @param int    $rStart       Pagination offset.
 	 * @param int    $rLimit       Page size.
 	 * @return void
@@ -904,7 +904,7 @@ class ResellerTableRenderer {
 	 * @param array  $rUserInfo    Authenticated reseller user.
 	 * @param array  $rPermissions Effective permissions.
 	 * @param array  $rSettings    Panel settings.
-	 * @param \XcVm\Core\Database\DatabaseHandler $db           Database handler.
+	 * @param \Yaxun\Core\Database\DatabaseHandler $db           Database handler.
 	 * @param int    $rStart       Pagination offset.
 	 * @param int    $rLimit       Page size.
 	 * @return void
@@ -1034,7 +1034,7 @@ class ResellerTableRenderer {
 	 * @param array  $rUserInfo    Authenticated reseller user.
 	 * @param array  $rPermissions Effective permissions.
 	 * @param array  $rSettings    Panel settings.
-	 * @param \XcVm\Core\Database\DatabaseHandler $db           Database handler.
+	 * @param \Yaxun\Core\Database\DatabaseHandler $db           Database handler.
 	 * @param int    $rStart       Pagination offset.
 	 * @param int    $rLimit       Page size.
 	 * @return void
@@ -1165,7 +1165,7 @@ class ResellerTableRenderer {
 	 * @param array  $rUserInfo    Authenticated reseller user.
 	 * @param array  $rPermissions Effective permissions.
 	 * @param array  $rSettings    Panel settings.
-	 * @param \XcVm\Core\Database\DatabaseHandler $db           Database handler.
+	 * @param \Yaxun\Core\Database\DatabaseHandler $db           Database handler.
 	 * @param int    $rStart       Pagination offset.
 	 * @param int    $rLimit       Page size.
 	 * @return void
@@ -1303,7 +1303,7 @@ class ResellerTableRenderer {
 	 * @param array  $rUserInfo    Authenticated reseller user.
 	 * @param array  $rPermissions Effective permissions.
 	 * @param array  $rSettings    Panel settings.
-	 * @param \XcVm\Core\Database\DatabaseHandler $db           Database handler.
+	 * @param \Yaxun\Core\Database\DatabaseHandler $db           Database handler.
 	 * @param int    $rStart       Pagination offset.
 	 * @param int    $rLimit       Page size.
 	 * @return void
@@ -1459,7 +1459,7 @@ class ResellerTableRenderer {
 	 * @param array  $rUserInfo    Authenticated reseller user.
 	 * @param array  $rPermissions Effective permissions.
 	 * @param array  $rSettings    Panel settings.
-	 * @param \XcVm\Core\Database\DatabaseHandler $db           Database handler.
+	 * @param \Yaxun\Core\Database\DatabaseHandler $db           Database handler.
 	 * @param int    $rStart       Pagination offset.
 	 * @param int    $rLimit       Page size.
 	 * @return void
@@ -1709,7 +1709,7 @@ class ResellerTableRenderer {
 	 * @param array  $rUserInfo    Authenticated reseller user.
 	 * @param array  $rPermissions Effective permissions.
 	 * @param array  $rSettings    Panel settings.
-	 * @param \XcVm\Core\Database\DatabaseHandler $db           Database handler.
+	 * @param \Yaxun\Core\Database\DatabaseHandler $db           Database handler.
 	 * @param int    $rStart       Pagination offset.
 	 * @param int    $rLimit       Page size.
 	 * @return void
@@ -1886,7 +1886,7 @@ class ResellerTableRenderer {
 	 * @param array  $rUserInfo    Authenticated reseller user.
 	 * @param array  $rPermissions Effective permissions.
 	 * @param array  $rSettings    Panel settings.
-	 * @param \XcVm\Core\Database\DatabaseHandler $db           Database handler.
+	 * @param \Yaxun\Core\Database\DatabaseHandler $db           Database handler.
 	 * @param int    $rStart       Pagination offset.
 	 * @param int    $rLimit       Page size.
 	 * @return void

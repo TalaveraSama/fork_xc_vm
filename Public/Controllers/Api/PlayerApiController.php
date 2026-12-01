@@ -1,23 +1,23 @@
 <?php
 
-namespace XcVm\Public\Controllers\Api;
+namespace Yaxun\Public\Controllers\Api;
 
-use XcVm\Core\Auth\BruteforceGuard;
-use XcVm\Core\Config\DomainResolver;
-use XcVm\Core\Util\Encryption;
-use XcVm\Core\Util\ImageUtils;
-use XcVm\Domain\Stream\CategoryService;
-use XcVm\Domain\Stream\StreamSorter;
-use XcVm\Domain\User\UserRepository;
-use XcVm\Infrastructure\Cache\CacheReader;
+use Yaxun\Core\Auth\BruteforceGuard;
+use Yaxun\Core\Config\DomainResolver;
+use Yaxun\Core\Util\Encryption;
+use Yaxun\Core\Util\ImageUtils;
+use Yaxun\Domain\Stream\CategoryService;
+use Yaxun\Domain\Stream\StreamSorter;
+use Yaxun\Domain\User\UserRepository;
+use Yaxun\Infrastructure\Cache\CacheReader;
 
 /**
  * PlayerApiController — player api controller
  *
- * @package XC_VM_Public_Controllers_Api
+ * @package Yaxun_Public_Controllers_Api
  * @author  Divarion_D <https://github.com/Divarion-D>
  * @copyright 2025-2026 Vateron Media
- * @link    https://github.com/Vateron-Media/XC_VM
+ * @link    https://github.com/TalaveraSama/fork_xc_vm
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 
@@ -915,7 +915,7 @@ class PlayerApiController {
 		}
 
 		$output['server_info'] = [
-			'version' => XC_VM_VERSION,
+			'version' => YAXUN_VERSION,
 			'url' => $this->domain,
 			'port' => strval($rServers[SERVER_ID]['http_broadcast_port']),
 			'https_port' => strval($rServers[SERVER_ID]['https_broadcast_port']),

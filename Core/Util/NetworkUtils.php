@@ -1,8 +1,8 @@
 <?php
 
-namespace XcVm\Core\Util;
+namespace Yaxun\Core\Util;
 
-use XcVm\Core\Process\ProcessManager;
+use Yaxun\Core\Process\ProcessManager;
 
 /**
  * Network Utilities
@@ -10,34 +10,45 @@ use XcVm\Core\Process\ProcessManager;
  * IP address operations, CIDR matching, subnet checks,
  * and user IP detection.
  *
- * @package XC_VM_Core_Util
+ * @package Yaxun_Core_Util
  * @author  Divarion_D <https://github.com/Divarion-D>
  * @copyright 2025-2026 Vateron Media
- * @link    https://github.com/Vateron-Media/XC_VM
+ * @link    https://github.com/TalaveraSama/fork_xc_vm
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 
 class NetworkUtils {
 
     /**
-     * Get the client's IP address
+     * Get the client's IP address safely.
      *
-     * @return string IP address
+     * Forwarded headers are only honored when REMOTE_ADDR is loopback or when
+     * CDN / Cloudflare forwarding is explicitly enabled in panel settings.
+     *
+     * @return string Validated IP address
      */
     public static function getClientIP() {
-        // Check proxy headers first
-        $headers = ['HTTP_X_FORWARDED_FOR', 'HTTP_X_REAL_IP'];
+        $remoteAddr = trim((string) ($_SERVER['REMOTE_ADDR'] ?? ''));
+        $validRemote = filter_var($remoteAddr, FILTER_VALIDATE_IP) ? $remoteAddr : '0.0.0.0';
 
-        foreach ($headers as $header) {
-            if (!empty($_SERVER[$header])) {
-                $ip = trim(explode(',', $_SERVER[$header])[0]);
-                if (filter_var($ip, FILTER_VALIDATE_IP)) {
-                    return $ip;
+        $trustForwarded = in_array($validRemote, ['127.0.0.1', '::1'], true);
+        if (!$trustForwarded && class_exists(\Yaxun\Core\Config\SettingsManager::class, false)) {
+            $settings = \Yaxun\Core\Config\SettingsManager::getAll();
+            $trustForwarded = !empty($settings['allow_cdn_access']) || !empty($settings['cloudflare']);
+        }
+
+        if ($trustForwarded) {
+            foreach (['HTTP_CF_CONNECTING_IP', 'HTTP_X_FORWARDED_FOR', 'HTTP_X_REAL_IP'] as $header) {
+                if (!empty($_SERVER[$header])) {
+                    $ip = trim(explode(',', (string) $_SERVER[$header])[0]);
+                    if (filter_var($ip, FILTER_VALIDATE_IP)) {
+                        return $ip;
+                    }
                 }
             }
         }
 
-        return isset($_SERVER['REMOTE_ADDR']) ? $_SERVER['REMOTE_ADDR'] : '0.0.0.0';
+        return $validRemote;
     }
 
     /**
@@ -150,7 +161,8 @@ class NetworkUtils {
      * @return string
      */
     public static function getUserIP() {
-        return $_SERVER['REMOTE_ADDR'];
+        $ip = trim((string) ($_SERVER['REMOTE_ADDR'] ?? ''));
+        return filter_var($ip, FILTER_VALIDATE_IP) ? $ip : '';
     }
 
     /**

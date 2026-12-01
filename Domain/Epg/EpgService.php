@@ -1,23 +1,23 @@
 <?php
 
-namespace XcVm\Domain\Epg;
+namespace Yaxun\Domain\Epg;
 
-use XcVm\Core\Auth\Authorization;
-use XcVm\Core\Database\QueryHelper;
-use XcVm\Core\Util\AdminHelpers;
+use Yaxun\Core\Auth\Authorization;
+use Yaxun\Core\Database\QueryHelper;
+use Yaxun\Core\Util\AdminHelpers;
 
 /**
  * EpgService — epg service
  *
- * @package XC_VM_Domain_Epg
+ * @package Yaxun_Domain_Epg
  * @author  Divarion_D <https://github.com/Divarion-D>
  * @copyright 2025-2026 Vateron Media
- * @link    https://github.com/Vateron-Media/XC_VM
+ * @link    https://github.com/TalaveraSama/fork_xc_vm
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 
 class EpgService {
-	use \XcVm\Infrastructure\Database\DatabaseAware;
+	use \Yaxun\Infrastructure\Database\DatabaseAware;
 	/**
 	 * Create or update an EPG source from admin form data.
 	 *

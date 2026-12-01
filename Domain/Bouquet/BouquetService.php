@@ -1,26 +1,26 @@
 <?php
 
-namespace XcVm\Domain\Bouquet;
+namespace Yaxun\Domain\Bouquet;
 
-use XcVm\Core\Auth\Authorization;
-use XcVm\Core\Cache\FileCache;
-use XcVm\Core\Database\QueryHelper;
-use XcVm\Core\Util\AdminHelpers;
-use XcVm\Domain\Line\LineService;
-use XcVm\Domain\Line\PackageService;
+use Yaxun\Core\Auth\Authorization;
+use Yaxun\Core\Cache\FileCache;
+use Yaxun\Core\Database\QueryHelper;
+use Yaxun\Core\Util\AdminHelpers;
+use Yaxun\Domain\Line\LineService;
+use Yaxun\Domain\Line\PackageService;
 
 /**
  * BouquetService — bouquet service
  *
- * @package XC_VM_Domain_Bouquet
+ * @package Yaxun_Domain_Bouquet
  * @author  Divarion_D <https://github.com/Divarion-D>
  * @copyright 2025-2026 Vateron Media
- * @link    https://github.com/Vateron-Media/XC_VM
+ * @link    https://github.com/TalaveraSama/fork_xc_vm
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 
 class BouquetService {
-	use \XcVm\Infrastructure\Database\DatabaseAware;
+	use \Yaxun\Infrastructure\Database\DatabaseAware;
 	/**
 	 * Create or update a bouquet from admin form data.
 	 *
@@ -389,7 +389,7 @@ class BouquetService {
 
 		// Notify modules (e.g. watch) so they drop the bouquet from their own
 		// data — keeps core bouquet deletion free of module-owned tables.
-		\XcVm\Core\Events\EventDispatcher::dispatch(new \XcVm\Core\Events\Bouquet\BouquetDeletedEvent((int) $rID));
+		\Yaxun\Core\Events\EventDispatcher::dispatch(new \Yaxun\Core\Events\Bouquet\BouquetDeletedEvent((int) $rID));
 		self::scan();
 
 		return true;

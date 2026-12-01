@@ -1,24 +1,24 @@
 <?php
 
-use XcVm\Core\Config\SettingsManager;
-use XcVm\Core\Database\DatabaseHandler;
-use XcVm\Core\Http\RequestManager;
-use XcVm\Core\Process\ProcessManager;
-use XcVm\Core\Util\Encryption;
-use XcVm\Core\Util\NetworkUtils;
-use XcVm\Core\Util\StreamUtils;
-use XcVm\Domain\Server\ServerRepository;
-use XcVm\Domain\Stream\ConnectionTracker;
-use XcVm\Domain\Stream\StreamProcess;
-use XcVm\Infrastructure\Database\DatabaseFactory;
+use Yaxun\Core\Config\SettingsManager;
+use Yaxun\Core\Database\DatabaseHandler;
+use Yaxun\Core\Http\RequestManager;
+use Yaxun\Core\Process\ProcessManager;
+use Yaxun\Core\Util\Encryption;
+use Yaxun\Core\Util\NetworkUtils;
+use Yaxun\Core\Util\StreamUtils;
+use Yaxun\Domain\Server\ServerRepository;
+use Yaxun\Domain\Stream\ConnectionTracker;
+use Yaxun\Domain\Stream\StreamProcess;
+use Yaxun\Infrastructure\Database\DatabaseFactory;
 
 /**
  * Admin live stream handler
  *
- * @package XC_VM_Web_Admin
+ * @package Yaxun_Web_Admin
  * @author  Divarion_D <https://github.com/Divarion-D>
  * @copyright 2025-2026 Vateron Media
- * @link    https://github.com/Vateron-Media/XC_VM
+ * @link    https://github.com/TalaveraSama/fork_xc_vm
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 
@@ -56,8 +56,8 @@ if (!empty(RequestManager::getAll()['uitoken'])) {
 			$rPrebuffer = (isset(RequestManager::getAll()['prebuffer']) ? $rSegmentSettings['seg_time'] : 0);
 
 			foreach (getallheaders() as $rKey => $rValue) {
-				if (strtoupper($rKey) != 'X-XC_VM-PREBUFFER') {
-				} else {
+				$rUpperKey = strtoupper($rKey);
+				if ($rUpperKey === 'X-YAXUN-PREBUFFER' || $rUpperKey === 'X-XC_VM-PREBUFFER') {
 					$rPrebuffer = $rSegmentSettings['seg_time'];
 				}
 			}

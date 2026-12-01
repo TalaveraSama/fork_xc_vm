@@ -1,25 +1,25 @@
 <?php
 
-namespace XcVm\Cli\Commands;
+namespace Yaxun\Cli\Commands;
 
-use XcVm\Cli\CommandInterface;
-use XcVm\Cli\DaemonTrait;
-use XcVm\Core\Config\SettingsManager;
-use XcVm\Core\Config\SettingsRepository;
-use XcVm\Core\Database\Database;
-use XcVm\Core\Http\CurlClient;
-use XcVm\Core\Util\StreamUtils;
-use XcVm\Domain\Stream\StreamSorter;
-use XcVm\Streaming\Codec\FfmpegPaths;
-use XcVm\Streaming\Codec\FFprobeRunner;
+use Yaxun\Cli\CommandInterface;
+use Yaxun\Cli\DaemonTrait;
+use Yaxun\Core\Config\SettingsManager;
+use Yaxun\Core\Config\SettingsRepository;
+use Yaxun\Core\Database\Database;
+use Yaxun\Core\Http\CurlClient;
+use Yaxun\Core\Util\StreamUtils;
+use Yaxun\Domain\Stream\StreamSorter;
+use Yaxun\Streaming\Codec\FfmpegPaths;
+use Yaxun\Streaming\Codec\FFprobeRunner;
 
 /**
  * ScannerCommand — scanner command
  *
- * @package XC_VM_CLI_Commands
+ * @package Yaxun_CLI_Commands
  * @author  Divarion_D <https://github.com/Divarion-D>
  * @copyright 2025-2026 Vateron Media
- * @link    https://github.com/Vateron-Media/XC_VM
+ * @link    https://github.com/TalaveraSama/fork_xc_vm
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 
@@ -37,13 +37,13 @@ class ScannerCommand implements CommandInterface {
 	}
 
 	public function execute(array $rArgs): int {
-		if (!$this->assertRunAsXcVm()) {
+		if (!$this->assertRunAsSystemUser()) {
 			return 1;
 		}
 
 		global $db;
 
-		$this->setProcessTitle('XC_VM[Scanner]');
+		$this->setProcessTitle('Yaxun[Scanner]');
 		$this->killStaleProcesses('console.php scanner');
 		$this->initDaemonMD5();
 
@@ -115,39 +115,39 @@ class ScannerCommand implements CommandInterface {
 				$rStreamSource = StreamUtils::parseStreamURL($rSource);
 				echo 'Checking source: ' . $rSource . "\n";
 				$rURLInfo = parse_url($rStreamSource);
-				$rIsXC_VM = StreamUtils::detectXC_VM($rStreamSource);
+				$rIsYaxun = StreamUtils::detectYaxun($rStreamSource);
 
-				if ($rIsXC_VM && SettingsManager::getAll()['send_xc_vm_header']) {
+				if ($rIsYaxun && SettingsManager::getAll()['send_xc_vm_header']) {
 					foreach (array_keys($rStreamArguments) as $rID) {
 						if ($rStreamArguments[$rID]['argument_key'] != 'headers') {
 							continue;
 						}
-						$rStreamArguments[$rID]['value'] .= "\r\n" . 'X-\XC_VM-Detect:1';
+						$rStreamArguments[$rID]['value'] .= "\r\n" . 'X-Yaxun-Detect:1' . "\r\n" . 'X-XC_VM-Detect:1';
 						$rProcessed = true;
 					}
 					if (!$rProcessed) {
-						$rStreamArguments[] = array('value' => 'X-\XC_VM-Detect:1', 'argument_key' => 'headers', 'argument_cat' => 'fetch', 'argument_wprotocol' => 'http', 'argument_type' => 'text', 'argument_cmd' => "-headers '%s" . "\r\n" . "'");
+						$rStreamArguments[] = array('value' => 'X-Yaxun-Detect:1' . "\r\n" . 'X-XC_VM-Detect:1', 'argument_key' => 'headers', 'argument_cat' => 'fetch', 'argument_wprotocol' => 'http', 'argument_type' => 'text', 'argument_cmd' => "-headers '%s" . "\r\n" . "'");
 					}
 				}
 
-				if ($rIsXC_VM && SettingsManager::getAll()['request_prebuffer'] == 1) {
+				if ($rIsYaxun && SettingsManager::getAll()['request_prebuffer'] == 1) {
 					$rProcessed = false;
 					foreach (array_keys($rStreamArguments) as $rID) {
 						if ($rStreamArguments[$rID]['argument_key'] != 'headers') {
 							continue;
 						}
-						$rStreamArguments[$rID]['value'] .= "\r\n" . 'X-\XC_VM-Prebuffer:1';
+						$rStreamArguments[$rID]['value'] .= "\r\n" . 'X-Yaxun-Prebuffer:1' . "\r\n" . 'X-XC_VM-Prebuffer:1';
 						$rProcessed = true;
 					}
 					if (!$rProcessed) {
-						$rStreamArguments[] = array('value' => 'X-\XC_VM-Prebuffer:1', 'argument_key' => 'headers', 'argument_cat' => 'fetch', 'argument_wprotocol' => 'http', 'argument_type' => 'text', 'argument_cmd' => "-headers '%s" . "\r\n" . "'");
+						$rStreamArguments[] = array('value' => 'X-Yaxun-Prebuffer:1' . "\r\n" . 'X-XC_VM-Prebuffer:1', 'argument_key' => 'headers', 'argument_cat' => 'fetch', 'argument_wprotocol' => 'http', 'argument_type' => 'text', 'argument_cmd' => "-headers '%s" . "\r\n" . "'");
 					}
 				}
 
 				$rProtocol = strtolower(substr($rStreamSource, 0, strpos($rStreamSource, '://')));
 				$rFetchOptions = implode(' ', StreamUtils::getArguments($rStreamArguments, $rProtocol, 'fetch'));
 
-				if ($rIsXC_VM && SettingsManager::getAll()['api_probe']) {
+				if ($rIsYaxun && SettingsManager::getAll()['api_probe']) {
 					$rProbeURL = $rURLInfo['scheme'] . '://' . $rURLInfo['host'] . ':' . $rURLInfo['port'] . '/probe/' . base64_encode($rURLInfo['path']);
 					$rTime = round(microtime(true) * 1000);
 					$rFFProbeOutput = json_decode(CurlClient::getURL($rProbeURL), true);

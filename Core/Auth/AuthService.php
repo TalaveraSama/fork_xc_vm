@@ -1,18 +1,18 @@
 <?php
 
-namespace XcVm\Core\Auth;
+namespace Yaxun\Core\Auth;
 
-use XcVm\Core\Database\QueryHelper;
-use XcVm\Core\Http\Request;
+use Yaxun\Core\Database\QueryHelper;
+use Yaxun\Core\Http\Request;
 
 /**
  * Консолидированный сервис аутентификации.
  * Объединяет: \CodeService, HMACService, HMACValidator.
  *
- * @package XC_VM_Domain_Auth
+ * @package Yaxun_Domain_Auth
  * @author  Divarion_D <https://github.com/Divarion-D>
  * @copyright 2025-2026 Vateron Media
- * @link    https://github.com/Vateron-Media/XC_VM
+ * @link    https://github.com/TalaveraSama/fork_xc_vm
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 
@@ -33,7 +33,7 @@ class AuthService {
 	public static function processCode($rData) {
 		global $db;
 		if (isset($rData['edit'])) {
-			$rArray = \XcVm\Core\Util\AdminHelpers::overwriteData(AuthRepository::getCodeById($rData['edit']), $rData);
+			$rArray = \Yaxun\Core\Util\AdminHelpers::overwriteData(AuthRepository::getCodeById($rData['edit']), $rData);
 			$rOrigCode = $rArray['code'];
 		} else {
 			$rArray = QueryHelper::verifyPostTable('access_codes', $rData);
@@ -116,7 +116,7 @@ class AuthService {
 	public static function processHMAC($rData) {
 		global $db, $rSettings;
 		if (isset($rData['edit'])) {
-			$rArray = \XcVm\Core\Util\AdminHelpers::overwriteData(AuthRepository::getHMACById($rData['edit']), $rData);
+			$rArray = \Yaxun\Core\Util\AdminHelpers::overwriteData(AuthRepository::getHMACById($rData['edit']), $rData);
 		} else {
 			$rArray = QueryHelper::verifyPostTable('hmac_keys', $rData);
 			unset($rArray['id']);
@@ -138,20 +138,20 @@ class AuthService {
 
 		if (isset($rData['edit'])) {
 			if ($rData['keygen'] != 'HMAC KEY HIDDEN') {
-				$db->query('SELECT `id` FROM `hmac_keys` WHERE `key` = ? AND `id` <> ?;', \XcVm\Core\Util\Encryption::encrypt($rData['keygen'], $rSettings['live_streaming_pass'], OPENSSL_EXTRA), $rData['edit']);
+				$db->query('SELECT `id` FROM `hmac_keys` WHERE `key` = ? AND `id` <> ?;', \Yaxun\Core\Util\Encryption::encrypt($rData['keygen'], $rSettings['live_streaming_pass'], OPENSSL_EXTRA), $rData['edit']);
 				if (0 < $db->num_rows()) {
 					return array('status' => STATUS_EXISTS_HMAC, 'data' => $rData);
 				}
 			}
 		} else {
-			$db->query('SELECT `id` FROM `hmac_keys` WHERE `key` = ?;', \XcVm\Core\Util\Encryption::encrypt($rData['keygen'], $rSettings['live_streaming_pass'], OPENSSL_EXTRA));
+			$db->query('SELECT `id` FROM `hmac_keys` WHERE `key` = ?;', \Yaxun\Core\Util\Encryption::encrypt($rData['keygen'], $rSettings['live_streaming_pass'], OPENSSL_EXTRA));
 			if (0 < $db->num_rows()) {
 				return array('status' => STATUS_EXISTS_HMAC, 'data' => $rData);
 			}
 		}
 
 		if ($rData['keygen'] != 'HMAC KEY HIDDEN') {
-			$rArray['key'] = \XcVm\Core\Util\Encryption::encrypt($rData['keygen'], $rSettings['live_streaming_pass'], OPENSSL_EXTRA);
+			$rArray['key'] = \Yaxun\Core\Util\Encryption::encrypt($rData['keygen'], $rSettings['live_streaming_pass'], OPENSSL_EXTRA);
 		}
 
 		$rPrepare = QueryHelper::prepareArray($rArray);
@@ -204,7 +204,7 @@ class AuthService {
 		}
 
 		foreach ($rKeys as $rKey) {
-			$rSecret = \XcVm\Core\Util\Encryption::decrypt($rKey['key'], $rSettings['live_streaming_pass'], OPENSSL_EXTRA);
+			$rSecret = \Yaxun\Core\Util\Encryption::decrypt($rKey['key'], $rSettings['live_streaming_pass'], OPENSSL_EXTRA);
 			$rResult = hash_hmac('sha256', (string) $rStreamID . '##' . $rExtension . '##' . $rExpiry . '##' . $rMACIP . '##' . $rIdentifier . '##' . $rMaxConnections, $rSecret);
 
 			if (md5($rResult) == md5($rHMAC)) {

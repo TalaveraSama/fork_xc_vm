@@ -35,7 +35,7 @@ jobs:
         run: |
           set -euo pipefail
 
-          ours=$(sed -nE "s/.*define\('XC_VM_VERSION', *'([^']+)'\).*/\1/p" \
+          ours=$(sed -nE "s/.*define\('(YAXUN|XC_VM)_VERSION', *'([^']+)'\).*/\2/p" \
                  Core/Config/AppConfig.php | head -1)
           theirs=$(gh api "repos/$UPSTREAM/releases" \
                    --jq 'map(select(.prerelease == false and .draft == false))

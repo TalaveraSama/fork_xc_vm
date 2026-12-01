@@ -7,7 +7,7 @@
  * includes settings_watch_scripts.php afterwards. Posts to post.php?action=settings_watch.
  */
 
-use XcVm\Domain\Stream\CategoryService;
+use Yaxun\Domain\Stream\CategoryService;
 
 ?>
 <div class="wrapper"<?php

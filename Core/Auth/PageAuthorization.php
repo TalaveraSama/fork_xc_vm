@@ -1,17 +1,17 @@
 <?php
 
 declare(strict_types=1);
-namespace XcVm\Core\Auth;
+namespace Yaxun\Core\Auth;
 
-use XcVm\Core\Http\RequestManager;
+use Yaxun\Core\Http\RequestManager;
 
 /**
  * PageAuthorization — page-level permission checks for admin/reseller panels.
  *
- * @package XC_VM_Core_Auth
+ * @package Yaxun_Core_Auth
  * @author  Divarion_D <https://github.com/Divarion-D>
  * @copyright 2025-2026 Vateron Media
- * @link    https://github.com/Vateron-Media/XC_VM
+ * @link    https://github.com/TalaveraSama/fork_xc_vm
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 

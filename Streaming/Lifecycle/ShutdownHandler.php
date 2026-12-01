@@ -1,12 +1,12 @@
 <?php
 
-namespace XcVm\Streaming\Lifecycle;
+namespace Yaxun\Streaming\Lifecycle;
 
-use XcVm\Core\Auth\BruteforceGuard;
-use XcVm\Domain\Stream\ConnectionTracker;
-use XcVm\Infrastructure\Cache\CacheReader;
-use XcVm\Infrastructure\Database\DatabaseFactory;
-use XcVm\Infrastructure\Redis\RedisManager;
+use Yaxun\Core\Auth\BruteforceGuard;
+use Yaxun\Domain\Stream\ConnectionTracker;
+use Yaxun\Infrastructure\Cache\CacheReader;
+use Yaxun\Infrastructure\Database\DatabaseFactory;
+use Yaxun\Infrastructure\Redis\RedisManager;
 
 /**
  * Общий shutdown handler для streaming endpoints (live, vod, timeshift).
@@ -17,10 +17,10 @@ use XcVm\Infrastructure\Redis\RedisManager;
  * Использование:
  *   register_shutdown_function([ShutdownHandler::class, 'handle'], 'live');
  *
- * @package XC_VM_Streaming_Lifecycle
+ * @package Yaxun_Streaming_Lifecycle
  * @author  Divarion_D <https://github.com/Divarion-D>
  * @copyright 2025-2026 Vateron Media
- * @link    https://github.com/Vateron-Media/XC_VM
+ * @link    https://github.com/TalaveraSama/fork_xc_vm
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 

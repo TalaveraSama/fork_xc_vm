@@ -1,6 +1,6 @@
 <div class="wrapper" <?php
 
-use XcVm\Module\Flussonic\Service\FlussonicUrlBuilder;
+use Yaxun\Module\Flussonic\Service\FlussonicUrlBuilder;
 
 if (!empty($_SERVER['HTTP_X_REQUESTED_WITH']) && strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) == 'xmlhttprequest') {
 	echo ' style="display: none;"';

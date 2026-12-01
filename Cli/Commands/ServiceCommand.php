@@ -1,8 +1,8 @@
 <?php
 
-namespace XcVm\Cli\Commands;
+namespace Yaxun\Cli\Commands;
 
-use XcVm\Cli\CommandInterface;
+use Yaxun\Cli\CommandInterface;
 
 /**
  * Управление сервисом \XC_VM (start/stop/restart/reload).
@@ -13,10 +13,10 @@ use XcVm\Cli\CommandInterface;
  * Заменяет shell-логику из src/service, оставляя shell-обёртку
  * для systemd, которая делегирует сюда.
  *
- * @package XC_VM_CLI_Commands
+ * @package Yaxun_CLI_Commands
  * @author  Divarion_D <https://github.com/Divarion-D>
  * @copyright 2025-2026 Vateron Media
- * @link    https://github.com/Vateron-Media/XC_VM
+ * @link    https://github.com/TalaveraSama/fork_xc_vm
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 
@@ -27,7 +27,7 @@ class ServiceCommand implements CommandInterface {
 	}
 
 	public function getDescription(): string {
-		return 'Manage \XC_VM service: start, stop, restart, reload';
+		return 'Manage Yaxun service: start, stop, restart, reload';
 	}
 
 	public function execute(array $rArgs): int {
@@ -56,14 +56,14 @@ class ServiceCommand implements CommandInterface {
 	private function start(): int {
 		$rPids = intval(trim(shell_exec('pgrep -u xc_vm nginx | wc -l')));
 		if ($rPids > 0) {
-			echo "XC_VM is already running\n";
+			echo "Yaxun is already running\n";
 			return 1;
 		}
 		// Clear the stop marker so module cron jobs resume.
 		@unlink(TMP_PATH . 'panel_stopped');
 		
 
-		echo "Starting \XC_VM...\n";
+		echo "Starting Yaxun...\n";
 
 		exec('sudo chown -R xc_vm:xc_vm /sys/class/net');
 		exec('sudo chown -R xc_vm:xc_vm ' . MAIN_HOME . 'content/streams');
@@ -92,11 +92,11 @@ class ServiceCommand implements CommandInterface {
 	private function stop(): int {
 		$rPids = intval(trim(shell_exec('pgrep -u xc_vm nginx | wc -l')));
 		if ($rPids === 0) {
-			echo "XC_VM is not running\n";
+			echo "Yaxun is not running\n";
 			return 1;
 		}
 
-		echo "Stopping \XC_VM...\n";
+		echo "Stopping Yaxun...\n";
 		// Leave a marker before anything else. Stopping the panel does not
 		// touch the crontab, so cron:dvb and friends keep firing every minute
 		// and will happily restart everything this stop is about to kill --
@@ -108,7 +108,7 @@ class ServiceCommand implements CommandInterface {
 		// them deliberately, so nothing else reaps them and a tuner or a port
 		// stays claimed after the panel is gone.
 		try {
-			$rTold = (new \XcVm\Core\Module\ModuleLoader())->loadAll()->shutdownAll();
+			$rTold = (new \Yaxun\Core\Module\ModuleLoader())->loadAll()->shutdownAll();
 		
 			if ($rTold > 0) {
 				echo "Notified " . $rTold . " module(s)\n";
@@ -133,11 +133,11 @@ class ServiceCommand implements CommandInterface {
 	private function reload(): int {
 		$rPids = intval(trim(shell_exec('pgrep -u xc_vm nginx | wc -l')));
 		if ($rPids === 0) {
-			echo "XC_VM is not running\n";
+			echo "Yaxun is not running\n";
 			return 1;
 		}
 
-		echo "Reloading \XC_VM...\n";
+		echo "Reloading Yaxun...\n";
 		exec('sudo -u xc_vm ' . MAIN_HOME . 'bin/nginx/sbin/nginx -s reload');
 		exec('sudo -u xc_vm ' . MAIN_HOME . 'bin/nginx_rtmp/sbin/nginx_rtmp -s reload');
 		return 0;

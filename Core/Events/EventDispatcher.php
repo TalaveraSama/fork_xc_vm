@@ -1,9 +1,9 @@
 <?php
 
-namespace XcVm\Core\Events;
+namespace Yaxun\Core\Events;
 
-use XcVm\Core\Events\Contract\StoppableEventInterface;
-use XcVm\Core\Module\ModuleLoader;
+use Yaxun\Core\Events\Contract\StoppableEventInterface;
+use Yaxun\Core\Module\ModuleLoader;
 
 /**
  * Event dispatcher with PSR-14-style typed events and priority-ordered listeners.
@@ -54,10 +54,10 @@ use XcVm\Core\Module\ModuleLoader;
  *       ];
  *   }
  *
- * @package XC_VM_Core_Events
+ * @package Yaxun_Core_Events
  * @author  Divarion_D <https://github.com/Divarion-D>
  * @copyright 2025-2026 Vateron Media
- * @link    https://github.com/Vateron-Media/XC_VM
+ * @link    https://github.com/TalaveraSama/fork_xc_vm
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 class EventDispatcher {

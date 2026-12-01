@@ -1,21 +1,21 @@
 <?php
 
-namespace XcVm\Cli\Commands;
+namespace Yaxun\Cli\Commands;
 
-use XcVm\Cli\CommandInterface;
-use XcVm\Core\Config\SettingsManager;
-use XcVm\Core\Database\MigrationRunner;
-use XcVm\Core\Logging\UpdateLogger;
-use XcVm\Core\Updates\GitHubReleases;
-use XcVm\Domain\Server\ServerRepository;
+use Yaxun\Cli\CommandInterface;
+use Yaxun\Core\Config\SettingsManager;
+use Yaxun\Core\Database\MigrationRunner;
+use Yaxun\Core\Logging\UpdateLogger;
+use Yaxun\Core\Updates\GitHubReleases;
+use Yaxun\Domain\Server\ServerRepository;
 
 /**
  * UpdateCommand — update command
  *
- * @package XC_VM_CLI_Commands
+ * @package Yaxun_CLI_Commands
  * @author  Divarion_D <https://github.com/Divarion-D>
  * @copyright 2025-2026 Vateron Media
- * @link    https://github.com/Vateron-Media/XC_VM
+ * @link    https://github.com/TalaveraSama/fork_xc_vm
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 
@@ -62,8 +62,8 @@ class UpdateCommand implements CommandInterface {
 				UpdateLogger::reset();
 				$rIsMain = ServerRepository::getAll()[SERVER_ID]['is_main'];
 				$rServerType = $rIsMain ? 'MAIN' : 'LB';
-				echo "Checking for updates (server={$rServerType}, version=" . XC_VM_VERSION . ")...\n";
-				UpdateLogger::info('Update started; server=' . $rServerType . ', current version=' . XC_VM_VERSION);
+				echo "Checking for updates (server={$rServerType}, version=" . YAXUN_VERSION . ")...\n";
+				UpdateLogger::info('Update started; server=' . $rServerType . ', current version=' . YAXUN_VERSION);
 
 				// Always ask GitHub, never the 30-minute release cache.
 				//
@@ -82,7 +82,7 @@ class UpdateCommand implements CommandInterface {
 				$gitRelease->clearCache();
 
 				$rLatest = $gitRelease->getLatestVersion(
-					$rIsMain ? XC_VM_VERSION : ServerRepository::getAll()[SERVER_ID]['xc_vm_version']
+					$rIsMain ? YAXUN_VERSION : ServerRepository::getAll()[SERVER_ID]['xc_vm_version']
 				);
 
 				if ($rLatest === null) {
@@ -95,7 +95,7 @@ class UpdateCommand implements CommandInterface {
 				UpdateLogger::info('New version found: ' . $rLatest);
 
 				if ($rIsMain) {
-					$UpdateData = $gitRelease->getUpdateFile("main", XC_VM_VERSION);
+					$UpdateData = $gitRelease->getUpdateFile("main", YAXUN_VERSION);
 				} else {
 					$UpdateData = $gitRelease->getUpdateFile("lb_update", ServerRepository::getAll()[SERVER_ID]['xc_vm_version']);
 				}
@@ -174,9 +174,9 @@ class UpdateCommand implements CommandInterface {
 					}
 				}
 
-				$db->query('UPDATE `servers` SET `status` = 1, `xc_vm_version` = ? WHERE `id` = ?;', XC_VM_VERSION, SERVER_ID);
+				$db->query('UPDATE `servers` SET `status` = 1, `xc_vm_version` = ? WHERE `id` = ?;', YAXUN_VERSION, SERVER_ID);
 				$db->query('UPDATE `settings` SET `update_data` = NULL;');
-				UpdateLogger::info('Server status set to 1 (online), version=' . XC_VM_VERSION);
+				UpdateLogger::info('Server status set to 1 (online), version=' . YAXUN_VERSION);
 
 				foreach (array('http', 'https') as $rType) {
 					$rPortConfig = file_get_contents(MAIN_HOME . 'bin/nginx/conf/ports/' . $rType . '.conf');

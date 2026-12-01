@@ -1,28 +1,28 @@
 <?php
 
-namespace XcVm\Public\Controllers\Reseller;
+namespace Yaxun\Public\Controllers\Reseller;
 
-use XcVm\Core\Auth\AuthRepository;
-use XcVm\Core\Config\SettingsManager;
-use XcVm\Core\Http\RequestManager;
-use XcVm\Core\Util\TimeUtils;
-use XcVm\Domain\Device\EnigmaService;
-use XcVm\Domain\Device\MagService;
-use XcVm\Domain\Line\PackageService;
-use XcVm\Domain\Server\ServerRepository;
-use XcVm\Domain\Stream\CategoryService;
-use XcVm\Domain\Stream\ConnectionTracker;
-use XcVm\Domain\User\UserRepository;
-use XcVm\Infrastructure\Bootstrap\WebApiBootstrap;
-use XcVm\Infrastructure\Redis\RedisManager;
+use Yaxun\Core\Auth\AuthRepository;
+use Yaxun\Core\Config\SettingsManager;
+use Yaxun\Core\Http\RequestManager;
+use Yaxun\Core\Util\TimeUtils;
+use Yaxun\Domain\Device\EnigmaService;
+use Yaxun\Domain\Device\MagService;
+use Yaxun\Domain\Line\PackageService;
+use Yaxun\Domain\Server\ServerRepository;
+use Yaxun\Domain\Stream\CategoryService;
+use Yaxun\Domain\Stream\ConnectionTracker;
+use Yaxun\Domain\User\UserRepository;
+use Yaxun\Infrastructure\Bootstrap\WebApiBootstrap;
+use Yaxun\Infrastructure\Redis\RedisManager;
 
 /**
  * Reseller DataTables JSON API
  *
- * @package XC_VM_Includes_Api_Reseller
+ * @package Yaxun_Includes_Api_Reseller
  * @author  Divarion_D <https://github.com/Divarion-D>
  * @copyright 2025-2026 Vateron Media
- * @link    https://github.com/Vateron-Media/XC_VM
+ * @link    https://github.com/TalaveraSama/fork_xc_vm
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 
@@ -49,7 +49,7 @@ if (isset(RequestManager::getAll()['api_key'])) {
         $rUserID = $db->get_row()['id'];
         $rIsAPI = true;
         require_once MAIN_HOME . 'bootstrap.php';
-        \XC_Bootstrap::boot(\XC_Bootstrap::CONTEXT_ADMIN);
+        \Yaxun_Bootstrap::boot(\Yaxun_Bootstrap::CONTEXT_ADMIN);
         $rUserInfo = UserRepository::getRegisteredUserById($rUserID);
         $rPermissions = array_merge(AuthRepository::getPermissions($rUserInfo['member_group_id']), AuthRepository::getGroupPermissions($rUserInfo['id']));
         if (0 >= strlen($rUserInfo['timezone'])) {

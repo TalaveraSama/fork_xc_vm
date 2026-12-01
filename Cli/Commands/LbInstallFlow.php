@@ -1,9 +1,9 @@
 <?php
 
-namespace XcVm\Cli\Commands;
+namespace Yaxun\Cli\Commands;
 
-use XcVm\Core\Config\ConfigReader;
-use XcVm\Core\Updates\GitHubReleases;
+use Yaxun\Core\Config\ConfigReader;
+use Yaxun\Core\Updates\GitHubReleases;
 
 class LbInstallFlow {
 
@@ -37,7 +37,7 @@ class LbInstallFlow {
 	}
 
 	public static function resolveUpdateData(GitHubReleases $gitRelease): array {
-		$rUpdateData = $gitRelease->getUpdateFile("lb", XC_VM_VERSION);
+		$rUpdateData = $gitRelease->getUpdateFile("lb", YAXUN_VERSION);
 		return array(
 			'url' => $rUpdateData['url'],
 			'md5' => $rUpdateData['md5'],
@@ -50,8 +50,8 @@ class LbInstallFlow {
 
 	public static function installArchive($rConn, callable $rRunSSH, string $rInstallFiles, string $rHash, int $rServerID, $db): bool {
 		echo "Download archive\n";
-		call_user_func($rRunSSH, $rConn, 'wget --timeout=2 -O /tmp/\XC_VM.tar.gz -o /dev/null "' . $rInstallFiles . '"');
-		$rFileHash = call_user_func($rRunSSH, $rConn, 'md5=($(md5sum /tmp/\XC_VM.tar.gz)); echo $md5;');
+		call_user_func($rRunSSH, $rConn, 'wget --timeout=2 -O /tmp/yaxun.tar.gz -o /dev/null "' . $rInstallFiles . '"');
+		$rFileHash = call_user_func($rRunSSH, $rConn, 'md5=($(md5sum /tmp/yaxun.tar.gz)); echo $md5;');
 		if (empty($rFileHash['output']) || $rHash != trim($rFileHash['output'])) {
 			$db->query('UPDATE `servers` SET `status` = 4 WHERE `id` = ?;', $rServerID);
 			echo "Invalid MD5 checksum! Exiting\n";
@@ -60,7 +60,7 @@ class LbInstallFlow {
 
 		echo "Extracting to directory\n";
 		call_user_func($rRunSSH, $rConn, 'sudo rm -rf ' . MAIN_HOME . 'console.php');
-		call_user_func($rRunSSH, $rConn, 'sudo tar -zxvf /tmp/\XC_VM.tar.gz -C "' . MAIN_HOME . '"');
+		call_user_func($rRunSSH, $rConn, 'sudo tar -zxvf /tmp/yaxun.tar.gz -C "' . MAIN_HOME . '"');
 		$rRemoteCheck = trim(call_user_func($rRunSSH, $rConn, 'test -f ' . MAIN_HOME . 'console.php && echo OK')['output']);
 		if ($rRemoteCheck !== 'OK') {
 			$db->query('UPDATE `servers` SET `status` = 4 WHERE `id` = ?;', $rServerID);
@@ -68,7 +68,7 @@ class LbInstallFlow {
 			return false;
 		}
 
-		call_user_func($rRunSSH, $rConn, 'sudo rm -f "/tmp/\XC_VM.tar.gz"');
+		call_user_func($rRunSSH, $rConn, 'sudo rm -f /tmp/yaxun.tar.gz');
 
 		return true;
 	}
@@ -85,7 +85,7 @@ class LbInstallFlow {
 			call_user_func($rRunSSH, $rConn, 'sudo echo "tmpfs ' . TMP_PATH . ' tmpfs defaults,noatime,nosuid,nodev,noexec,mode=1777,size=2G 0 0" >> /etc/fstab');
 		}
 
-		if (stripos(call_user_func($rRunSSH, $rConn, 'sudo cat /etc/sysctl.conf')['output'], 'XC_VM') === false) {
+		if (!preg_match('/#\\s*(Yaxun|XC_VM)/i', (string) (call_user_func($rRunSSH, $rConn, 'sudo cat /etc/sysctl.conf')['output'] ?? ''))) {
 			if ($rUpdateSysctl) {
 				echo "Adding sysctl.conf\n";
 				call_user_func($rRunSSH, $rConn, 'sudo modprobe ip_conntrack');
@@ -151,7 +151,7 @@ class LbInstallFlow {
 
 		// Pack config.enc targeted at the node's install_id. Credentials are
 		// read from MAIN's config.enc inside the extension, never exposed here.
-		$rBlob = \XC_VM::config_pack($rInstallId, array(
+		$rBlob = \Yaxun\Core\Runtime\NativeRuntime::configPack($rInstallId, array(
 			'hostname'  => $rServers[SERVER_ID]['server_ip'],
 			'database'  => 'xc_vm',
 			'port'      => intval(ConfigReader::get('port')),

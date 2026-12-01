@@ -1,12 +1,12 @@
 <?php
 
-namespace XcVm\Cli\Commands;
+namespace Yaxun\Cli\Commands;
 
-use XcVm\Cli\CommandInterface;
-use XcVm\Cli\CronJobs\ServersCronJob;
-use XcVm\Core\Config\SettingsManager;
-use XcVm\Core\Util\Encryption;
-use XcVm\Domain\Server\ServerRepository;
+use Yaxun\Cli\CommandInterface;
+use Yaxun\Cli\CronJobs\ServersCronJob;
+use Yaxun\Core\Config\SettingsManager;
+use Yaxun\Core\Util\Encryption;
+use Yaxun\Domain\Server\ServerRepository;
 
 /**
  * Diagnose why a proxy/LB node has gone silent to the main server.
@@ -30,10 +30,10 @@ use XcVm\Domain\Server\ServerRepository;
  *
  * Read-only: only ping/curl/fsockopen, `SELECT`s, and `sudo -n iptables -nL`.
  *
- * @package XC_VM_CLI_Commands
+ * @package Yaxun_CLI_Commands
  * @author  Divarion_D <https://github.com/Divarion-D>
  * @copyright 2025-2026 Vateron Media
- * @link    https://github.com/Vateron-Media/XC_VM
+ * @link    https://github.com/TalaveraSama/fork_xc_vm
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 class ServerDiagnoseCommand implements CommandInterface {
@@ -180,7 +180,7 @@ class ServerDiagnoseCommand implements CommandInterface {
 		// can land in the ~1s window where only the sleeping subshell exists.
 		// Match the quoted subshell form ('?) AND re-sample across a full
 		// respawn cycle before declaring the chain dead.
-		$rWatchdogPattern = "XC_VM\\[Watchdog\\]|console\\.php '?watchdog";
+		$rWatchdogPattern = "(Yaxun|XC_VM)\\[Watchdog\\]|console\\.php '?watchdog";
 		$rWatchdog = $this->processRunning($rWatchdogPattern);
 		for ($rTry = 0; $rTry < 3 && !$rWatchdog; $rTry++) {
 			sleep(1);

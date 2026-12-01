@@ -1,22 +1,22 @@
 <?php
 
-namespace XcVm\Cli\Commands;
+namespace Yaxun\Cli\Commands;
 
-use XcVm\Cli\CommandInterface;
-use XcVm\Core\Config\SettingsManager;
-use XcVm\Core\Config\SettingsRepository;
-use XcVm\Core\Process\ProcessManager;
-use XcVm\Domain\Stream\ConnectionTracker;
-use XcVm\Domain\Stream\StreamProcess;
-use XcVm\Infrastructure\Redis\RedisManager;
+use Yaxun\Cli\CommandInterface;
+use Yaxun\Core\Config\SettingsManager;
+use Yaxun\Core\Config\SettingsRepository;
+use Yaxun\Core\Process\ProcessManager;
+use Yaxun\Domain\Stream\ConnectionTracker;
+use Yaxun\Domain\Stream\StreamProcess;
+use Yaxun\Infrastructure\Redis\RedisManager;
 
 /**
  * OndemandCommand — ondemand command
  *
- * @package XC_VM_CLI_Commands
+ * @package Yaxun_CLI_Commands
  * @author  Divarion_D <https://github.com/Divarion-D>
  * @copyright 2025-2026 Vateron Media
- * @link    https://github.com/Vateron-Media/XC_VM
+ * @link    https://github.com/TalaveraSama/fork_xc_vm
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 
@@ -32,7 +32,7 @@ class OndemandCommand implements CommandInterface {
 
 	public function execute(array $rArgs): int {
 		if (posix_getpwuid(posix_geteuid())['name'] != 'xc_vm') {
-			echo "Please run as \XC_VM!\n";
+			echo "Please run as the Yaxun service user (xc_vm)!\n";
 			return 1;
 		}
 
@@ -43,14 +43,14 @@ class OndemandCommand implements CommandInterface {
 		// title (bootstrap.php), so both the self-dedupe below and
 		// ServersCronJob's liveness check miss it and spawn a new
 		// connection-holding daemon on every tick — exhausting max_connections.
-		cli_set_process_title('XC_VM[Ondemand]');
+		cli_set_process_title('Yaxun[Ondemand]');
 
 		global $db;
 
 		// Kill any OTHER running ondemand instance (dedupe). findProcessPIDs()
 		// skips our own PID and matches both the retitled process and the raw
 		// command line (covers the window before a sibling sets its title).
-		foreach (ProcessManager::findProcessPIDs(array('XC_VM[Ondemand]', 'console.php ondemand')) as $rOtherPID) {
+		foreach (ProcessManager::findProcessPIDs(array('Yaxun[Ondemand]', 'XC_VM[Ondemand]', 'console.php ondemand')) as $rOtherPID) {
 			@posix_kill($rOtherPID, 9);
 		}
 

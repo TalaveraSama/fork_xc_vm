@@ -1,8 +1,8 @@
 <div class="wrapper boxed-layout"
     <?php 
-use XcVm\Core\Auth\AuthRepository;
-use XcVm\Core\Config\SettingsManager;
-use XcVm\Domain\User\GroupService;
+use Yaxun\Core\Auth\AuthRepository;
+use Yaxun\Core\Config\SettingsManager;
+use Yaxun\Domain\User\GroupService;
 
 if (empty($_SERVER['HTTP_X_REQUESTED_WITH']) || strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) != 'xmlhttprequest') {
     } else { ?>

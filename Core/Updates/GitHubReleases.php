@@ -1,8 +1,8 @@
 <?php
 
-namespace XcVm\Core\Updates;
+namespace Yaxun\Core\Updates;
 
-use XcVm\Core\Http\Request;
+use Yaxun\Core\Http\Request;
 
 /**
  * GitHubReleases PHP class - wrapper for GitHub Releases API
@@ -10,7 +10,7 @@ use XcVm\Core\Http\Request;
  * @package VateronMedia_GitHubReleases
  * @author Divarion_D <https://github.com/Divarion-D>
  * @copyright 2025-2026 Vateron Media
- * @link https://github.com/Vateron-Media/XC_VM
+ * @link https://github.com/TalaveraSama/fork_xc_vm
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  *
  * A PHP class created specifically for the \XC_VM project to interact with the GitHub Releases API.
@@ -475,7 +475,7 @@ class GitHubReleases {
         curl_setopt($ch, CURLOPT_TIMEOUT, $this->timeout);
         curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, $this->connect_timeout);
         curl_setopt($ch, CURLOPT_HTTPHEADER, $this->headers);
-        curl_setopt($ch, CURLOPT_USERAGENT, 'Vateron-Media/\XC_VM');
+        curl_setopt($ch, CURLOPT_USERAGENT, 'Yaxun/' . (defined('YAXUN_VERSION') ? YAXUN_VERSION : '1.0'));
         curl_setopt($ch, CURLOPT_FOLLOWLOCATION, true);
         curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, true);
 

@@ -1,6 +1,6 @@
 /**
- * XC_VM Common JS — base utilities for all admin pages.
- * Requires window.XC_VM.Config to be set before loading.
+ * Yaxun Common JS — base utilities for all admin pages.
+ * Requires window.Yaxun.Config to be set before loading.
  */
 (function () {
 	window.rRealURL = undefined;
@@ -12,10 +12,10 @@
 	window.rSearchTop = 0;
 	window.rShiftHeld = false;
 
-	window.XC_VM = window.XC_VM || {};
-	window.XC_VM.Listings = window.XC_VM.Listings || {};
+	window.XC_VM = window.Yaxun = window.Yaxun || window.XC_VM || {};
+	window.Yaxun.Listings = window.Yaxun.Listings || {};
 
-	var cfg = window.XC_VM.Config || {};
+	var cfg = window.Yaxun.Config || {};
 	var i18n = cfg.i18n || {};
 
 	window.hideModal = function (rName, rDispose) {

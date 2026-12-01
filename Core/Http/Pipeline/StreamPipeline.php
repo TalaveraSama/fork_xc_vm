@@ -1,8 +1,8 @@
 <?php
 
-namespace XcVm\Core\Http\Pipeline;
+namespace Yaxun\Core\Http\Pipeline;
 
-use XcVm\Core\Module\ModuleLoader;
+use Yaxun\Core\Module\ModuleLoader;
 
 /**
  * Ordered middleware pipeline for stream lifecycle processing.
@@ -35,7 +35,7 @@ use XcVm\Core\Module\ModuleLoader;
  *       // handle abort: $result->getAbortReason(), $result->getAbortCode()
  *   }
  *
- * @package XC_VM_Core_Http_Pipeline
+ * @package Yaxun_Core_Http_Pipeline
  * @author  Divarion_D <https://github.com/Divarion-D>
  * @copyright 2025-2026 Vateron Media
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html

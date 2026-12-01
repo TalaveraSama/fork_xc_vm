@@ -1,16 +1,16 @@
 <?php
 
-namespace XcVm\Module\Flussonic;
+namespace Yaxun\Module\Flussonic;
 
-use XcVm\Core\Auth\Authorization;
-use XcVm\Core\Http\RequestManager;
-use XcVm\Core\Util\AdminHelpers;
-use XcVm\Domain\Bouquet\BouquetService;
-use XcVm\Domain\Stream\CategoryService;
-use XcVm\Module\Flussonic\Service\FlussonicServerService;
-use XcVm\Module\Flussonic\Service\FlussonicStreamService;
-use XcVm\Module\Flussonic\Service\FlussonicSyncService;
-use XcVm\Module\Flussonic\Service\FlussonicUrlBuilder;
+use Yaxun\Core\Auth\Authorization;
+use Yaxun\Core\Http\RequestManager;
+use Yaxun\Core\Util\AdminHelpers;
+use Yaxun\Domain\Bouquet\BouquetService;
+use Yaxun\Domain\Stream\CategoryService;
+use Yaxun\Module\Flussonic\Service\FlussonicServerService;
+use Yaxun\Module\Flussonic\Service\FlussonicStreamService;
+use Yaxun\Module\Flussonic\Service\FlussonicSyncService;
+use Yaxun\Module\Flussonic\Service\FlussonicUrlBuilder;
 
 /**
  * FlussonicController — admin pages and JSON actions of the Flussonic module.
@@ -29,7 +29,7 @@ use XcVm\Module\Flussonic\Service\FlussonicUrlBuilder;
  * @see Service\FlussonicSyncService
  * @see FlussonicModule
  *
- * @package XC_VM_Module_Flussonic
+ * @package Yaxun_Module_Flussonic
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 class FlussonicController {

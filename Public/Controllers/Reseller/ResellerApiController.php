@@ -1,12 +1,12 @@
 <?php
 
-namespace XcVm\Public\Controllers\Reseller;
+namespace Yaxun\Public\Controllers\Reseller;
 
-use XcVm\Core\Config\SettingsManager;
-use XcVm\Core\Http\RequestManager;
-use XcVm\Domain\Epg\EPG;
-use XcVm\Infrastructure\Redis\RedisManager;
-use XcVm\Infrastructure\ResellerApiDispatcher;/**
+use Yaxun\Core\Config\SettingsManager;
+use Yaxun\Core\Http\RequestManager;
+use Yaxun\Domain\Epg\EPG;
+use Yaxun\Infrastructure\Redis\RedisManager;
+use Yaxun\Infrastructure\ResellerApiDispatcher;/**
  * ResellerApiController — AJAX API handler for reseller panel.
  *
  * Migrated from reseller/api.php.
@@ -16,10 +16,10 @@ use XcVm\Infrastructure\ResellerApiDispatcher;/**
  * Called via: GET/POST api?action=dashboard (or any other action).
  * Bootstrap (session + functions) is loaded by Front Controller before dispatch.
  *
- * @package XC_VM_Public_Controllers_Reseller
+ * @package Yaxun_Public_Controllers_Reseller
  * @author  Divarion_D <https://github.com/Divarion-D>
  * @copyright 2025-2026 Vateron Media
- * @link    https://github.com/Vateron-Media/XC_VM
+ * @link    https://github.com/TalaveraSama/fork_xc_vm
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 

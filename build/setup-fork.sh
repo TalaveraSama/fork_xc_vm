@@ -97,7 +97,7 @@ else
   APPCONFIG="$CACHE/AppConfig.php"
   fetch_from_source "Core/Config/AppConfig.php" "$APPCONFIG"
 fi
-VERSION=$(sed -nE "s/.*define\('XC_VM_VERSION', *'([^']+)'\).*/\1/p" "$APPCONFIG" | head -1)
+VERSION=$(sed -nE "s/.*define\('(YAXUN|XC_VM)_VERSION', *'([^']+)'\).*/\2/p" "$APPCONFIG" | head -1)
 [ -n "$VERSION" ] || { echo "    could not read XC_VM_VERSION"; exit 1; }
 echo "    ok — panel version $VERSION"
 

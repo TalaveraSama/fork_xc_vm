@@ -1,12 +1,12 @@
 <?php
 
-use XcVm\Core\Auth\Authorization;
-use XcVm\Core\Auth\PageAuthorization;
-use XcVm\Core\Config\SettingsManager;
-use XcVm\Core\GeoIP\MaxMindUpdater;
-use XcVm\Core\Localization\Translator;
-use XcVm\Core\Util\AdminHelpers;
-use XcVm\Domain\Stream\StreamConfigRepository;// Code reconstruction by Squallp
+use Yaxun\Core\Auth\Authorization;
+use Yaxun\Core\Auth\PageAuthorization;
+use Yaxun\Core\Config\SettingsManager;
+use Yaxun\Core\GeoIP\MaxMindUpdater;
+use Yaxun\Core\Localization\Translator;
+use Yaxun\Core\Util\AdminHelpers;
+use Yaxun\Domain\Stream\StreamConfigRepository;// Code reconstruction by Squallp
 
 if (!isset($__settingsViewMode)):
 
@@ -95,8 +95,8 @@ $isAjaxRequest = (
 							is_array($rUpdate) &&
 							!empty($rUpdate["version"]) &&
 							(
-								0 < version_compare($rUpdate["version"], XC_VM_VERSION) ||
-								version_compare($rUpdate["version"], XC_VM_VERSION) == 0
+								0 < version_compare($rUpdate["version"], YAXUN_VERSION) ||
+								version_compare($rUpdate["version"], YAXUN_VERSION) == 0
 							)
 						): ?>
 							<div class="card-body" style="max-height: 250px;">
@@ -781,7 +781,7 @@ $isAjaxRequest = (
 
 												<div class="form-group row mb-4">
 													<label class="col-md-4 col-form-label" for="restream_deny_unauthorised">
-														XC_VM Detect - Deny
+														Yaxun Detect - Deny
 														<i title="<?= $language::get('deny_connections_from_nonrestreamers_who_tooltip') ?>" class="tooltip text-secondary far fa-circle"></i>
 													</label>
 
@@ -790,7 +790,7 @@ $isAjaxRequest = (
 													</div>
 
 													<label class="col-md-4 col-form-label" for="detect_restream_block_user">
-														XC_VM Detect - Ban Lines
+														Yaxun Detect - Ban Lines
 														<i title="<?= $language::get('ban_lines_of_nonrestreamers_who_tooltip') ?>" class="tooltip text-secondary far fa-circle"></i>
 													</label>
 
@@ -1174,7 +1174,7 @@ $isAjaxRequest = (
 												<div class="form-group row mb-4">
 													<label class="col-md-4 col-form-label" for="platform_api_key">
 														Modules API Key
-														<i title="Shared XC_VM platform API key for this account. Used by MAIN and all load balancers to download store modules. Get it from your account on the platform website." class="tooltip text-secondary far fa-circle"></i>
+														<i title="Shared Yaxun platform API key for this account. Used by MAIN and all load balancers to download store modules. Get it from your account on the platform website." class="tooltip text-secondary far fa-circle"></i>
 													</label>
 
 													<div class="col-md-8">
@@ -1291,7 +1291,7 @@ $isAjaxRequest = (
 												</div>
 
 												<div class="form-group row mb-4">
-													<div class="col-md-12 text-muted"><small><i class="mdi mdi-information-outline mr-1"></i>When MaxMind credentials are configured, <code>binaries</code> and <code>cron:maxmind</code> (every Tuesday) download selected databases from the MaxMind API. If credentials are empty, XC_VM falls back to GitHub GeoLite2 files. GeoLite2 editions are free with a MaxMind account; GeoIP2 editions require an active paid subscription.</small></div>
+													<div class="col-md-12 text-muted"><small><i class="mdi mdi-information-outline mr-1"></i>When MaxMind credentials are configured, <code>binaries</code> and <code>cron:maxmind</code> (every Tuesday) download selected databases from the MaxMind API. If credentials are empty, Yaxun falls back to GitHub GeoLite2 files. GeoLite2 editions are free with a MaxMind account; GeoIP2 editions require an active paid subscription.</small></div>
 												</div>
 
 												<h5 class="card-title mb-4">Encryption</h5>
@@ -2682,7 +2682,7 @@ $isAjaxRequest = (
 													</tbody>
 												</table>
 
-												<?= \XcVm\Domain\Branding\BrandingService::renderSupportCard($language) ?>
+												<?= \Yaxun\Domain\Branding\BrandingService::renderSupportCard($language) ?>
 											</div>
 										</div>
 									</div>

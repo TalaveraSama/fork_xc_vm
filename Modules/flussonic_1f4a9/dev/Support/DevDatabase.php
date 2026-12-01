@@ -1,8 +1,8 @@
 <?php
 
-namespace XcVm\Module\Flussonic\Dev\Support;
+namespace Yaxun\Module\Flussonic\Dev\Support;
 
-use XcVm\Core\Database\DatabaseHandler;
+use Yaxun\Core\Database\DatabaseHandler;
 
 /**
  * DevDatabase — SQLite-backed stand-in for the panel's DatabaseHandler.
@@ -17,7 +17,7 @@ use XcVm\Core\Database\DatabaseHandler;
  *     PDO/SQLite reports rowCount() == 0 for SELECTs while the panel's code
  *     relies on it to decide whether a result exists.
  *
- * @package XC_VM_Module_Flussonic_Dev
+ * @package Yaxun_Module_Flussonic_Dev
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 class DevDatabase extends DatabaseHandler {
@@ -30,7 +30,7 @@ class DevDatabase extends DatabaseHandler {
 	 */
 	public function __construct(string $rFile) {
 		// Deliberately skips the parent constructor: it would try to reach the
-		// XC_VM MySQL server through the proprietary extension.
+		// Yaxun MySQL server through the proprietary extension.
 		$this->dbh = new \PDO('sqlite:' . $rFile);
 		$this->dbh->setAttribute(\PDO::ATTR_ERRMODE, \PDO::ERRMODE_EXCEPTION);
 		$this->dbh->exec('PRAGMA foreign_keys = OFF;');
@@ -117,7 +117,7 @@ class DevDatabase extends DatabaseHandler {
  * Rows are fetched eagerly so rowCount() is meaningful for SELECTs under
  * SQLite, which is the behaviour the panel's code was written against.
  *
- * @package XC_VM_Module_Flussonic_Dev
+ * @package Yaxun_Module_Flussonic_Dev
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 class DevResult {

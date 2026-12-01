@@ -1,24 +1,24 @@
 <?php
 
-namespace XcVm\Public\Controllers\Player;
+namespace Yaxun\Public\Controllers\Player;
 
-use XcVm\Core\Auth\BruteforceGuard;
-use XcVm\Core\Auth\SessionManager;
-use XcVm\Core\Config\SettingsManager;
-use XcVm\Core\Http\RequestManager;
-use XcVm\Core\Util\GeoIP;
-use XcVm\Core\Util\NetworkUtils;
-use XcVm\Domain\User\UserRepository;/**
+use Yaxun\Core\Auth\BruteforceGuard;
+use Yaxun\Core\Auth\SessionManager;
+use Yaxun\Core\Config\SettingsManager;
+use Yaxun\Core\Http\RequestManager;
+use Yaxun\Core\Util\GeoIP;
+use Yaxun\Core\Util\NetworkUtils;
+use Yaxun\Domain\User\UserRepository;/**
  * PlayerLoginController — Login page for player panel.
  *
  * Migrated from player/login.php.
  * Handles its own bootstrap since the login page
  * must work without an active session.
  *
- * @package XC_VM_Public_Controllers_Player
+ * @package Yaxun_Public_Controllers_Player
  * @author  Divarion_D <https://github.com/Divarion-D>
  * @copyright 2025-2026 Vateron Media
- * @link    https://github.com/Vateron-Media/XC_VM
+ * @link    https://github.com/TalaveraSama/fork_xc_vm
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 
@@ -49,12 +49,10 @@ class PlayerLoginController
 		// Bootstrap: загружаем ядро для БД, settings,
 		// destroySession() и других глобальных зависимостей.
 		require_once MAIN_HOME . 'bootstrap.php';
-		\XC_Bootstrap::boot(\XC_Bootstrap::CONTEXT_ADMIN);
+		\Yaxun_Bootstrap::boot(\Yaxun_Bootstrap::CONTEXT_ADMIN);
 
 		// Start session
-		if (session_status() === PHP_SESSION_NONE && !headers_sent()) {
-			session_start();
-		}
+		\Yaxun\Core\Security\RequestSecurity::startSecureSession();
 
 		// Destroy existing session
 		SessionManager::clearContext('player');
@@ -155,6 +153,7 @@ class PlayerLoginController
 		}
 
 		// Success — set session and redirect
+		\Yaxun\Core\Security\RequestSecurity::regenerateSession();
 		$_SESSION['phash'] = $rUserInfo['id'];
 		$_SESSION['pverify'] = md5($rUserInfo['username'] . '||' . $rUserInfo['password']);
 		header('Location: index');

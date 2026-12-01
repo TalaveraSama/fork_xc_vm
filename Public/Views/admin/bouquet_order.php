@@ -1,6 +1,6 @@
 <div class="wrapper boxed-layout" <?php 
-use XcVm\Core\Config\SettingsManager;
-use XcVm\Domain\Bouquet\BouquetService;
+use Yaxun\Core\Config\SettingsManager;
+use Yaxun\Domain\Bouquet\BouquetService;
 
 if (!empty($_SERVER['HTTP_X_REQUESTED_WITH']) && strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) == 'xmlhttprequest') {
                                         echo ' style="display: none;"';

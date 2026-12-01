@@ -1,6 +1,6 @@
 <?php
 
-namespace XcVm\Core\Parsing;
+namespace Yaxun\Core\Parsing;
 
 class Stdin extends File {
 	public function __construct($chunkSize = 1024, $chunkCallback = null) {

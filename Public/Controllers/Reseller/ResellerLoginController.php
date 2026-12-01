@@ -1,22 +1,22 @@
 <?php
 
-namespace XcVm\Public\Controllers\Reseller;
+namespace Yaxun\Public\Controllers\Reseller;
 
-use XcVm\Core\Config\SettingsManager;
-use XcVm\Core\Http\RequestManager;
-use XcVm\Core\Util\NetworkUtils;
-use XcVm\Domain\Security\BlocklistService;
-use XcVm\Domain\User\ResellerAPI;/**
+use Yaxun\Core\Config\SettingsManager;
+use Yaxun\Core\Http\RequestManager;
+use Yaxun\Core\Util\NetworkUtils;
+use Yaxun\Domain\Security\BlocklistService;
+use Yaxun\Domain\User\ResellerAPI;/**
  * ResellerLoginController — Login page for reseller panel.
  *
  * Migrated from reseller/login.php.
  * This controller handles its own bootstrap since the login page
  * must work without an active session.
  *
- * @package XC_VM_Public_Controllers_Reseller
+ * @package Yaxun_Public_Controllers_Reseller
  * @author  Divarion_D <https://github.com/Divarion-D>
  * @copyright 2025-2026 Vateron Media
- * @link    https://github.com/Vateron-Media/XC_VM
+ * @link    https://github.com/TalaveraSama/fork_xc_vm
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 
@@ -26,7 +26,8 @@ class ResellerLoginController
     {
         // Bootstrap (login page is in noBootstrapPages, so FC skips bootstrap)
         require_once MAIN_HOME . 'bootstrap.php';
-        \XC_Bootstrap::boot(\XC_Bootstrap::CONTEXT_ADMIN);
+        \Yaxun_Bootstrap::boot(\Yaxun_Bootstrap::CONTEXT_ADMIN);
+        \Yaxun\Core\Security\RequestSecurity::startSecureSession();
 
         // Already logged in → dashboard
         if (isset($_SESSION['reseller'])) {
@@ -42,7 +43,7 @@ class ResellerLoginController
 
         if (intval($rSettings['login_flood']) > 0) {
             $db->query(
-                "SELECT COUNT(`id`) AS `count` FROM `login_logs` WHERE `status` = 'INVALID_LOGIN' AND `login_ip` = ? AND TIME_TO_SEC(TIMEDIFF(NOW(), `date`)) <= 86400;",
+                "SELECT COUNT(`id`) AS `count` FROM `login_logs` WHERE `status` = 'INVALID_LOGIN' AND `login_ip` = ? AND `date` >= (UNIX_TIMESTAMP() - 86400);",
                 $rIP
             );
 
@@ -59,9 +60,10 @@ class ResellerLoginController
             $_STATUS = $rReturn['status'];
 
             if ($_STATUS === STATUS_SUCCESS) {
-                $rReferer = RequestManager::getAll()['referrer'] ?? '';
-                if (strlen($rReferer) > 0) {
-                    $rReferer = basename($rReferer);
+                \Yaxun\Core\Security\RequestSecurity::regenerateSession();
+                $rReferer = (string) (RequestManager::getAll()['referrer'] ?? '');
+                if ($rReferer !== '') {
+                    $rReferer = \Yaxun\Core\Security\RequestSecurity::sanitizePageSlug($rReferer, 'dashboard');
                     if (substr($rReferer, 0, 6) === 'logout') {
                         $rReferer = 'dashboard';
                     }

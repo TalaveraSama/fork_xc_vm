@@ -1,6 +1,6 @@
 /**
- * XC_VM Common JS — base utilities for all admin pages.
- * Requires window.XC_VM.Config to be set before loading.
+ * Yaxun Common JS — base utilities for all admin pages.
+ * Requires window.Yaxun.Config to be set before loading.
  */
 (function () {
 	window.rRealURL = undefined;
@@ -12,10 +12,10 @@
 	window.rSearchTop = 0;
 	window.rShiftHeld = false;
 
-	window.XC_VM = window.XC_VM || {};
-	window.XC_VM.Listings = window.XC_VM.Listings || {};
+	window.XC_VM = window.Yaxun = window.Yaxun || window.XC_VM || {};
+	window.Yaxun.Listings = window.Yaxun.Listings || {};
 
-	var cfg = window.XC_VM.Config || {};
+	var cfg = window.Yaxun.Config || {};
 	var i18n = cfg.i18n || {};
 
 	window.hideModal = function (rName, rDispose) {
@@ -483,19 +483,19 @@
 	};
 
 	window.headerStats = function () {
-		window.XC_VM = window.XC_VM || {};
-		if (window.XC_VM.headerStatsActive) {
+		window.XC_VM = window.Yaxun = window.Yaxun || window.XC_VM || {};
+		if (window.Yaxun.headerStatsActive) {
 			return;
 		}
-		window.XC_VM.headerStatsActive = true;
-		var rInterval = parseInt(window.XC_VM.Config && window.XC_VM.Config.headerStatsInterval, 10);
+		window.Yaxun.headerStatsActive = true;
+		var rInterval = parseInt(window.Yaxun.Config && window.Yaxun.Config.headerStatsInterval, 10);
 		if (!(rInterval >= 1000)) {
 			rInterval = 5000;
 		}
 		var refreshStats = function () {
 			$.getJSON("./api?action=header_stats", function (data) {
 				if (data.result === false) {
-					window.XC_VM.headerStatsActive = false;
+					window.Yaxun.headerStatsActive = false;
 					return;
 				}
 				$("#header_connections").html($.number(data.total_connections, 0));

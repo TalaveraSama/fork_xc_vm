@@ -1,50 +1,52 @@
 <?php
 
-use XcVm\Core\Auth\Authorization;
-use XcVm\Core\Auth\AuthRepository;
-use XcVm\Core\Backup\BackupService;
-use XcVm\Core\Config\SettingsManager;
-use XcVm\Core\Database\Database;
-use XcVm\Core\Database\QueryHelper;
-use XcVm\Core\Diagnostics\DiagnosticsService;
-use XcVm\Core\Http\ApiClient;
-use XcVm\Core\Http\CurlClient;
-use XcVm\Core\Http\RequestManager;
-use XcVm\Core\Util\AdminHelpers;
-use XcVm\Core\Util\Encryption;
-use XcVm\Core\Util\ImageUtils;
-use XcVm\Core\Util\StreamUtils;
-use XcVm\Core\Util\TimeUtils;
-use XcVm\Domain\Bouquet\BouquetService;
-use XcVm\Domain\Device\EnigmaService;
-use XcVm\Domain\Device\MagService;
-use XcVm\Domain\Epg\EPG;
-use XcVm\Domain\Epg\EpgService;
-use XcVm\Domain\Line\LineRepository;
-use XcVm\Domain\Line\LineService;
-use XcVm\Domain\Line\PackageService;
-use XcVm\Domain\Security\BlocklistService;
-use XcVm\Domain\Server\ServerRepository;
-use XcVm\Domain\Stream\CategoryService;
-use XcVm\Domain\Stream\ConnectionTracker;
-use XcVm\Domain\Stream\ProviderService;
-use XcVm\Domain\Stream\StreamConfigRepository;
-use XcVm\Domain\Stream\StreamRepository;
-use XcVm\Domain\User\GroupService;
-use XcVm\Domain\User\TicketRepository;
-use XcVm\Domain\User\UserRepository;
-use XcVm\Domain\User\UserService;
-use XcVm\Domain\Vod\SeriesService;
-use XcVm\Infrastructure\Database\DatabaseFactory;
-use XcVm\Infrastructure\Redis\RedisManager;
-use XcVm\Module\Watch\WatchService;
-use XcVm\Streaming\Codec\FfmpegPaths;
-use XcVm\Streaming\Health\ProcessChecker;
+use Yaxun\Core\Auth\Authorization;
+use Yaxun\Core\Auth\AuthRepository;
+use Yaxun\Core\Backup\BackupService;
+use Yaxun\Core\Config\SettingsManager;
+use Yaxun\Core\Database\Database;
+use Yaxun\Core\Database\QueryHelper;
+use Yaxun\Core\Diagnostics\DiagnosticsService;
+use Yaxun\Core\Http\ApiClient;
+use Yaxun\Core\Http\CurlClient;
+use Yaxun\Core\Http\RequestManager;
+use Yaxun\Core\Util\AdminHelpers;
+use Yaxun\Core\Util\Encryption;
+use Yaxun\Core\Util\ImageUtils;
+use Yaxun\Core\Util\StreamUtils;
+use Yaxun\Core\Util\TimeUtils;
+use Yaxun\Domain\Bouquet\BouquetService;
+use Yaxun\Domain\Device\EnigmaService;
+use Yaxun\Domain\Device\MagService;
+use Yaxun\Domain\Epg\EPG;
+use Yaxun\Domain\Epg\EpgService;
+use Yaxun\Domain\Line\LineRepository;
+use Yaxun\Domain\Line\LineService;
+use Yaxun\Domain\Line\PackageService;
+use Yaxun\Domain\Security\BlocklistService;
+use Yaxun\Domain\Server\ServerRepository;
+use Yaxun\Domain\Stream\CategoryService;
+use Yaxun\Domain\Stream\ConnectionTracker;
+use Yaxun\Domain\Stream\ProviderService;
+use Yaxun\Domain\Stream\StreamConfigRepository;
+use Yaxun\Domain\Stream\StreamRepository;
+use Yaxun\Domain\User\GroupService;
+use Yaxun\Domain\User\TicketRepository;
+use Yaxun\Domain\User\UserRepository;
+use Yaxun\Domain\User\UserService;
+use Yaxun\Domain\Vod\SeriesService;
+use Yaxun\Infrastructure\Database\DatabaseFactory;
+use Yaxun\Infrastructure\Redis\RedisManager;
+use Yaxun\Module\Watch\WatchService;
+use Yaxun\Streaming\Codec\FfmpegPaths;
+use Yaxun\Streaming\Health\ProcessChecker;
 
-/** @var \XcVm\Core\Database\Database $db */
+/** @var \Yaxun\Core\Database\Database $db */
 
 include 'functions.php';
 session_write_close();
+\Yaxun\Core\Security\RequestSecurity::sendPanelSecurityHeaders();
+\Yaxun\Core\Security\RequestSecurity::enforceSameOriginMutation();
 
 if (!PHP_ERRORS) {
 	if (empty($_SERVER['HTTP_X_REQUESTED_WITH']) || strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) != 'xmlhttprequest') {
@@ -694,7 +696,7 @@ if (isset($_SESSION['hash'])) {
 				}
 
 				shell_exec(PHP_BIN . ' ' . MAIN_HOME . 'console.php cron:cache_engine');
-				$rCache = intval(trim(shell_exec('pgrep -U xc_vm | xargs ps -f -p | grep -E "cache_handler|XC_VM\\[CacheHandler\\]" | grep -v grep | grep -v pgrep | wc -l')));
+				$rCache = intval(trim(shell_exec('pgrep -U xc_vm | xargs ps -f -p | grep -E "cache_handler|(Yaxun|XC_VM)\\[CacheHandler\\]" | grep -v grep | grep -v pgrep | wc -l')));
 
 				if ($rCache != 0) {
 				} else {
@@ -2315,7 +2317,7 @@ if (isset($_SESSION['hash'])) {
 				if (!empty(RequestManager::getAll()['url'])) {
 					$rURL = StreamUtils::parseStreamURL(RequestManager::getAll()['url']);
 
-					if (StreamUtils::detectXC_VM($rURL) && SettingsManager::getAll()['api_probe']) {
+					if (StreamUtils::detectYaxun($rURL) && SettingsManager::getAll()['api_probe']) {
 						$rURLInfo = parse_url($rURL);
 						$rProbeURL = $rURLInfo['scheme'] . '://' . $rURLInfo['host'] . ((isset($rURLInfo['port']) ? ':' . $rURLInfo['port'] : '')) . '/probe/' . base64_encode($rURLInfo['path'] ?? '');
 
@@ -2439,7 +2441,7 @@ if (isset($_SESSION['hash'])) {
 					$rStreamInfoText = "<table style='width: 300px;' class='table-data' align='center'><tbody><tr><td colspan='4'>Stream probe failed!</td></tr></tbody></table>";
 					$rStreamInfo = null;
 
-					if (!(StreamUtils::detectXC_VM($rURL) && SettingsManager::getAll()['api_probe'])) {
+					if (!(StreamUtils::detectYaxun($rURL) && SettingsManager::getAll()['api_probe'])) {
 					} else {
 						$rURLInfo = parse_url($rURL);
 						$rProbeURL = $rURLInfo['scheme'] . '://' . $rURLInfo['host'] . ((isset($rURLInfo['port']) ? ':' . $rURLInfo['port'] : '')) . '/probe/' . base64_encode($rURLInfo['path'] ?? '');
@@ -2591,7 +2593,11 @@ if (isset($_SESSION['hash'])) {
 				$rSub = RequestManager::getAll()['sub'];
 
 				if ($rSub == 'delete') {
-					$rBackup = pathinfo(RequestManager::getAll()['filename'])['filename'];
+					$rBackup = preg_replace('/[^A-Za-z0-9._-]/', '', (string) (pathinfo((string) (RequestManager::getAll()['filename'] ?? ''))['filename'] ?? ''));
+					if ($rBackup === '' || strpos($rBackup, '..') !== false) {
+						echo json_encode(array('result' => false));
+						exit();
+					}
 
 					if (!file_exists(MAIN_HOME . 'backups/' . $rBackup . '.sql')) {
 					} else {
@@ -2609,7 +2615,11 @@ if (isset($_SESSION['hash'])) {
 				}
 
 				if ($rSub == 'restore') {
-					$rBackup = pathinfo(RequestManager::getAll()['filename'])['filename'];
+					$rBackup = preg_replace('/[^A-Za-z0-9._-]/', '', (string) (pathinfo((string) (RequestManager::getAll()['filename'] ?? ''))['filename'] ?? ''));
+					if ($rBackup === '' || strpos($rBackup, '..') !== false) {
+						echo json_encode(array('result' => false));
+						exit();
+					}
 					$rFilename = MAIN_HOME . 'backups/' . $rBackup . '.sql';
 
 					if (file_exists($rFilename)) {
@@ -2994,7 +3004,7 @@ if (isset($_SESSION['hash'])) {
 
 				shell_exec(MAIN_HOME . 'bin/redis/redis-server ' . MAIN_HOME . '/bin/redis/redis.conf > /dev/null 2>/dev/null &');
 				sleep(1);
-				exec("pgrep -U xc_vm | xargs ps | grep -E 'signals|XC_VM\\[Signals\\]' | awk '{print \$1}'", $rPID);
+				exec("pgrep -U xc_vm | xargs ps | grep -E 'signals|(Yaxun|XC_VM)\\[Signals\\]' | awk '{print \$1}'", $rPID);
 
 				if (!(0 < count($rPID) && is_numeric($rPID[0]))) {
 				} else {
@@ -3003,7 +3013,7 @@ if (isset($_SESSION['hash'])) {
 					shell_exec(PHP_BIN . ' ' . MAIN_HOME . 'console.php signals > /dev/null 2>/dev/null &');
 				}
 
-				exec("pgrep -U xc_vm | xargs ps | grep -E 'watchdog|XC_VM\\[Watchdog\\]' | awk '{print \$1}'", $rPID);
+				exec("pgrep -U xc_vm | xargs ps | grep -E 'watchdog|(Yaxun|XC_VM)\\[Watchdog\\]' | awk '{print \$1}'", $rPID);
 
 				if (!(0 < count($rPID) && is_numeric($rPID[0]))) {
 				} else {
@@ -3039,7 +3049,7 @@ if (isset($_SESSION['hash'])) {
 					shell_exec('kill -9 ' . $rPID);
 				}
 
-				exec("pgrep -U xc_vm | xargs ps | grep -E 'signals|XC_VM\\[Signals\\]' | awk '{print \$1}'", $rPID);
+				exec("pgrep -U xc_vm | xargs ps | grep -E 'signals|(Yaxun|XC_VM)\\[Signals\\]' | awk '{print \$1}'", $rPID);
 
 				if (!(0 < count($rPID) && is_numeric($rPID[0]))) {
 				} else {
@@ -3048,7 +3058,7 @@ if (isset($_SESSION['hash'])) {
 					shell_exec(PHP_BIN . ' ' . MAIN_HOME . 'console.php signals > /dev/null 2>/dev/null &');
 				}
 
-				exec("pgrep -U xc_vm | xargs ps | grep -E 'watchdog|XC_VM\\[Watchdog\\]' | awk '{print \$1}'", $rPID);
+				exec("pgrep -U xc_vm | xargs ps | grep -E 'watchdog|(Yaxun|XC_VM)\\[Watchdog\\]' | awk '{print \$1}'", $rPID);
 
 				if (!(0 < count($rPID) && is_numeric($rPID[0]))) {
 				} else {

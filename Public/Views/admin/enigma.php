@@ -1,7 +1,7 @@
 <?php
-use XcVm\Core\Config\SettingsManager;
-use XcVm\Domain\Bouquet\BouquetService;
-use XcVm\Domain\User\UserRepository;
+use Yaxun\Core\Config\SettingsManager;
+use Yaxun\Domain\Bouquet\BouquetService;
+use Yaxun\Domain\User\UserRepository;
 ?>
 <?php
 ?>

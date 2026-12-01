@@ -1,39 +1,39 @@
 <?php
 
-namespace XcVm\Infrastructure\Bootstrap;
+namespace Yaxun\Infrastructure\Bootstrap;
 
-use XcVm\Domain\Bouquet\BouquetService;
-use XcVm\Domain\Device\EnigmaService;
-use XcVm\Domain\Device\MagService;
-use XcVm\Domain\Epg\EPG;
-use XcVm\Domain\Epg\EpgService;
-use XcVm\Domain\Line\LineRepository;
-use XcVm\Domain\Line\LineService;
-use XcVm\Domain\Line\PackageService;
-use XcVm\Domain\Security\BlocklistService;
-use XcVm\Domain\Server\ServerRepository;
-use XcVm\Domain\Server\ServerService;
-use XcVm\Domain\Server\SettingsService;
-use XcVm\Domain\Stream\CategoryService;
-use XcVm\Domain\Stream\ChannelService;
-use XcVm\Domain\Stream\ConnectionTracker;
-use XcVm\Domain\Stream\PlaylistGenerator;
-use XcVm\Domain\Stream\ProfileService;
-use XcVm\Domain\Stream\ProviderService;
-use XcVm\Domain\Stream\RadioService;
-use XcVm\Domain\Stream\StreamConfigRepository;
-use XcVm\Domain\Stream\StreamProcess;
-use XcVm\Domain\Stream\StreamRepository;
-use XcVm\Domain\Stream\StreamService;
-use XcVm\Domain\User\GroupService;
-use XcVm\Domain\User\ResellerAPI;
-use XcVm\Domain\User\TicketRepository;
-use XcVm\Domain\User\UserRepository;
-use XcVm\Domain\User\UserService;
-use XcVm\Domain\Vod\EpisodeService;
-use XcVm\Domain\Vod\MovieService;
-use XcVm\Domain\Vod\SeriesService;
-use XcVm\Domain\Vod\TMDbService;
+use Yaxun\Domain\Bouquet\BouquetService;
+use Yaxun\Domain\Device\EnigmaService;
+use Yaxun\Domain\Device\MagService;
+use Yaxun\Domain\Epg\EPG;
+use Yaxun\Domain\Epg\EpgService;
+use Yaxun\Domain\Line\LineRepository;
+use Yaxun\Domain\Line\LineService;
+use Yaxun\Domain\Line\PackageService;
+use Yaxun\Domain\Security\BlocklistService;
+use Yaxun\Domain\Server\ServerRepository;
+use Yaxun\Domain\Server\ServerService;
+use Yaxun\Domain\Server\SettingsService;
+use Yaxun\Domain\Stream\CategoryService;
+use Yaxun\Domain\Stream\ChannelService;
+use Yaxun\Domain\Stream\ConnectionTracker;
+use Yaxun\Domain\Stream\PlaylistGenerator;
+use Yaxun\Domain\Stream\ProfileService;
+use Yaxun\Domain\Stream\ProviderService;
+use Yaxun\Domain\Stream\RadioService;
+use Yaxun\Domain\Stream\StreamConfigRepository;
+use Yaxun\Domain\Stream\StreamProcess;
+use Yaxun\Domain\Stream\StreamRepository;
+use Yaxun\Domain\Stream\StreamService;
+use Yaxun\Domain\User\GroupService;
+use Yaxun\Domain\User\ResellerAPI;
+use Yaxun\Domain\User\TicketRepository;
+use Yaxun\Domain\User\UserRepository;
+use Yaxun\Domain\User\UserService;
+use Yaxun\Domain\Vod\EpisodeService;
+use Yaxun\Domain\Vod\MovieService;
+use Yaxun\Domain\Vod\SeriesService;
+use Yaxun\Domain\Vod\TMDbService;
 
 /**
  * DomainDatabaseWiring — inject the request-scoped $db into every domain class.
@@ -47,10 +47,10 @@ use XcVm\Domain\Vod\TMDbService;
  * domain service — in particular LegacyInitializer::initCore(), which invokes
  * ServerRepository::getAll() via exportGlobals().
  *
- * @package XC_VM_Infrastructure_Bootstrap
+ * @package Yaxun_Infrastructure_Bootstrap
  * @author  Divarion_D <https://github.com/Divarion-D>
  * @copyright 2025-2026 Vateron Media
- * @link    https://github.com/Vateron-Media/XC_VM
+ * @link    https://github.com/TalaveraSama/fork_xc_vm
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 class DomainDatabaseWiring {

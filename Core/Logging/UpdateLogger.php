@@ -1,6 +1,6 @@
 <?php
 
-namespace XcVm\Core\Logging;
+namespace Yaxun\Core\Logging;
 
 /**
  * UpdateLogger — dedicated log for system update operations.
@@ -10,10 +10,10 @@ namespace XcVm\Core\Logging;
  *
  * Format: [2026-04-12 14:30:00] [INFO] Message text
  *
- * @package XC_VM_Core_Logging
+ * @package Yaxun_Core_Logging
  * @author  Divarion_D <https://github.com/Divarion-D>
  * @copyright 2025-2026 Vateron Media
- * @link    https://github.com/Vateron-Media/XC_VM
+ * @link    https://github.com/TalaveraSama/fork_xc_vm
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 

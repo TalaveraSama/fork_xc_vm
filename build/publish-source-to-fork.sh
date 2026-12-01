@@ -220,7 +220,7 @@ git symbolic-ref HEAD "refs/heads/$BRANCH"
 git config user.name  "$(git -C "$REPO_ROOT" config user.name  || echo 'xc_vm fork')"
 git config user.email "$(git -C "$REPO_ROOT" config user.email || echo 'noreply@users.noreply.github.com')"
 git add -A
-git commit -q -m "XC_VM $(sed -nE "s/.*define\('XC_VM_VERSION', *'([^']+)'\).*/\1/p" \
+git commit -q -m "XC_VM $(sed -nE "s/.*define\('(YAXUN|XC_VM)_VERSION', *'([^']+)'\).*/\2/p" \
   Core/Config/AppConfig.php | head -1) with the Flussonic module
 
 Source and bundled runtime for this fork, assembled from

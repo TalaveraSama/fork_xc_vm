@@ -1,10 +1,10 @@
 <?php
 
-namespace XcVm\Core\Module;
+namespace Yaxun\Core\Module;
 
-use XcVm\Core\Database\Database;
-use XcVm\Core\Http\Router;
-use XcVm\Core\Module\Contract\CronProviderInterface;
+use Yaxun\Core\Database\Database;
+use Yaxun\Core\Http\Router;
+use Yaxun\Core\Module\Contract\CronProviderInterface;
 
 /**
  * BaseModule — abstract base class for module implementations.
@@ -15,10 +15,10 @@ use XcVm\Core\Module\Contract\CronProviderInterface;
  * getName() and getVersion() remain abstract — they are identity
  * contracts and must be unique per module.
  *
- * @package XC_VM_Core_Module
+ * @package Yaxun_Core_Module
  * @author  Divarion_D <https://github.com/Divarion-D>
  * @copyright 2025-2026 Vateron Media
- * @link    https://github.com/Vateron-Media/XC_VM
+ * @link    https://github.com/TalaveraSama/fork_xc_vm
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 abstract class BaseModule implements ModuleInterface, MigratableInterface, CronProviderInterface {
@@ -40,10 +40,10 @@ abstract class BaseModule implements ModuleInterface, MigratableInterface, CronP
     /**
      * Boot hook: register services/bindings into the container. No-op by default.
      *
-     * @param \XcVm\Core\Container\ServiceContainer $container The DI container.
+     * @param \Yaxun\Core\Container\ServiceContainer $container The DI container.
      * @return void
      */
-    public function boot(\XcVm\Core\Container\ServiceContainer $container): void {}
+    public function boot(\Yaxun\Core\Container\ServiceContainer $container): void {}
 
     /**
      * Event subscribers provided by the module. Empty by default.
@@ -65,10 +65,10 @@ abstract class BaseModule implements ModuleInterface, MigratableInterface, CronP
     /**
      * Register the module's CLI commands. No-op by default.
      *
-     * @param \XcVm\Cli\CommandRegistry $registry The CLI command registry.
+     * @param \Yaxun\Cli\CommandRegistry $registry The CLI command registry.
      * @return void
      */
-    public function registerCommands(\XcVm\Cli\CommandRegistry $registry): void {}
+    public function registerCommands(\Yaxun\Cli\CommandRegistry $registry): void {}
 
     /**
      * Register the module's navbar entries. No-op by default.

@@ -1,6 +1,6 @@
 <?php
 
-namespace XcVm\Infrastructure\Database;
+namespace Yaxun\Infrastructure\Database;
 
 /**
  * DatabaseAware — shared static database-access pattern for domain/module classes.
@@ -27,14 +27,14 @@ namespace XcVm\Infrastructure\Database;
  * Each using class gets its own static $db (trait static properties are
  * per-using-class), preserving the previous behaviour.
  *
- * @package XC_VM_Infrastructure_Database
+ * @package Yaxun_Infrastructure_Database
  * @author  Divarion_D <https://github.com/Divarion-D>
  * @copyright 2025-2026 Vateron Media
- * @link    https://github.com/Vateron-Media/XC_VM
+ * @link    https://github.com/TalaveraSama/fork_xc_vm
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 trait DatabaseAware {
-	/** @var \XcVm\Core\Database\DatabaseHandler|null Explicitly injected handler (optional). */
+	/** @var \Yaxun\Core\Database\DatabaseHandler|null Explicitly injected handler (optional). */
 	private static $db = null;
 
 	/**
@@ -43,7 +43,7 @@ trait DatabaseAware {
 	 * Optional — when omitted, db() falls back to DatabaseFactory. Kept for
 	 * tests/mocks and backward compatibility with DomainDatabaseWiring.
 	 *
-	 * @param \XcVm\Core\Database\DatabaseHandler $db Database handler.
+	 * @param \Yaxun\Core\Database\DatabaseHandler $db Database handler.
 	 * @return void
 	 */
 	public static function setDb($db): void {

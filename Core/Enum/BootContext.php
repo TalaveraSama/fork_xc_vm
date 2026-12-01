@@ -1,17 +1,17 @@
 <?php
 
-namespace XcVm\Core\Enum;
+namespace Yaxun\Core\Enum;
 
-use XcVm\Core\Database\Database;
-use XcVm\Core\Init\LegacyInitializer;
-use XcVm\Core\Localization\Translator;
+use Yaxun\Core\Database\Database;
+use Yaxun\Core\Init\LegacyInitializer;
+use Yaxun\Core\Localization\Translator;
 
 /**
- * Boot context for XC_Bootstrap::boot().
+ * Boot context for Yaxun_Bootstrap::boot().
  *
  * Replace CONTEXT_* string constants — exhaustive match() enforced by PHP.
  *
- * @package XC_VM_Core_Enum
+ * @package Yaxun_Core_Enum
  * @author  Divarion_D <https://github.com/Divarion-D>
  * @copyright 2025-2026 Vateron Media
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html

@@ -2,29 +2,23 @@
 
 $rSessionTimeout = 60;
 
-if (defined('TMP_PATH')) {
-} else {
+if (!defined('TMP_PATH')) {
 	define('TMP_PATH', '/home/xc_vm/tmp/');
 }
 
-if (session_status() != PHP_SESSION_NONE || headers_sent()) {
-} else {
-	session_start();
+if (!defined('MAIN_HOME')) {
+	define('MAIN_HOME', dirname(__DIR__, 3) . '/');
 }
+require_once MAIN_HOME . 'Core/Security/RequestSecurity.php';
 
-if (!(isset($_SESSION['hash']) && isset($_SESSION['last_activity']) && $rSessionTimeout * 60 < time() - $_SESSION['last_activity'])) {
-} else {
+\Yaxun\Core\Security\RequestSecurity::startSecureSession();
+
+if (isset($_SESSION['hash'], $_SESSION['last_activity']) && $rSessionTimeout * 60 < time() - $_SESSION['last_activity']) {
 	foreach (array('hash', 'ip', 'code', 'verify', 'last_activity') as $rKey) {
-		if (!isset($_SESSION[$rKey])) {
-		} else {
-			unset($_SESSION[$rKey]);
-		}
+		unset($_SESSION[$rKey]);
 	}
 
-	if (session_status() !== PHP_SESSION_NONE || headers_sent()) {
-	} else {
-		session_start();
-	}
+	\Yaxun\Core\Security\RequestSecurity::startSecureSession();
 }
 
 if (!isset($_SESSION['hash'])) {

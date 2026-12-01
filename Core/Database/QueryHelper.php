@@ -1,6 +1,6 @@
 <?php
 
-namespace XcVm\Core\Database;
+namespace Yaxun\Core\Database;
 
 /*
  * \XC_VM — Утилиты для работы с SQL-запросами

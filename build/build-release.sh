@@ -67,9 +67,9 @@ while [ $# -gt 0 ]; do
 done
 
 if [ -z "$VERSION" ]; then
-  VERSION=$(sed -nE "s/.*define\('XC_VM_VERSION', *'([^']+)'\).*/\1/p" Core/Config/AppConfig.php | head -1)
+  VERSION=$(sed -nE "s/.*define\('(YAXUN|XC_VM)_VERSION', *'([^']+)'\).*/\2/p" Core/Config/AppConfig.php | head -1)
 fi
-[ -n "$VERSION" ] || { echo "build-release: cannot read XC_VM_VERSION" >&2; exit 1; }
+[ -n "$VERSION" ] || { echo "build-release: cannot read YAXUN_VERSION / XC_VM_VERSION" >&2; exit 1; }
 
 # The binary layer lives wherever `bin/` is committed. Prefer an explicit ref,
 # otherwise this branch if it carries bin/, otherwise the default branch.
@@ -471,7 +471,7 @@ say "Staged OK — $(find "$STAGE" -type f | wc -l) files, $(du -sh "$STAGE" | c
 
 # ── 8. Package ───────────────────────────────────────────────────
 say "Packaging"
-rm -f "$OUT_DIR/xc_vm.tar.gz" "$OUT_DIR/XC_VM.zip" "$OUT_DIR/hashes.md5"
+rm -f "$OUT_DIR/xc_vm.tar.gz" "$OUT_DIR/XC_VM.zip" "$OUT_DIR/Yaxun.zip" "$OUT_DIR/hashes.md5"
 
 tar -czf "$OUT_DIR/xc_vm.tar.gz" -C "$STAGE" .
 
@@ -484,7 +484,8 @@ done
 # shellcheck disable=SC2086
 (cd "$WORK" && zip -q "$OUT_DIR/XC_VM.zip" $zip_entries)
 (cd "$OUT_DIR" && zip -q -j XC_VM.zip xc_vm.tar.gz)
-(cd "$OUT_DIR" && md5sum xc_vm.tar.gz XC_VM.zip | awk '{print $1, $2}' > hashes.md5)
+cp -f "$OUT_DIR/XC_VM.zip" "$OUT_DIR/Yaxun.zip"
+(cd "$OUT_DIR" && md5sum xc_vm.tar.gz XC_VM.zip Yaxun.zip | awk '{print $1, $2}' > hashes.md5)
 
 say "Done"
 ls -la "$OUT_DIR"

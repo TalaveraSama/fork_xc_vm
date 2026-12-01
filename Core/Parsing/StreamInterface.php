@@ -1,6 +1,6 @@
 <?php
 
-namespace XcVm\Core\Parsing;
+namespace Yaxun\Core\Parsing;
 
 /**
  * Interface describing a stream provider

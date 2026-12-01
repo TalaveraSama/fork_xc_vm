@@ -1,8 +1,8 @@
 <?php
 
-namespace XcVm\Domain\Vod;
+namespace Yaxun\Domain\Vod;
 
-use XcVm\Core\Config\SettingsManager;
+use Yaxun\Core\Config\SettingsManager;
 
 /**
  * TmdbPopularCron
@@ -16,15 +16,15 @@ use XcVm\Core\Config\SettingsManager;
  *   - Сбор популярных live-потоков по активности
  *   - Запись результатов в файлы (tmdb_popular, live_popular)
  *
- * @package XC_VM_Domain_Vod
+ * @package Yaxun_Domain_Vod
  * @author  Divarion_D <https://github.com/Divarion-D>
  * @copyright 2025-2026 Vateron Media
- * @link    https://github.com/Vateron-Media/XC_VM
+ * @link    https://github.com/TalaveraSama/fork_xc_vm
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 
 class TmdbPopularCron {
-    use \XcVm\Infrastructure\Database\DatabaseAware;
+    use \Yaxun\Infrastructure\Database\DatabaseAware;
 
 
     /**

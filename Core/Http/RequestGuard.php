@@ -1,6 +1,6 @@
 <?php
 
-use XcVm\Core\Logging\Logger;
+use Yaxun\Core\Logging\Logger;
 
 /**
  * Защита HTTP-запросов и инициализация логгера
@@ -21,10 +21,10 @@ use XcVm\Core\Logging\Logger;
  *   $rSettings   — массив настроек панели (из файлового кэша)
  *   $rShowErrors — флаг показа ошибок
  *
- * @package XC_VM_Core_Http
+ * @package Yaxun_Core_Http
  * @author  Divarion_D <https://github.com/Divarion-D>
  * @copyright 2025-2026 Vateron Media
- * @link    https://github.com/Vateron-Media/XC_VM
+ * @link    https://github.com/TalaveraSama/fork_xc_vm
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 
@@ -43,7 +43,7 @@ if (!isset($_SERVER['argc'])) {
                 $rData = file_get_contents(CACHE_TMP_PATH . 'allowed_domains');
                 $rAllowedDomains = igbinary_unserialize($rData);
 
-                if (!(is_array($rAllowedDomains) && !in_array(HOST, $rAllowedDomains) && HOST != 'xc_vm') || filter_var(HOST, FILTER_VALIDATE_IP)) {
+                if (!(is_array($rAllowedDomains) && !in_array(HOST, $rAllowedDomains) && HOST != 'yaxun' && HOST != 'xc_vm') || filter_var(HOST, FILTER_VALIDATE_IP)) {
                 } else {
                     generateError('INVALID_HOST');
                 }

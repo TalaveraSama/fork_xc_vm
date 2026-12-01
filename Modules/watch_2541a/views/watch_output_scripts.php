@@ -12,9 +12,9 @@
 		};
 
 		// Permission flags (emitted server-side; the controller returns clean JSON).
-		var canServers = <?= \XcVm\Core\Auth\Authorization::check('adv', 'servers') ? 'true' : 'false'; ?>;
-		var canEditMovie = <?= \XcVm\Core\Auth\Authorization::check('adv', 'edit_movie') ? 'true' : 'false'; ?>;
-		var canEditEpisode = <?= \XcVm\Core\Auth\Authorization::check('adv', 'edit_episode') ? 'true' : 'false'; ?>;
+		var canServers = <?= \Yaxun\Core\Auth\Authorization::check('adv', 'servers') ? 'true' : 'false'; ?>;
+		var canEditMovie = <?= \Yaxun\Core\Auth\Authorization::check('adv', 'edit_movie') ? 'true' : 'false'; ?>;
+		var canEditEpisode = <?= \Yaxun\Core\Auth\Authorization::check('adv', 'edit_episode') ? 'true' : 'false'; ?>;
 		var WATCH_STATUS = { 1: ["success", "ADDED"], 2: ["danger", "SQL FAILED"], 3: ["danger", "NO CATEGORY"], 4: ["danger", "NO TMDb MATCH"], 5: ["danger", "INVALID FILE"], 6: ["info", "UPGRADED"] };
 		function esc(v) { return $("<div>").text(v == null ? "" : v).html(); }
 		function typeCell(d) { return d == 1 ? "Movies" : (d == 2 ? "Series" : ""); }

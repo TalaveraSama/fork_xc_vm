@@ -1,6 +1,6 @@
 <?php
 
-use XcVm\Core\Config\SettingsManager;
+use Yaxun\Core\Config\SettingsManager;
 
 echo '<div class="wrapper boxed-layout"';
 

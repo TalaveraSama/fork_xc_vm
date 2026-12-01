@@ -1,6 +1,6 @@
 <?php
 
-use XcVm\Core\Config\SettingsManager;
+use Yaxun\Core\Config\SettingsManager;
 
 $xmIsDark = ($rThemes[$rUserInfo['theme']]['dark'] ?? false);
 $xmTheme  = $xmIsDark ? 'xm-dark' : 'xm-light';

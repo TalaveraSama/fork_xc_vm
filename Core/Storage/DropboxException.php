@@ -1,6 +1,6 @@
 <?php
 
-namespace XcVm\Core\Storage;
+namespace Yaxun\Core\Storage;
 
 class DropboxException extends \Exception {
 	private $tag;

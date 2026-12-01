@@ -1,18 +1,18 @@
 <?php
 
-use XcVm\Cli\Commands\MigrateCommand;
-use XcVm\Core\Auth\AuthRepository;
-use XcVm\Core\Database\Database;
-use XcVm\Core\Database\DatabaseHandler;
-use XcVm\Core\Database\QueryHelper;
+use Yaxun\Cli\Commands\MigrateCommand;
+use Yaxun\Core\Auth\AuthRepository;
+use Yaxun\Core\Database\Database;
+use Yaxun\Core\Database\DatabaseHandler;
+use Yaxun\Core\Database\QueryHelper;
 
 /**
  * Database migration logic
  *
- * @package XC_VM_CLI
+ * @package Yaxun_CLI
  * @author  Divarion_D <https://github.com/Divarion-D>
  * @copyright 2025-2026 Vateron Media
- * @link    https://github.com/Vateron-Media/XC_VM
+ * @link    https://github.com/TalaveraSama/fork_xc_vm
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 
@@ -52,7 +52,7 @@ if ($odb->num_rows() > 0) {
         echo "\n" . "Couldn't find anything to migrate in the `xc_vm_migrate` database. Please ensure you restore your backup to that database specifically." . "\n\n";
         exit();
     }
-    echo "\n" . 'Migrating database to \XC_VM...' . "\n\n";
+    echo "\n" . 'Migrating database to Yaxun...' . "\n\n";
 
     if (in_array('access_codes', $rMigrateOptions)) {
         $odb->query('SELECT * FROM `access_codes`;');
@@ -646,7 +646,7 @@ if ($odb->num_rows() > 0) {
         echo "\n" . "Couldn't find anything to migrate in the `xc_vm_migrate` database. Please ensure you restore your backup to that database specifically." . "\n\n";
         exit();
     }
-    echo "\n" . 'Migrating database to \XC_VM...' . "\n\n";
+    echo "\n" . 'Migrating database to Yaxun...' . "\n\n";
 
     echo 'Remapping bouquets.' . "\n";
     $rSeriesMap = $rBouquetMap = array();
@@ -1597,7 +1597,7 @@ try {
 if (in_array('access_codes', $rMigrateOptions)) {
     echo "\n" . 'Admin acces code: ' . $AdminAccesCode;
 }
-echo "\n" . 'Migration has been completed!' . "\n\n" . 'Your settings have been reset to the \XC_VM default, please take some time to review the settings page and make the desired changes.' . "\n";
+echo "\n" . 'Migration has been completed!' . "\n\n" . 'Your settings have been reset to the Yaxun default, please take some time to review the settings page and make the desired changes.' . "\n";
 
 file_put_contents(TMP_PATH . '.migration.status', 2);
 if (is_object($odb)) {

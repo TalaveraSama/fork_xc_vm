@@ -1,9 +1,9 @@
 <?php
 
 declare(strict_types=1);
-namespace XcVm\Core\Auth;
+namespace Yaxun\Core\Auth;
 
-use XcVm\Core\Config\SettingsManager;
+use Yaxun\Core\Config\SettingsManager;
 
 /**
  * Bruteforce / Flood Guard
@@ -11,10 +11,10 @@ use XcVm\Core\Config\SettingsManager;
  * Centralized rate-limiting and brute-force protection.
  * (identical logic, unified here).
  *
- * @package XC_VM_Core_Auth
+ * @package Yaxun_Core_Auth
  * @author  Divarion_D <https://github.com/Divarion-D>
  * @copyright 2025-2026 Vateron Media
- * @link    https://github.com/Vateron-Media/XC_VM
+ * @link    https://github.com/TalaveraSama/fork_xc_vm
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 
@@ -40,8 +40,8 @@ class BruteforceGuard {
      * @return string
      */
     private static function getUserIP(): string {
-        if (class_exists(\XcVm\Core\Util\NetworkUtils::class, false)) {
-            return \XcVm\Core\Util\NetworkUtils::getUserIP();
+        if (class_exists(\Yaxun\Core\Util\NetworkUtils::class, false)) {
+            return \Yaxun\Core\Util\NetworkUtils::getUserIP();
         }
         return $_SERVER['REMOTE_ADDR'] ?? '';
     }
@@ -52,8 +52,8 @@ class BruteforceGuard {
      * @return array
      */
     private static function getAllowedIPs(): array {
-        if (class_exists(\XcVm\Domain\Server\ServerRepository::class, false)) {
-            return \XcVm\Domain\Server\ServerRepository::getAllowedIPs();
+        if (class_exists(\Yaxun\Domain\Server\ServerRepository::class, false)) {
+            return \Yaxun\Domain\Server\ServerRepository::getAllowedIPs();
         }
         if (isset($GLOBALS['rAllowedIPs'])) {
             return $GLOBALS['rAllowedIPs'];
@@ -67,8 +67,8 @@ class BruteforceGuard {
      * @return array
      */
     private static function getBlockedIPs(): array {
-        if (class_exists(\XcVm\Domain\Security\BlocklistService::class, false)) {
-            return \XcVm\Domain\Security\BlocklistService::getBlockedIPs();
+        if (class_exists(\Yaxun\Domain\Security\BlocklistService::class, false)) {
+            return \Yaxun\Domain\Security\BlocklistService::getBlockedIPs();
         }
         if (isset($GLOBALS['rBlockedIPs'])) {
             return $GLOBALS['rBlockedIPs'];
@@ -82,14 +82,25 @@ class BruteforceGuard {
      * @return object|null
      */
     private static function getDB(): ?object {
-        if (class_exists(\XcVm\Infrastructure\Database\DatabaseFactory::class, false) && \XcVm\Infrastructure\Database\DatabaseFactory::get() !== null) {
-            return \XcVm\Infrastructure\Database\DatabaseFactory::get();
+        if (class_exists(\Yaxun\Infrastructure\Database\DatabaseFactory::class, false) && \Yaxun\Infrastructure\Database\DatabaseFactory::get() !== null) {
+            return \Yaxun\Infrastructure\Database\DatabaseFactory::get();
         }
         global $db;
         if (is_object($db)) {
             return $db;
         }
         return null;
+    }
+
+    /**
+     * Validate and normalize an IP string before touching filesystem or signal queues.
+     */
+    private static function normalizeValidIP(?string $ip): string {
+        $candidate = trim((string) ($ip ?? ''));
+        if ($candidate === '' || !filter_var($candidate, FILTER_VALIDATE_IP)) {
+            return '';
+        }
+        return $candidate;
     }
 
     /**
@@ -100,17 +111,21 @@ class BruteforceGuard {
      * @param bool   $useCachedMode  Use signal-based blocking
      */
     private static function blockIP(string $ip, string $reason, bool $useCachedMode = false): void {
+        $ip = self::normalizeValidIP($ip);
+        if ($ip === '') {
+            return;
+        }
         if ($useCachedMode && !empty($GLOBALS['rCached'])) {
             $signalKey = (stripos($reason, 'BRUTEFORCE') !== false ? 'bruteforce_attack' : 'flood_attack');
-            \XcVm\Infrastructure\Signal\SignalQueue::push($signalKey . '/' . $ip, 1);
+            \Yaxun\Infrastructure\Signal\SignalQueue::push($signalKey . '/' . $ip, 1);
         } else {
             $db = self::getDB();
             if ($db) {
                 $db->query('INSERT INTO `blocked_ips` (`ip`,`notes`,`date`) VALUES(?,?,?)', $ip, $reason, time());
             }
             // Force-refresh blocked IPs cache
-            if (class_exists(\XcVm\Domain\Security\BlocklistService::class, false)) {
-                \XcVm\Domain\Security\BlocklistService::getBlockedIPs(true);
+            if (class_exists(\Yaxun\Domain\Security\BlocklistService::class, false)) {
+                \Yaxun\Domain\Security\BlocklistService::getBlockedIPs(true);
             }
         }
         touch(FLOOD_TMP_PATH . 'block_' . $ip);
@@ -131,9 +146,10 @@ class BruteforceGuard {
         if (!$ip) {
             $ip = self::getUserIP();
         }
+        $ip = self::normalizeValidIP($ip);
 
         $allowedIPs = self::getAllowedIPs();
-        if (empty($ip) || in_array($ip, $allowedIPs)) {
+        if ($ip === '' || in_array($ip, $allowedIPs)) {
             return;
         }
 
@@ -198,9 +214,10 @@ class BruteforceGuard {
         if (!$ip) {
             $ip = self::getUserIP();
         }
+        $ip = self::normalizeValidIP($ip);
 
         $allowedIPs = self::getAllowedIPs();
-        if (empty($ip) || in_array($ip, $allowedIPs)) {
+        if ($ip === '' || in_array($ip, $allowedIPs)) {
             return;
         }
 
@@ -259,9 +276,10 @@ class BruteforceGuard {
         if (!$ip) {
             $ip = self::getUserIP();
         }
+        $ip = self::normalizeValidIP($ip);
 
         $allowedIPs = self::getAllowedIPs();
-        if (empty($ip) || in_array($ip, $allowedIPs)) {
+        if ($ip === '' || in_array($ip, $allowedIPs)) {
             return;
         }
 

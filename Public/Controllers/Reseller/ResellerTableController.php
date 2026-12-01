@@ -1,12 +1,12 @@
 <?php
 
-namespace XcVm\Public\Controllers\Reseller;
+namespace Yaxun\Public\Controllers\Reseller;
 
-use XcVm\Core\Auth\AuthRepository;
-use XcVm\Core\Config\SettingsManager;
-use XcVm\Core\Http\RequestManager;
-use XcVm\Domain\User\UserRepository;
-use XcVm\Infrastructure\ResellerTableRenderer;/**
+use Yaxun\Core\Auth\AuthRepository;
+use Yaxun\Core\Config\SettingsManager;
+use Yaxun\Core\Http\RequestManager;
+use Yaxun\Domain\User\UserRepository;
+use Yaxun\Infrastructure\ResellerTableRenderer;/**
  * ResellerTableController — DataTables JSON endpoint for reseller panel.
  *
  * Migrated from reseller/table.php.
@@ -15,10 +15,10 @@ use XcVm\Infrastructure\ResellerTableRenderer;/**
  *
  * Supports both session-based access and API key access.
  *
- * @package XC_VM_Public_Controllers_Reseller
+ * @package Yaxun_Public_Controllers_Reseller
  * @author  Divarion_D <https://github.com/Divarion-D>
  * @copyright 2025-2026 Vateron Media
- * @link    https://github.com/Vateron-Media/XC_VM
+ * @link    https://github.com/TalaveraSama/fork_xc_vm
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 
@@ -49,7 +49,7 @@ class ResellerTableController extends BaseResellerController
                 $rUserID = $db->get_row()['id'];
                 $rIsAPI = true;
                 require_once MAIN_HOME . 'bootstrap.php';
-                \XC_Bootstrap::boot(\XC_Bootstrap::CONTEXT_ADMIN);
+                \Yaxun_Bootstrap::boot(\Yaxun_Bootstrap::CONTEXT_ADMIN);
                 $rUserInfo = UserRepository::getRegisteredUserById($rUserID);
                 $rPermissions = array_merge(AuthRepository::getPermissions($rUserInfo['member_group_id']), AuthRepository::getGroupPermissions($rUserInfo['id']));
                 $rPermissions['direct_reports'] = $rPermissions['direct_reports'] ?? [];

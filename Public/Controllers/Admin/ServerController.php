@@ -1,9 +1,9 @@
 <?php
 
-namespace XcVm\Public\Controllers\Admin;
+namespace Yaxun\Public\Controllers\Admin;
 
-use XcVm\Core\Config\SettingsManager;
-use XcVm\Domain\Server\ServerRepository;
+use Yaxun\Core\Config\SettingsManager;
+use Yaxun\Domain\Server\ServerRepository;
 
 /**
  * ServerController — редактирование сервера (admin/server.php).
@@ -13,10 +13,10 @@ use XcVm\Domain\Server\ServerRepository;
  *
  * @renders Views/admin/server.php
  *
- * @package XC_VM_Public_Controllers_Admin
+ * @package Yaxun_Public_Controllers_Admin
  * @author  Divarion_D <https://github.com/Divarion-D>
  * @copyright 2025-2026 Vateron Media
- * @link    https://github.com/Vateron-Media/XC_VM
+ * @link    https://github.com/TalaveraSama/fork_xc_vm
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 

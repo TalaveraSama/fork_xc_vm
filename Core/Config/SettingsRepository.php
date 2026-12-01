@@ -1,14 +1,14 @@
 <?php
 
-namespace XcVm\Core\Config;
+namespace Yaxun\Core\Config;
 
 /**
  * SettingsRepository — settings repository
  *
- * @package XC_VM_Core_Config
+ * @package Yaxun_Core_Config
  * @author  Divarion_D <https://github.com/Divarion-D>
  * @copyright 2025-2026 Vateron Media
- * @link    https://github.com/Vateron-Media/XC_VM
+ * @link    https://github.com/TalaveraSama/fork_xc_vm
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 
@@ -22,7 +22,7 @@ class SettingsRepository {
 	public static function getAll($rForce = false) {
 		global $db;
 		if (!$rForce) {
-			$rCache = \XcVm\Core\Cache\FileCache::getCache('settings', 20);
+			$rCache = \Yaxun\Core\Cache\FileCache::getCache('settings', 20);
 			if (!empty($rCache)) {
 				return $rCache;
 			}
@@ -49,7 +49,7 @@ class SettingsRepository {
 		}
 		$rOutput['api_ips'] = !empty($rOutput['api_ips']) ? explode(',', $rOutput['api_ips']) : [];
 
-		\XcVm\Core\Cache\FileCache::setCache('settings', $rOutput);
+		\Yaxun\Core\Cache\FileCache::setCache('settings', $rOutput);
 
 		return $rOutput;
 	}

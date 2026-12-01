@@ -1,6 +1,6 @@
 <?php
 
-namespace XcVm\Public\Controllers\Admin;
+namespace Yaxun\Public\Controllers\Admin;
 
 /**
  * SessionController — JSON endpoint проверки статуса сессии.
@@ -9,7 +9,7 @@ namespace XcVm\Public\Controllers\Admin;
  *
  * @renders (none — JSON response)
  *
- * @package XC_VM_Public_Controllers_Admin
+ * @package Yaxun_Public_Controllers_Admin
  */
 
 class SessionController extends BaseAdminController {

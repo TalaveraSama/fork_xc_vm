@@ -1,6 +1,6 @@
 <?php
 
-namespace XcVm\Core\Localization;
+namespace Yaxun\Core\Localization;
 
 /**
  * Translator — \XC_VM multilingual support system.
@@ -8,7 +8,7 @@ namespace XcVm\Core\Localization;
  * Loads translations from INI files, switches language via cookie,
  * automatically copies missing keys from en.ini into the current language.
  *
- * @package \XC_VM\Core\Localization
+ * @package Yaxun\Core\Localization
  * @author Divarion_D <https://github.com/Divarion-D>
  * @copyright 2025-2026 Vateron Media
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html

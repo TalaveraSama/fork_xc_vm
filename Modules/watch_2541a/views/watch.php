@@ -1,6 +1,6 @@
 <?php
 
-use XcVm\Module\Watch\WatchService;
+use Yaxun\Module\Watch\WatchService;
 
 /**
  * Watch Folders — listado de carpetas vigiladas.

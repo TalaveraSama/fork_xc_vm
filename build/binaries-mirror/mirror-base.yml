@@ -47,7 +47,7 @@ jobs:
           set -euo pipefail
           v='${{ inputs.version }}'
           if [ -z "$v" ]; then
-            v=$(sed -nE "s/.*define\('XC_VM_VERSION', *'([^']+)'\).*/\1/p" \
+            v=$(sed -nE "s/.*define\('(YAXUN|XC_VM)_VERSION', *'([^']+)'\).*/\2/p" \
                 Core/Config/AppConfig.php | head -1)
           fi
           [ -n "$v" ] || { echo "::error::could not determine the version"; exit 1; }

@@ -1,6 +1,6 @@
 {
-    "name": "vateron-media/xc-vm",
-    "description": "XC_VM IPTV panel — Composer autoloader (PSR-4) deployed as /home/xc_vm/. Regenerate with `composer dump-autoload` from this directory; never run `composer install` on the deploy path (vendor/ is committed and shipped).",
+    "name": "yaxun/panel",
+    "description": "Yaxun IPTV Streaming & Management Panel — Composer autoloader (PSR-4) deployed as /home/xc_vm/. Regenerate with `composer dump-autoload` from this directory; never run `composer install` on the deploy path (vendor/ is committed and shipped).",
     "type": "project",
     "license": "AGPL-3.0-or-later",
     "require": {
@@ -16,8 +16,11 @@
     },
     "autoload": {
         "psr-4": {
-            "XcVm\\": "./"
-        }
+            "Yaxun\\": "./"
+        },
+        "files": [
+            "Core/Runtime/AutoloadBridge.php"
+        ]
     },
     "config": {
         "optimize-autoloader": false,
@@ -28,10 +31,10 @@
     },
     "scripts": {
         "post-install-cmd": [
-            "@php -r \"fwrite(STDERR, \\\"[xc_vm] NOTE: vendor/ is committed and shipped. Use 'composer dump-autoload' to regenerate; do not run 'composer install' on the deploy path.\\n\\\");\""
+            "@php -r \"fwrite(STDERR, \\\"[yaxun] NOTE: vendor/ is committed and shipped. Use 'composer dump-autoload' to regenerate; do not run 'composer install' on the deploy path.\\n\\\");\""
         ],
         "post-update-cmd": [
-            "@php -r \"fwrite(STDERR, \\\"[xc_vm] NOTE: vendor/ + composer.lock are committed. After changing deps, commit composer.lock and re-commit a PRODUCTION-only vendor: composer install --no-dev.\\n\\\");\""
+            "@php -r \"fwrite(STDERR, \\\"[yaxun] NOTE: vendor/ + composer.lock are committed. After changing deps, commit composer.lock and re-commit a PRODUCTION-only vendor: composer install --no-dev.\\n\\\");\""
         ]
     }
 }

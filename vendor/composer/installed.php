@@ -1,6 +1,6 @@
 <?php return array(
     'root' => array(
-        'name' => 'vateron-media/xc-vm',
+        'name' => 'yaxun/panel',
         'pretty_version' => 'dev-main',
         'version' => 'dev-main',
         'reference' => 'eba89aac5a3baac3349c58877ef264ad46f69d57',

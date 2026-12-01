@@ -1,25 +1,25 @@
 <?php
 
-namespace XcVm\Domain\User;
+namespace Yaxun\Domain\User;
 
-use XcVm\Core\Auth\Authenticator;
-use XcVm\Core\Util\GeoIP;
-use XcVm\Domain\Bouquet\BouquetService;
-use XcVm\Domain\Security\BlocklistService;
-use XcVm\Infrastructure\Signal\SignalQueue;
+use Yaxun\Core\Auth\Authenticator;
+use Yaxun\Core\Util\GeoIP;
+use Yaxun\Domain\Bouquet\BouquetService;
+use Yaxun\Domain\Security\BlocklistService;
+use Yaxun\Infrastructure\Signal\SignalQueue;
 
 /**
  * UserRepository — user repository
  *
- * @package XC_VM_Domain_User
+ * @package Yaxun_Domain_User
  * @author  Divarion_D <https://github.com/Divarion-D>
  * @copyright 2025-2026 Vateron Media
- * @link    https://github.com/Vateron-Media/XC_VM
+ * @link    https://github.com/TalaveraSama/fork_xc_vm
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 
 class UserRepository {
-	use \XcVm\Infrastructure\Database\DatabaseAware;
+	use \Yaxun\Infrastructure\Database\DatabaseAware;
 
 	/**
 	 * Whether a freshly looked-up ISP should be written back to the line: only

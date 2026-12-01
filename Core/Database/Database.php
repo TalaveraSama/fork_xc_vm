@@ -1,16 +1,16 @@
 <?php
 
-namespace XcVm\Core\Database;
+namespace Yaxun\Core\Database;
 
-use XcVm\Core\Logging\FileLogger;
+use Yaxun\Core\Logging\FileLogger;
 
 /**
  * Database — database
  *
- * @package XC_VM_Core_Database
+ * @package Yaxun_Core_Database
  * @author  Divarion_D <https://github.com/Divarion-D>
  * @copyright 2025-2026 Vateron Media
- * @link    https://github.com/Vateron-Media/XC_VM
+ * @link    https://github.com/TalaveraSama/fork_xc_vm
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 
@@ -127,7 +127,7 @@ class Database {
 		}
 
 		try {
-			$this->dbh = \XC_VM::db_connect($migrate);
+			$this->dbh = \Yaxun\Core\Runtime\NativeRuntime::dbConnect((bool) $migrate);
 			if (!$this->dbh) {
 				if (!$graceful) {
 					exit(json_encode(array('error' => 'MySQL: Cannot connect to database! Please check credentials.')));

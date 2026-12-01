@@ -1,12 +1,12 @@
 <?php
 
-use XcVm\Core\Config\SettingsManager;
-use XcVm\Core\Http\RequestManager;
-use XcVm\Domain\Bouquet\BouquetService;
-use XcVm\Domain\Stream\CategoryService;
-use XcVm\Domain\Stream\StreamConfigRepository;
-use XcVm\Domain\Stream\StreamService;
-use XcVm\Domain\Vod\MovieService;
+use Yaxun\Core\Config\SettingsManager;
+use Yaxun\Core\Http\RequestManager;
+use Yaxun\Domain\Bouquet\BouquetService;
+use Yaxun\Domain\Stream\CategoryService;
+use Yaxun\Domain\Stream\StreamConfigRepository;
+use Yaxun\Domain\Stream\StreamService;
+use Yaxun\Domain\Vod\MovieService;
 
 if (isset(RequestManager::getAll()['type'])) {
     $rType = intval(RequestManager::getAll()['type']);

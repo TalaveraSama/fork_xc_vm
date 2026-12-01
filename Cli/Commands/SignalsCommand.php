@@ -1,20 +1,20 @@
 <?php
 
-namespace XcVm\Cli\Commands;
+namespace Yaxun\Cli\Commands;
 
-use XcVm\Cli\CommandInterface;
-use XcVm\Cli\DaemonTrait;
-use XcVm\Core\Config\SettingsManager;
-use XcVm\Domain\Server\ServerRepository;
-use XcVm\Infrastructure\Redis\RedisManager;
+use Yaxun\Cli\CommandInterface;
+use Yaxun\Cli\DaemonTrait;
+use Yaxun\Core\Config\SettingsManager;
+use Yaxun\Domain\Server\ServerRepository;
+use Yaxun\Infrastructure\Redis\RedisManager;
 
 /**
  * SignalsCommand — signals command
  *
- * @package XC_VM_CLI_Commands
+ * @package Yaxun_CLI_Commands
  * @author  Divarion_D <https://github.com/Divarion-D>
  * @copyright 2025-2026 Vateron Media
- * @link    https://github.com/Vateron-Media/XC_VM
+ * @link    https://github.com/TalaveraSama/fork_xc_vm
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 
@@ -32,7 +32,7 @@ class SignalsCommand implements CommandInterface {
 	}
 
 	public function execute(array $rArgs): int {
-		if (!$this->assertRunAsXcVm()) {
+		if (!$this->assertRunAsSystemUser()) {
 			return 1;
 		}
 		if (!$this->acquireDaemonLock('signals')) {
@@ -41,9 +41,9 @@ class SignalsCommand implements CommandInterface {
 
 		global $db;
 
-		$this->setProcessTitle('XC_VM[Signals]');
+		$this->setProcessTitle('Yaxun[Signals]');
 		$this->killStaleProcesses('console.php signals');
-		$this->killStaleProcesses('XC_VM\\[Signals\\]');
+		$this->killStaleProcesses('(Yaxun|XC_VM)\\[Signals\\]');
 		$this->initDaemonMD5();
 		$this->initRedisIfEnabled();
 

@@ -1,11 +1,11 @@
 #!/home/xc_vm/bin/php/bin/php
 <?php
 
-use XcVm\Cli\CommandInterface;
-use XcVm\Cli\CommandRegistry;
-use XcVm\Core\Http\Router;
-use XcVm\Core\Module\ModuleInterface;
-use XcVm\Core\Module\ModuleLoader;
+use Yaxun\Cli\CommandInterface;
+use Yaxun\Cli\CommandRegistry;
+use Yaxun\Core\Http\Router;
+use Yaxun\Core\Module\ModuleInterface;
+use Yaxun\Core\Module\ModuleLoader;
 
 /**
  * XC_VM Console — единая точка входа для CLI-команд и cron-задач.
@@ -23,10 +23,10 @@ use XcVm\Core\Module\ModuleLoader;
  * Команды регистрируются ниже явно — добавьте свою команду в секцию
  * "Register commands" после создания класса, реализующего CommandInterface.
  *
- * @package XC_VM
+ * @package Yaxun
  * @author  Divarion_D <https://github.com/Divarion-D>
  * @copyright 2025-2026 Vateron Media
- * @link    https://github.com/Vateron-Media/XC_VM
+ * @link    https://github.com/TalaveraSama/fork_xc_vm
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 
@@ -42,8 +42,8 @@ if (php_sapi_name() !== 'cli') {
 require_once __DIR__ . '/bootstrap.php';
 // CommandInterface / CommandRegistry are PSR-4 autoloaded via Composer.
 
-XC_Bootstrap::boot(XC_Bootstrap::CONTEXT_CLI, [
-	'process' => 'XC_VM[Console]',
+Yaxun_Bootstrap::boot(Yaxun_Bootstrap::CONTEXT_CLI, [
+	'process' => 'Yaxun[Console]',
 ]);
 
 // ─── Registry ────────────────────────────────────────────────────
@@ -55,8 +55,8 @@ $rRegistry = new CommandRegistry();
 // Each directory maps to its PSR-4 namespace; classes are resolved by FQCN and
 // loaded by the Composer autoloader (no manual require, no basename==classname).
 $rCommandDirs = [
-	__DIR__ . '/Cli/Commands' => 'XcVm\\Cli\\Commands\\',
-	__DIR__ . '/Cli/CronJobs' => 'XcVm\\Cli\\CronJobs\\',
+	__DIR__ . '/Cli/Commands' => 'Yaxun\\Cli\\Commands\\',
+	__DIR__ . '/Cli/CronJobs' => 'Yaxun\\Cli\\CronJobs\\',
 ];
 
 foreach ($rCommandDirs as $rDir => $rNamespace) {
@@ -88,7 +88,7 @@ $rModuleLoader->registerAllCommands($rRegistry);
 // CLI commands hit "::setDb() must be called before use." — the web path boots
 // modules in index.php, so the CLI must do the same. No Router in CLI, so route
 // registration is skipped.
-$rModuleLoader->bootAll(XC_Bootstrap::getContainer());
+$rModuleLoader->bootAll(Yaxun_Bootstrap::getContainer());
 
 // ─── Dispatch ────────────────────────────────────────────────────
 

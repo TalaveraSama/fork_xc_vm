@@ -1,8 +1,8 @@
 <?php
 
-use XcVm\Domain\Server\ServerRepository;
-use XcVm\Domain\Stream\CategoryService;
-use XcVm\Domain\Stream\StreamConfigRepository;
+use Yaxun\Domain\Server\ServerRepository;
+use Yaxun\Domain\Stream\CategoryService;
+use Yaxun\Domain\Stream\StreamConfigRepository;
 
 ?>
 <div class="wrapper"<?php

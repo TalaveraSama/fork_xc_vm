@@ -1,26 +1,26 @@
 <?php
 
-use XcVm\Core\Auth\AuthService;
-use XcVm\Core\Auth\BruteforceGuard;
-use XcVm\Core\GeoIP\GeoIPService;
-use XcVm\Core\Init\LegacyInitializer;
-use XcVm\Core\Logging\DatabaseLogger;
-use XcVm\Core\Util\Encryption;
-use XcVm\Domain\Security\BlocklistService;
-use XcVm\Domain\Stream\ConnectionTracker;
-use XcVm\Domain\User\UserRepository;
-use XcVm\Infrastructure\Signal\SignalQueue;
-use XcVm\Streaming\Balancer\ProxySelector;
-use XcVm\Streaming\Delivery\OffAirHandler;
-use XcVm\Streaming\Delivery\StreamRedirector;
+use Yaxun\Core\Auth\AuthService;
+use Yaxun\Core\Auth\BruteforceGuard;
+use Yaxun\Core\GeoIP\GeoIPService;
+use Yaxun\Core\Init\LegacyInitializer;
+use Yaxun\Core\Logging\DatabaseLogger;
+use Yaxun\Core\Util\Encryption;
+use Yaxun\Domain\Security\BlocklistService;
+use Yaxun\Domain\Stream\ConnectionTracker;
+use Yaxun\Domain\User\UserRepository;
+use Yaxun\Infrastructure\Signal\SignalQueue;
+use Yaxun\Streaming\Balancer\ProxySelector;
+use Yaxun\Streaming\Delivery\OffAirHandler;
+use Yaxun\Streaming\Delivery\StreamRedirector;
 
 /**
  * Stream authentication and session handler
  *
- * @package XC_VM_Web_Stream
+ * @package Yaxun_Web_Stream
  * @author  Divarion_D <https://github.com/Divarion-D>
  * @copyright 2025-2026 Vateron Media
- * @link    https://github.com/Vateron-Media/XC_VM
+ * @link    https://github.com/TalaveraSama/fork_xc_vm
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 
@@ -183,12 +183,11 @@ if ($rExtension) {
 	$rPrebuffer = isset($rRequest['prebuffer']);
 
 	foreach (getallheaders() as $rKey => $rValue) {
-		if (strtoupper($rKey) == 'X-XC_VM-DETECT') {
+		$rUpperKey = strtoupper($rKey);
+		if ($rUpperKey === 'X-YAXUN-DETECT' || $rUpperKey === 'X-XC_VM-DETECT') {
 			$rRestreamDetect = true;
-		} else {
-			if (strtoupper($rKey) == 'X-XC_VM-PREBUFFER') {
-				$rPrebuffer = true;
-			}
+		} elseif ($rUpperKey === 'X-YAXUN-PREBUFFER' || $rUpperKey === 'X-XC_VM-PREBUFFER') {
+			$rPrebuffer = true;
 		}
 	}
 	$rIsEnigma = false;

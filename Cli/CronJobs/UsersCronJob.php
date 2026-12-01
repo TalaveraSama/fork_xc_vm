@@ -1,23 +1,23 @@
 <?php
 
-namespace XcVm\Cli\CronJobs;
+namespace Yaxun\Cli\CronJobs;
 
-use XcVm\Cli\CommandInterface;
-use XcVm\Cli\CronTrait;
-use XcVm\Core\Config\SettingsManager;
-use XcVm\Core\Process\ProcessManager;
-use XcVm\Core\Validation\InputValidator;
-use XcVm\Domain\Server\ServerRepository;
-use XcVm\Domain\Stream\ConnectionTracker;
-use XcVm\Infrastructure\Redis\RedisManager;
+use Yaxun\Cli\CommandInterface;
+use Yaxun\Cli\CronTrait;
+use Yaxun\Core\Config\SettingsManager;
+use Yaxun\Core\Process\ProcessManager;
+use Yaxun\Core\Validation\InputValidator;
+use Yaxun\Domain\Server\ServerRepository;
+use Yaxun\Domain\Stream\ConnectionTracker;
+use Yaxun\Infrastructure\Redis\RedisManager;
 
 /**
  * UsersCronJob — users cron job
  *
- * @package XC_VM_CLI_CronJobs
+ * @package Yaxun_CLI_CronJobs
  * @author  Divarion_D <https://github.com/Divarion-D>
  * @copyright 2025-2026 Vateron Media
- * @link    https://github.com/Vateron-Media/XC_VM
+ * @link    https://github.com/TalaveraSama/fork_xc_vm
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 
@@ -38,14 +38,14 @@ class UsersCronJob implements CommandInterface {
     }
 
     public function execute(array $rArgs): int {
-        if (!$this->assertRunAsXcVm()) {
+        if (!$this->assertRunAsSystemUser()) {
             return 1;
         }
 
         set_time_limit(0);
         ini_set('memory_limit', -1);
 
-        $this->setProcessTitle('XC_VM[Users]');
+        $this->setProcessTitle('Yaxun[Users]');
         $this->acquireCronLock();
 
         global $db;

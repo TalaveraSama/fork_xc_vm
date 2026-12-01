@@ -1,17 +1,17 @@
 <?php
 
-namespace XcVm\Streaming\Protection;
+namespace Yaxun\Streaming\Protection;
 
-use XcVm\Domain\Stream\ConnectionTracker;
-use XcVm\Infrastructure\Redis\RedisManager;
+use Yaxun\Domain\Stream\ConnectionTracker;
+use Yaxun\Infrastructure\Redis\RedisManager;
 
 /**
  * ConnectionLimiter — connection limiter
  *
- * @package XC_VM_Streaming_Protection
+ * @package Yaxun_Streaming_Protection
  * @author  Divarion_D <https://github.com/Divarion-D>
  * @copyright 2025-2026 Vateron Media
- * @link    https://github.com/Vateron-Media/XC_VM
+ * @link    https://github.com/TalaveraSama/fork_xc_vm
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 

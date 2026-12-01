@@ -1,16 +1,16 @@
 <?php
 
-namespace XcVm\Core\Http;
+namespace Yaxun\Core\Http;
 
-use XcVm\Core\Config\SettingsManager;
+use Yaxun\Core\Config\SettingsManager;
 
 /**
  * ApiClient — internal API communication
  *
- * @package XC_VM_Core_Http
+ * @package Yaxun_Core_Http
  * @author  Divarion_D <https://github.com/Divarion-D>
  * @copyright 2025-2026 Vateron Media
- * @link    https://github.com/Vateron-Media/XC_VM
+ * @link    https://github.com/TalaveraSama/fork_xc_vm
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 
@@ -24,7 +24,7 @@ class ApiClient {
 	 */
 	public static function request($rData, $rTimeout = 5) {
 		ini_set('default_socket_timeout', $rTimeout);
-		$rAPI = 'http://127.0.0.1:' . intval(\XcVm\Domain\Server\ServerRepository::getAll()[SERVER_ID]['http_broadcast_port']) . '/admin/api';
+		$rAPI = 'http://127.0.0.1:' . intval(\Yaxun\Domain\Server\ServerRepository::getAll()[SERVER_ID]['http_broadcast_port']) . '/admin/api';
 
 		if (!empty(SettingsManager::getAll()['api_pass'])) {
 			$rData['api_pass'] = SettingsManager::getAll()['api_pass'];

@@ -1,12 +1,12 @@
 <?php
 
-use XcVm\Core\Auth\AuthRepository;
-use XcVm\Core\Auth\SessionManager;
-use XcVm\Core\Config\SettingsManager;
-use XcVm\Core\Http\RequestManager;
-use XcVm\Core\Util\AdminHelpers;
-use XcVm\Core\Util\NetworkUtils;
-use XcVm\Domain\User\UserRepository;/**
+use Yaxun\Core\Auth\AuthRepository;
+use Yaxun\Core\Auth\SessionManager;
+use Yaxun\Core\Config\SettingsManager;
+use Yaxun\Core\Http\RequestManager;
+use Yaxun\Core\Util\AdminHelpers;
+use Yaxun\Core\Util\NetworkUtils;
+use Yaxun\Domain\User\UserRepository;/**
  * Admin functions bootstrap (Front Controller path).
  *
  * Extracted from admin/functions.php for FC use.
@@ -16,10 +16,10 @@ use XcVm\Domain\User\UserRepository;/**
  * @see admin/functions.php — оригинал (для direct nginx access)
  * @since Phase 10.5
  *
- * @package XC_VM_Infrastructure_Bootstrap
+ * @package Yaxun_Infrastructure_Bootstrap
  * @author  Divarion_D <https://github.com/Divarion-D>
  * @copyright 2025-2026 Vateron Media
- * @link    https://github.com/Vateron-Media/XC_VM
+ * @link    https://github.com/TalaveraSama/fork_xc_vm
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 
@@ -28,7 +28,7 @@ if (!defined('MAIN_HOME')) {
 }
 
 // Импорт глобальных переменных bootstrap'а.
-// XC_Bootstrap::boot(CONTEXT_ADMIN) использует `global` для записи переменных.
+// Yaxun_Bootstrap::boot(CONTEXT_ADMIN) использует `global` для записи переменных.
 // Когда этот файл включается из FC (4b bootstrap в scope index.php),
 // переменные доступны без global. Но при включении из метода контроллера —
 // нужен явный global.
@@ -37,7 +37,7 @@ global $db, $rSettings, $rMobile, $rServers, $rProxyServers, $rDetect,
        $rServerError, $allServersHealthy, $updateRequired, $rUserInfo;
 
 require_once MAIN_HOME . 'bootstrap.php';
-XC_Bootstrap::boot(XC_Bootstrap::CONTEXT_ADMIN);
+Yaxun_Bootstrap::boot(Yaxun_Bootstrap::CONTEXT_ADMIN);
 
 if ($rMobile) {
 	$rSettings['js_navigate'] = 0;
@@ -52,11 +52,11 @@ if (isset($_SESSION['hash'])) {
 	}
 
 	if (!empty($rUserInfo['hue']) && (!isset($_COOKIE['hue']) || $_COOKIE['hue'] != $rUserInfo['hue'])) {
-		setcookie('hue', $rUserInfo['hue'], time() + 604800);
+		setcookie('hue', (string) $rUserInfo['hue'], array('expires' => time() + 604800, 'path' => '/', 'samesite' => 'Lax'));
 	}
 
 	if (!isset($_COOKIE['theme']) || $_COOKIE['theme'] != $rUserInfo['theme']) {
-		setcookie('theme', $rUserInfo['theme'], time() + 604800);
+		setcookie('theme', (string) $rUserInfo['theme'], array('expires' => time() + 604800, 'path' => '/', 'samesite' => 'Lax'));
 	}
 
 	if (!isset($_COOKIE['lang']) || $_COOKIE['lang'] != $rUserInfo['lang']) {

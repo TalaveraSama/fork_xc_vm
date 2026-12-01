@@ -1,6 +1,6 @@
 <?php
 
-use XcVm\Core\Util\AdminHelpers;
+use Yaxun\Core\Util\AdminHelpers;
 
 if (count(get_included_files()) == 1) {
 	exit();
@@ -70,8 +70,9 @@ if (!isset($rModal) || !$rModal): ?>
 <?php if (!isset($_SETUP)): ?>
 	<?php include 'post.php'; ?>
 	<script>
-		window.XC_VM = window.XC_VM || {};
-		window.XC_VM.Config = {
+		window.Yaxun = window.Yaxun || window.XC_VM || {};
+		window.XC_VM = window.Yaxun;
+		window.Yaxun.Config = {
 			jsNavigate: <?php echo !empty($rSettings['js_navigate']) ? 'true' : 'false'; ?>,
 			headerStatsInterval: 5000,
 			i18n: {

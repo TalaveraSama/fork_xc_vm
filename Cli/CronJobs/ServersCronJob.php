@@ -1,22 +1,22 @@
 <?php
 
-namespace XcVm\Cli\CronJobs;
+namespace Yaxun\Cli\CronJobs;
 
-use XcVm\Cli\CommandInterface;
-use XcVm\Cli\CronTrait;
-use XcVm\Core\Config\SettingsManager;
-use XcVm\Core\Config\SettingsRepository;
-use XcVm\Core\Process\ProcessManager;
-use XcVm\Core\Util\SystemInfo;
-use XcVm\Domain\Server\ServerRepository;
+use Yaxun\Cli\CommandInterface;
+use Yaxun\Cli\CronTrait;
+use Yaxun\Core\Config\SettingsManager;
+use Yaxun\Core\Config\SettingsRepository;
+use Yaxun\Core\Process\ProcessManager;
+use Yaxun\Core\Util\SystemInfo;
+use Yaxun\Domain\Server\ServerRepository;
 
 /**
  * ServersCronJob — servers cron job
  *
- * @package XC_VM_CLI_CronJobs
+ * @package Yaxun_CLI_CronJobs
  * @author  Divarion_D <https://github.com/Divarion-D>
  * @copyright 2025-2026 Vateron Media
- * @link    https://github.com/Vateron-Media/XC_VM
+ * @link    https://github.com/TalaveraSama/fork_xc_vm
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 
@@ -34,11 +34,11 @@ class ServersCronJob implements CommandInterface {
     }
 
     public function execute(array $rArgs): int {
-        if (!$this->assertRunAsXcVm()) {
+        if (!$this->assertRunAsSystemUser()) {
             return 1;
         }
 
-        $this->initCron('XC_VM[Servers]');
+        $this->initCron('Yaxun[Servers]');
         $this->loadCron();
 
         return 0;
@@ -63,7 +63,7 @@ class ServersCronJob implements CommandInterface {
         SettingsManager::set(SettingsRepository::getAll(true));
 
         if (!ProcessManager::isNginxRunning()) {
-            echo 'XC_VM not running...' . "\n";
+            echo 'Yaxun not running...' . "\n";
             return;
         }
 
@@ -89,12 +89,12 @@ class ServersCronJob implements CommandInterface {
         // "ps | grep <word>" pipelines matched unrelated processes — e.g.
         // ffmpeg's -thread_queue_size satisfied the "queue" check, so the
         // encode queue daemon was never revived while any stream was up.
-        if (!ProcessManager::isAnyProcessRunning(array('XC_VM[Signals]', 'console.php signals'))) {
+        if (!ProcessManager::isAnyProcessRunning(array('Yaxun[Signals]', 'XC_VM[Signals]', 'console.php signals'))) {
             shell_exec(PHP_BIN . ' ' . MAIN_HOME . 'console.php signals > /dev/null 2>/dev/null &');
         }
 
         if ($rServers[SERVER_ID]['is_main']) {
-            $rCachePIDs = ProcessManager::findProcessPIDs(array('XC_VM[CacheHandler]', 'console.php cache_handler'));
+            $rCachePIDs = ProcessManager::findProcessPIDs(array('Yaxun[CacheHandler]', 'XC_VM[CacheHandler]', 'console.php cache_handler'));
             if (SettingsManager::getAll()['enable_cache'] && count($rCachePIDs) == 0) {
                 shell_exec(PHP_BIN . ' ' . MAIN_HOME . 'console.php cache_handler > /dev/null 2>/dev/null &');
             } elseif (!SettingsManager::getAll()['enable_cache'] && count($rCachePIDs) > 0) {
@@ -117,7 +117,7 @@ class ServersCronJob implements CommandInterface {
         // process and start a fresh generation; a plain presence check alone
         // would keep trusting the wedged one forever.
         $rWatchdogAlive = false;
-        foreach (ProcessManager::findProcessPIDs(array('XC_VM[Watchdog]', 'console.php watchdog')) as $rWatchdogPID) {
+        foreach (ProcessManager::findProcessPIDs(array('Yaxun[Watchdog]', 'XC_VM[Watchdog]', 'console.php watchdog')) as $rWatchdogPID) {
             if (ProcessManager::getProcessAge($rWatchdogPID) > 90) {
                 ProcessManager::kill($rWatchdogPID);
                 continue;
@@ -128,11 +128,11 @@ class ServersCronJob implements CommandInterface {
             shell_exec(PHP_BIN . ' ' . MAIN_HOME . 'console.php watchdog > /dev/null 2>/dev/null &');
         }
 
-        if (!ProcessManager::isAnyProcessRunning(array('XC_VM[Queue]', 'console.php queue'))) {
+        if (!ProcessManager::isAnyProcessRunning(array('Yaxun[Queue]', 'XC_VM[Queue]', 'console.php queue'))) {
             shell_exec(PHP_BIN . ' ' . MAIN_HOME . 'console.php queue > /dev/null 2>/dev/null &');
         }
 
-        $rOnDemandPIDs = ProcessManager::findProcessPIDs(array('XC_VM[Ondemand]', 'console.php ondemand'));
+        $rOnDemandPIDs = ProcessManager::findProcessPIDs(array('Yaxun[Ondemand]', 'XC_VM[Ondemand]', 'console.php ondemand'));
         if (SettingsManager::getAll()['on_demand_instant_off'] && count($rOnDemandPIDs) == 0) {
             shell_exec(PHP_BIN . ' ' . MAIN_HOME . 'console.php ondemand > /dev/null 2>/dev/null &');
         } elseif (!SettingsManager::getAll()['on_demand_instant_off'] && count($rOnDemandPIDs) > 0) {
@@ -142,7 +142,7 @@ class ServersCronJob implements CommandInterface {
             }
         }
 
-        $rScannerPIDs = ProcessManager::findProcessPIDs(array('XC_VM[Scanner]', 'console.php scanner'));
+        $rScannerPIDs = ProcessManager::findProcessPIDs(array('Yaxun[Scanner]', 'XC_VM[Scanner]', 'console.php scanner'));
         if (SettingsManager::getAll()['on_demand_checker'] && count($rScannerPIDs) == 0) {
             shell_exec(PHP_BIN . ' ' . MAIN_HOME . 'console.php scanner > /dev/null 2>/dev/null &');
         } elseif (!SettingsManager::getAll()['on_demand_checker'] && count($rScannerPIDs) > 0) {
@@ -214,7 +214,7 @@ class ServersCronJob implements CommandInterface {
 
         $db->query('INSERT INTO `servers_stats`(`server_id`, `connections`, `total_users`, `users`, `streams`, `cpu`, `cpu_cores`, `cpu_avg`, `total_mem`, `total_mem_free`, `total_mem_used`, `total_mem_used_percent`, `total_disk_space`, `uptime`, `total_running_streams`, `bytes_sent`, `bytes_received`, `bytes_sent_total`, `bytes_received_total`, `cpu_load_average`, `gpu_info`, `iostat_info`, `time`) VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, UNIX_TIMESTAMP());', SERVER_ID, $rConnections, $rAllUsers, $rUsers, $rStreams, $rStats['cpu'], $rStats['cpu_cores'], $rStats['cpu_avg'], $rStats['total_mem'], $rStats['total_mem_free'], $rStats['total_mem_used'], $rStats['total_mem_used_percent'], $rStats['total_disk_space'], $rStats['uptime'], $rStats['total_running_streams'], $rStats['bytes_sent'], $rStats['bytes_received'], $rStats['bytes_sent_total'], $rStats['bytes_received_total'], $rStats['cpu_load_average'], json_encode($rStats['gpu_info'], JSON_UNESCAPED_UNICODE), json_encode($rStats['iostat_info'], JSON_UNESCAPED_UNICODE));
 
-        $db->query('UPDATE `servers` SET `remote_status` = ?, `xc_vm_version` = ?, `server_hardware` = ?,`whitelist_ips` = ?, `governors` = ?, `sysctl` = ?, `video_devices` = ?, `audio_devices` = ?, `gpu_info` = ?, `interfaces` = ?, `time_offset` = ' . intval(time()) . ' - UNIX_TIMESTAMP(), `ping` = ? WHERE `id` = ?', $rRemoteStatus, XC_VM_VERSION, json_encode($rHardware, JSON_UNESCAPED_UNICODE), json_encode($rAddresses, JSON_UNESCAPED_UNICODE), json_encode($rGovernors, JSON_UNESCAPED_UNICODE), $rSysCtl, json_encode($rStats['video_devices'], JSON_UNESCAPED_UNICODE), json_encode($rStats['audio_devices'], JSON_UNESCAPED_UNICODE), json_encode($rStats['gpu_info'], JSON_UNESCAPED_UNICODE), json_encode($rStats['interfaces'], JSON_UNESCAPED_UNICODE), $rPing, SERVER_ID);
+        $db->query('UPDATE `servers` SET `remote_status` = ?, `xc_vm_version` = ?, `server_hardware` = ?,`whitelist_ips` = ?, `governors` = ?, `sysctl` = ?, `video_devices` = ?, `audio_devices` = ?, `gpu_info` = ?, `interfaces` = ?, `time_offset` = ' . intval(time()) . ' - UNIX_TIMESTAMP(), `ping` = ? WHERE `id` = ?', $rRemoteStatus, YAXUN_VERSION, json_encode($rHardware, JSON_UNESCAPED_UNICODE), json_encode($rAddresses, JSON_UNESCAPED_UNICODE), json_encode($rGovernors, JSON_UNESCAPED_UNICODE), $rSysCtl, json_encode($rStats['video_devices'], JSON_UNESCAPED_UNICODE), json_encode($rStats['audio_devices'], JSON_UNESCAPED_UNICODE), json_encode($rStats['gpu_info'], JSON_UNESCAPED_UNICODE), json_encode($rStats['interfaces'], JSON_UNESCAPED_UNICODE), $rPing, SERVER_ID);
 
         if ($rServers[SERVER_ID]['is_main']) {
             foreach ($rServers as $rServerID => $rServerArray) {

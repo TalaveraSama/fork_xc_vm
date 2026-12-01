@@ -1,11 +1,11 @@
 <?php
 
-namespace XcVm\Cli\Commands;
+namespace Yaxun\Cli\Commands;
 
-use XcVm\Cli\CommandInterface;
-use XcVm\Core\Config\SettingsManager;
-use XcVm\Core\Module\ModuleManager;
-use XcVm\Domain\Server\ServerRepository;
+use Yaxun\Cli\CommandInterface;
+use Yaxun\Core\Config\SettingsManager;
+use Yaxun\Core\Module\ModuleManager;
+use Yaxun\Domain\Server\ServerRepository;
 
 /**
  * ModuleInstallCommand — install a module on a load balancer (files only).
@@ -23,10 +23,10 @@ use XcVm\Domain\Server\ServerRepository;
  *                       over the internal system API (action=getFile) and
  *                       installs its files.
  *
- * @package XC_VM_CLI_Commands
+ * @package Yaxun_CLI_Commands
  * @author  Divarion_D <https://github.com/Divarion-D>
  * @copyright 2025-2026 Vateron Media
- * @link    https://github.com/Vateron-Media/XC_VM
+ * @link    https://github.com/TalaveraSama/fork_xc_vm
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 class ModuleInstallCommand implements CommandInterface {

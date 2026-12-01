@@ -1,22 +1,22 @@
 <?php
 
-namespace XcVm\Module\Watch;
+namespace Yaxun\Module\Watch;
 
-use XcVm\Core\Database\QueryHelper;
+use Yaxun\Core\Database\QueryHelper;
 
 /**
  * RecordingService — recording service
  *
- * @package XC_VM_Module_Watch
+ * @package Yaxun_Module_Watch
  * @author  Divarion_D <https://github.com/Divarion-D>
  * @copyright 2025-2026 Vateron Media
- * @link    https://github.com/Vateron-Media/XC_VM
+ * @link    https://github.com/TalaveraSama/fork_xc_vm
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 
 class RecordingService {
 
-    use \XcVm\Infrastructure\Database\DatabaseAware;
+    use \Yaxun\Infrastructure\Database\DatabaseAware;
 
 	public static function schedule($rData) {
 		$db = self::db();

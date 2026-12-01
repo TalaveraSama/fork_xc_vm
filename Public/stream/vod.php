@@ -1,23 +1,23 @@
 <?php
 
-use XcVm\Core\Logging\DatabaseLogger;
-use XcVm\Core\Process\ProcessManager;
-use XcVm\Domain\Stream\ConnectionTracker;
-use XcVm\Infrastructure\Cache\CacheReader;
-use XcVm\Infrastructure\Database\DatabaseFactory;
-use XcVm\Infrastructure\Redis\RedisManager;
-use XcVm\Streaming\AsyncFileOperations;
-use XcVm\Streaming\Auth\StreamAuth;
-use XcVm\Streaming\Auth\StreamAuthMiddleware;
-use XcVm\Streaming\Lifecycle\ShutdownHandler;
+use Yaxun\Core\Logging\DatabaseLogger;
+use Yaxun\Core\Process\ProcessManager;
+use Yaxun\Domain\Stream\ConnectionTracker;
+use Yaxun\Infrastructure\Cache\CacheReader;
+use Yaxun\Infrastructure\Database\DatabaseFactory;
+use Yaxun\Infrastructure\Redis\RedisManager;
+use Yaxun\Streaming\AsyncFileOperations;
+use Yaxun\Streaming\Auth\StreamAuth;
+use Yaxun\Streaming\Auth\StreamAuthMiddleware;
+use Yaxun\Streaming\Lifecycle\ShutdownHandler;
 
 /**
  * VOD stream delivery endpoint
  *
- * @package XC_VM_Web_Stream
+ * @package Yaxun_Web_Stream
  * @author  Divarion_D <https://github.com/Divarion-D>
  * @copyright 2025-2026 Vateron Media
- * @link    https://github.com/Vateron-Media/XC_VM
+ * @link    https://github.com/TalaveraSama/fork_xc_vm
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 

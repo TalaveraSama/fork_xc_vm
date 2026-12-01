@@ -1,33 +1,33 @@
 <?php
 
-namespace XcVm\Domain\User;
+namespace Yaxun\Domain\User;
 
-use XcVm\Core\Auth\Authenticator;
-use XcVm\Core\Auth\Authorization;
-use XcVm\Core\Auth\AuthRepository;
-use XcVm\Core\Config\SettingsManager;
-use XcVm\Core\Database\QueryHelper;
-use XcVm\Core\Http\Request;
-use XcVm\Core\Util\AdminHelpers;
-use XcVm\Domain\Bouquet\BouquetService;
-use XcVm\Domain\Device\EnigmaService;
-use XcVm\Domain\Device\MagService;
-use XcVm\Domain\Line\LineService;
-use XcVm\Domain\Line\PackageService;
-use XcVm\Domain\Server\ServerRepository;
+use Yaxun\Core\Auth\Authenticator;
+use Yaxun\Core\Auth\Authorization;
+use Yaxun\Core\Auth\AuthRepository;
+use Yaxun\Core\Config\SettingsManager;
+use Yaxun\Core\Database\QueryHelper;
+use Yaxun\Core\Http\Request;
+use Yaxun\Core\Util\AdminHelpers;
+use Yaxun\Domain\Bouquet\BouquetService;
+use Yaxun\Domain\Device\EnigmaService;
+use Yaxun\Domain\Device\MagService;
+use Yaxun\Domain\Line\LineService;
+use Yaxun\Domain\Line\PackageService;
+use Yaxun\Domain\Server\ServerRepository;
 
 /**
  * Reseller API handler
  *
- * @package XC_VM_Domain_User
+ * @package Yaxun_Domain_User
  * @author  Divarion_D <https://github.com/Divarion-D>
  * @copyright 2025-2026 Vateron Media
- * @link    https://github.com/Vateron-Media/XC_VM
+ * @link    https://github.com/TalaveraSama/fork_xc_vm
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 
 class ResellerAPI {
-	use \XcVm\Infrastructure\Database\DatabaseAware;
+	use \Yaxun\Infrastructure\Database\DatabaseAware;
 	public static $rSettings = array();
 	public static $rServers = array();
 	public static $rProxyServers = array();

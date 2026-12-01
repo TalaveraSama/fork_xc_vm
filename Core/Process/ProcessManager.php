@@ -1,6 +1,6 @@
 <?php
 
-namespace XcVm\Core\Process;
+namespace Yaxun\Core\Process;
 
 /**
  * Process Manager
@@ -29,10 +29,10 @@ namespace XcVm\Core\Process;
  *   // ... do work ...
  *   // Lock file cleaned up automatically on exit
  *
- * @package XC_VM_Core_Process
+ * @package Yaxun_Core_Process
  * @author  Divarion_D <https://github.com/Divarion-D>
  * @copyright 2025-2026 Vateron Media
- * @link    https://github.com/Vateron-Media/XC_VM
+ * @link    https://github.com/TalaveraSama/fork_xc_vm
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 
@@ -120,10 +120,15 @@ class ProcessManager {
             }
         }
 
-        $cmdline = trim(@file_get_contents('/proc/' . $pid . '/cmdline'));
-        $expected = $processName . '[' . $identifier . ']';
+        $cmdline = trim((string) @file_get_contents('/proc/' . $pid . '/cmdline'));
+        $candidates = [$processName . '[' . $identifier . ']'];
+        if (strncmp($processName, 'Yaxun', 5) === 0) {
+            $candidates[] = 'XC_VM' . substr($processName, 5) . '[' . $identifier . ']';
+        } elseif (strncmp($processName, 'XC_VM', 5) === 0) {
+            $candidates[] = 'Yaxun' . substr($processName, 5) . '[' . $identifier . ']';
+        }
 
-        return $cmdline === $expected;
+        return in_array($cmdline, $candidates, true);
     }
 
     /**
@@ -480,8 +485,13 @@ class ProcessManager {
             return false;
         }
 
-        $cmdline = trim(@file_get_contents('/proc/' . $pid . '/cmdline'));
-        return ($cmdline == 'XC_VM[' . $streamID . ']' || $cmdline == 'XC_VMProxy[' . $streamID . ']');
+        $cmdline = trim((string) @file_get_contents('/proc/' . $pid . '/cmdline'));
+        return in_array($cmdline, [
+            'Yaxun[' . $streamID . ']',
+            'YaxunProxy[' . $streamID . ']',
+            'XC_VM[' . $streamID . ']',
+            'XC_VMProxy[' . $streamID . ']',
+        ], true);
     }
 
     /**

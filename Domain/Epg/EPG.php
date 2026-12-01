@@ -1,22 +1,22 @@
 <?php
 
-namespace XcVm\Domain\Epg;
+namespace Yaxun\Domain\Epg;
 
-use XcVm\Core\Logging\FileLogger;
-use XcVm\Core\Parsing\XmlStringStreamer;
+use Yaxun\Core\Logging\FileLogger;
+use Yaxun\Core\Parsing\XmlStringStreamer;
 
 /**
  * EPG — e p g
  *
- * @package XC_VM_Domain_Epg
+ * @package Yaxun_Domain_Epg
  * @author  Divarion_D <https://github.com/Divarion-D>
  * @copyright 2025-2026 Vateron Media
- * @link    https://github.com/Vateron-Media/XC_VM
+ * @link    https://github.com/TalaveraSama/fork_xc_vm
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 
 class EPG {
-	use \XcVm\Infrastructure\Database\DatabaseAware;
+	use \Yaxun\Infrastructure\Database\DatabaseAware;
 	public $rValid = false;
 	public $rEPGSource;
 	public $rFilename;

@@ -1,5 +1,5 @@
 <div class="wrapper boxed-layout" <?php 
-use XcVm\Core\Config\SettingsManager;
+use Yaxun\Core\Config\SettingsManager;
 
 if (empty($_SERVER['HTTP_X_REQUESTED_WITH']) || strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) != 'xmlhttprequest') {
 									} else { ?> style="display: none;" <?php } ?>>

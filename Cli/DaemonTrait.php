@@ -1,11 +1,11 @@
 <?php
 
-namespace XcVm\Cli;
+namespace Yaxun\Cli;
 
-use XcVm\Core\Config\SettingsManager;
-use XcVm\Core\Config\SettingsRepository;
-use XcVm\Core\Process\ProcessManager;
-use XcVm\Infrastructure\Redis\RedisManager;
+use Yaxun\Core\Config\SettingsManager;
+use Yaxun\Core\Config\SettingsRepository;
+use Yaxun\Core\Process\ProcessManager;
+use Yaxun\Infrastructure\Redis\RedisManager;
 
 /**
  * Общий функционал для CLI-демонов (signals, watchdog, queue, cache_handler).
@@ -13,10 +13,10 @@ use XcVm\Infrastructure\Redis\RedisManager;
  * Выносит повторяющийся boilerplate: проверка пользователя, убийство предыдущих
  * инстансов, обнаружение изменений файла, авторестарт через console.php.
  *
- * @package XC_VM_CLI
+ * @package Yaxun_CLI
  * @author  Divarion_D <https://github.com/Divarion-D>
  * @copyright 2025-2026 Vateron Media
- * @link    https://github.com/Vateron-Media/XC_VM
+ * @link    https://github.com/TalaveraSama/fork_xc_vm
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 
@@ -35,14 +35,21 @@ trait DaemonTrait {
 	protected $rDaemonLockHandle;
 
 	/**
-	 * Проверить что процесс запущен от пользователя xc_vm.
+	 * Verify the process is running under the panel service user (xc_vm).
 	 */
-	protected function assertRunAsXcVm(): bool {
-		if (posix_getpwuid(posix_geteuid())['name'] !== 'xc_vm') {
-			echo "Please run as \XC_VM!\n";
+	protected function assertRunAsSystemUser(): bool {
+		if ((posix_getpwuid(posix_geteuid())['name'] ?? null) !== 'xc_vm') {
+			echo "Please run as the Yaxun service user (xc_vm)!\n";
 			return false;
 		}
 		return true;
+	}
+
+	/**
+	 * @deprecated Use assertRunAsSystemUser()
+	 */
+	protected function assertRunAsXcVm(): bool {
+		return $this->assertRunAsSystemUser();
 	}
 
 	/**
@@ -52,7 +59,7 @@ trait DaemonTrait {
 	 */
 	protected function killStaleProcesses(string $rPattern): void {
 		$rPID = intval(getmypid());
-		$rPids = trim(@shell_exec('ps aux | grep ' . escapeshellarg($rPattern) . ' | grep -v grep | grep -v ' . $rPID . " | awk '{print \$2}'") ?? '');
+		$rPids = trim(@shell_exec('ps aux | grep -E ' . escapeshellarg($rPattern) . ' | grep -v grep | grep -v ' . $rPID . " | awk '{print \$2}'") ?? '');
 		if ($rPids !== '') {
 			@shell_exec('kill -9 ' . $rPids . ' > /dev/null 2>&1');
 		}

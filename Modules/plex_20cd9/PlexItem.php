@@ -1,24 +1,24 @@
 <?php
 
-namespace XcVm\Module\Plex;
+namespace Yaxun\Module\Plex;
 
-use XcVm\Core\Util\ImageUtils;
-use XcVm\Domain\Stream\StreamProcess;
+use Yaxun\Core\Util\ImageUtils;
+use Yaxun\Domain\Stream\StreamProcess;
 
 /**
  * PlexItem — модуль обработки отдельного элемента Plex (фильм/сериал).
  *
  * Содержит логику импорта/обновления фильмов и эпизодов из Plex.
  *
- * @package XC_VM_Module_Plex
+ * @package Yaxun_Module_Plex
  * @author  Divarion_D <https://github.com/Divarion-D>
  * @copyright 2025-2026 Vateron Media
- * @link    https://github.com/Vateron-Media/XC_VM
+ * @link    https://github.com/TalaveraSama/fork_xc_vm
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 
 class PlexItem {
-    use \XcVm\Infrastructure\Database\DatabaseAware;
+    use \Yaxun\Infrastructure\Database\DatabaseAware;
 
 
     /**

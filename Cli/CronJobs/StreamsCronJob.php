@@ -1,26 +1,26 @@
 <?php
 
-namespace XcVm\Cli\CronJobs;
+namespace Yaxun\Cli\CronJobs;
 
-use XcVm\Cli\CommandInterface;
-use XcVm\Cli\CronTrait;
-use XcVm\Core\Config\SettingsManager;
-use XcVm\Core\Diagnostics\DiagnosticsService;
-use XcVm\Core\Process\ProcessManager;
-use XcVm\Core\Util\StreamUtils;
-use XcVm\Domain\Stream\ConnectionTracker;
-use XcVm\Domain\Stream\StreamProcess;
-use XcVm\Domain\Stream\StreamSorter;
-use XcVm\Infrastructure\Redis\RedisManager;
-use XcVm\Streaming\Codec\FFprobeRunner;
+use Yaxun\Cli\CommandInterface;
+use Yaxun\Cli\CronTrait;
+use Yaxun\Core\Config\SettingsManager;
+use Yaxun\Core\Diagnostics\DiagnosticsService;
+use Yaxun\Core\Process\ProcessManager;
+use Yaxun\Core\Util\StreamUtils;
+use Yaxun\Domain\Stream\ConnectionTracker;
+use Yaxun\Domain\Stream\StreamProcess;
+use Yaxun\Domain\Stream\StreamSorter;
+use Yaxun\Infrastructure\Redis\RedisManager;
+use Yaxun\Streaming\Codec\FFprobeRunner;
 
 /**
  * StreamsCronJob — streams cron job
  *
- * @package XC_VM_CLI_CronJobs
+ * @package Yaxun_CLI_CronJobs
  * @author  Divarion_D <https://github.com/Divarion-D>
  * @copyright 2025-2026 Vateron Media
- * @link    https://github.com/Vateron-Media/XC_VM
+ * @link    https://github.com/TalaveraSama/fork_xc_vm
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 
@@ -38,11 +38,11 @@ class StreamsCronJob implements CommandInterface {
     }
 
     public function execute(array $rArgs): int {
-        if (!$this->assertRunAsXcVm()) {
+        if (!$this->assertRunAsSystemUser()) {
             return 1;
         }
 
-        $this->initCron('XC_VM[Live Checker]');
+        $this->initCron('Yaxun[Live Checker]');
         $this->loadCron();
 
         return 0;
@@ -52,7 +52,7 @@ class StreamsCronJob implements CommandInterface {
         global $db;
 
         if (!ProcessManager::isNginxRunning()) {
-            echo 'XC_VM not running...' . "\n";
+            echo 'Yaxun not running...' . "\n";
         }
 
         if (SettingsManager::getAll()['redis_handler']) {
@@ -273,14 +273,14 @@ class StreamsCronJob implements CommandInterface {
 
         $db->query('SELECT `stream_id` FROM `streams_servers` WHERE `on_demand` = 1 AND `server_id` = ?;', SERVER_ID);
         $rOnDemandIDs = array_keys($db->get_rows(true, 'stream_id'));
-        $rProcesses = shell_exec('ps aux | grep \XC_VM');
-        if (preg_match_all('/\XC_VM\\[(.*)\\]/', $rProcesses, $rMatches)) {
+        $rProcesses = (string) shell_exec("ps aux | grep -E 'Yaxun\\[|XC_VM\\['");
+        if (preg_match_all('/(?:Yaxun|XC_VM)\\[(\\d+)\\]/', $rProcesses, $rMatches)) {
             $rRemove = array_diff($rMatches[1], $rStreamIDs);
             $rRemove = array_diff($rRemove, $rOnDemandIDs);
             foreach ($rRemove as $rStreamID) {
                 if (is_numeric($rStreamID)) {
                     echo 'Kill Stream ID: ' . $rStreamID . "\n";
-                    shell_exec("kill -9 `ps -ef | grep '/" . intval($rStreamID) . '_.m3u8\\|\XC_VM\\[' . intval($rStreamID) . "\\]' | grep -v grep | awk '{print \$2}'`;");
+                    shell_exec("kill -9 `ps -ef | grep -E '/" . intval($rStreamID) . "_\\.m3u8|(Yaxun|XC_VM)\\[" . intval($rStreamID) . "\\]' | grep -v grep | awk '{print \$2}'`;");
                     shell_exec('rm -f ' . STREAMS_PATH . intval($rStreamID) . '_*');
                 }
             }

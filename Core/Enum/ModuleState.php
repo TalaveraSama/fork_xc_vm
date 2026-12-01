@@ -1,9 +1,9 @@
 <?php
 
 declare(strict_types=1);
-namespace XcVm\Core\Enum;
+namespace Yaxun\Core\Enum;
 
-use XcVm\Core\Module\ModuleLoader;
+use Yaxun\Core\Module\ModuleLoader;
 
 /**
  * Module lifecycle state stored in config/modules.php overrides.
@@ -14,10 +14,10 @@ use XcVm\Core\Module\ModuleLoader;
  * Backward compatibility: ModuleState::fromRaw() maps
  * `true` → Enabled and `false` → Disabled when reading legacy overrides.
  *
- * @package XC_VM_Core_Enum
+ * @package Yaxun_Core_Enum
  * @author  Divarion_D <https://github.com/Divarion-D>
  * @copyright 2025-2026 Vateron Media
- * @link    https://github.com/Vateron-Media/XC_VM
+ * @link    https://github.com/TalaveraSama/fork_xc_vm
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 enum ModuleState: string {

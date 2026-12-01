@@ -1,11 +1,11 @@
 <div class="wrapper boxed-layout-ext" <?php 
-use XcVm\Core\Config\SettingsManager;
-use XcVm\Core\Http\RequestManager;
-use XcVm\Domain\Bouquet\BouquetService;
-use XcVm\Domain\Server\ServerRepository;
-use XcVm\Domain\Stream\CategoryService;
-use XcVm\Domain\Stream\StreamRepository;
-use XcVm\Domain\Vod\SeriesService;
+use Yaxun\Core\Config\SettingsManager;
+use Yaxun\Core\Http\RequestManager;
+use Yaxun\Domain\Bouquet\BouquetService;
+use Yaxun\Domain\Server\ServerRepository;
+use Yaxun\Domain\Stream\CategoryService;
+use Yaxun\Domain\Stream\StreamRepository;
+use Yaxun\Domain\Vod\SeriesService;
 
 if (!empty($_SERVER['HTTP_X_REQUESTED_WITH']) && strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) == 'xmlhttprequest') echo 'style="display: none;"' ?>>
     <div class="container-fluid">
@@ -333,7 +333,7 @@ if (!empty($_SERVER['HTTP_X_REQUESTED_WITH']) && strtolower($_SERVER['HTTP_X_REQ
                                         <div class="row">
                                             <div class="col-12">
                                                 <div class="alert bg-info text-white border-0" role="alert">
-                                                    RTMP Push will allow you to push your channels to RTMP servers, such as the one that runs with XC_VM. The `Push From` server needs to be enabled in the servers tab for this to be activated.
+                                                    RTMP Push will allow you to push your channels to RTMP servers, such as the one that runs with Yaxun. The `Push From` server needs to be enabled in the servers tab for this to be activated.
                                                 </div>
                                                 <table id="datatable-rtmp" class="table table-striped table-borderless mb-0">
                                                     <thead>

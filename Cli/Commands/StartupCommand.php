@@ -1,18 +1,18 @@
 <?php
 
-namespace XcVm\Cli\Commands;
+namespace Yaxun\Cli\Commands;
 
-use XcVm\Cli\CommandInterface;
-use XcVm\Cli\DaemonTrait;
-use XcVm\Core\Module\ModuleLoader;
+use Yaxun\Cli\CommandInterface;
+use Yaxun\Cli\DaemonTrait;
+use Yaxun\Core\Module\ModuleLoader;
 
 /**
  * StartupCommand — startup command
  *
- * @package XC_VM_CLI_Commands
+ * @package Yaxun_CLI_Commands
  * @author  Divarion_D <https://github.com/Divarion-D>
  * @copyright 2025-2026 Vateron Media
- * @link    https://github.com/Vateron-Media/XC_VM
+ * @link    https://github.com/TalaveraSama/fork_xc_vm
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 
@@ -89,15 +89,15 @@ class StartupCommand implements CommandInterface {
 
 	private function installRootCrontab(): void {
 		$rCrons = array();
-		$rCrons[] = '* * * * * ' . PHP_BIN . ' ' . MAIN_HOME . 'console.php cron:root_signals # \XC_VM';
+		$rCrons[] = '* * * * * ' . PHP_BIN . ' ' . MAIN_HOME . 'console.php cron:root_signals # Yaxun';
 		if (file_exists(MAIN_HOME . 'Cli/CronJobs/RootMysqlCronJob.php')) {
-			$rCrons[] = '* * * * * ' . PHP_BIN . ' ' . MAIN_HOME . 'console.php cron:root_mysql # \XC_VM';
+			$rCrons[] = '* * * * * ' . PHP_BIN . ' ' . MAIN_HOME . 'console.php cron:root_mysql # Yaxun';
 		}
 		// Renew per-machine ionCube licenses for platform modules before they
 		// expire (runs as xc_vm so the .lic is owned by the panel user). No-op
 		// when no licensed modules are installed.
 		if (file_exists(MAIN_HOME . 'Cli/CronJobs/ModuleLicensesCronJob.php')) {
-			$rCrons[] = '17 3 * * * sudo -u xc_vm ' . PHP_BIN . ' ' . MAIN_HOME . 'console.php cron:module_licenses # \XC_VM';
+			$rCrons[] = '17 3 * * * sudo -u xc_vm ' . PHP_BIN . ' ' . MAIN_HOME . 'console.php cron:module_licenses # Yaxun';
 		}
 
 		foreach ((new ModuleLoader())->loadAll()->collectCronEntries() as $rEntry) {
@@ -108,16 +108,13 @@ class StartupCommand implements CommandInterface {
 		$rOutput = array();
 		exec('sudo crontab -l', $rOutput);
 
-		// Удаляем старые записи от \XC_VM v1.x.x, чтобы не было дубликатов, и проверяем наличие нужных записей
 		$rFiltered = array();
 		foreach ($rOutput as $rLine) {
 			if (strpos($rLine, MAIN_HOME . 'crons/root_') !== false) {
 				$rWrite = true;
 				continue;
 			}
-			// Drop stale/disabled module entries (# XC_VM) that are no longer in $rCrons
-			// (e.g. pre-fix lines written without `sudo -u xc_vm` or removed modules).
-			if (substr($rLine, -8) === ' # XC_VM' && !in_array($rLine, $rCrons, true)) {
+			if (preg_match('/ # (Yaxun|\\\\?XC_VM)$/', $rLine) && !in_array($rLine, $rCrons, true)) {
 				$rWrite = true;
 				continue;
 			}

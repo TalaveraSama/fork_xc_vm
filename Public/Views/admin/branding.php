@@ -1,6 +1,6 @@
 <?php
 
-use XcVm\Domain\Branding\BrandingService;
+use Yaxun\Domain\Branding\BrandingService;
 
 /**
  * Branding — logos, video del login, textos y bloque Support project.
@@ -73,8 +73,8 @@ if (!empty($_SERVER['HTTP_X_REQUESTED_WITH']) && strtolower($_SERVER['HTTP_X_REQ
 				<label class="col-md-3 col-form-label" for="panel_name">Nombre del panel</label>
 				<div class="col-md-5">
 					<input type="text" class="form-control" id="panel_name" name="panel_name"
-						value="<?= $rUrl('panel_name'); ?>" placeholder="XC_VM">
-					<small class="text-muted">Vacio = XC_VM.</small>
+						value="<?= $rUrl('panel_name'); ?>" placeholder="Yaxun">
+					<small class="text-muted">Vacio = Yaxun.</small>
 				</div>
 			</div>
 			<div class="form-group row mb-0">

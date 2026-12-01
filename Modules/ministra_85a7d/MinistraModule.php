@@ -1,9 +1,9 @@
 <?php
 
-namespace XcVm\Module\Ministra;
+namespace Yaxun\Module\Ministra;
 
-use XcVm\Core\Boundary\BoundaryInterface;
-use XcVm\Core\Module\BaseModule;
+use Yaxun\Core\Boundary\BoundaryInterface;
+use Yaxun\Core\Module\BaseModule;
 
 /**
  * Ministra (Stalker Portal) Module
@@ -33,10 +33,10 @@ use XcVm\Core\Module\BaseModule;
  * @see PortalHandler
  * @see PortalHelpers
  *
- * @package XC_VM_Module_Ministra
+ * @package Yaxun_Module_Ministra
  * @author  Divarion_D <https://github.com/Divarion-D>
  * @copyright 2025-2026 Vateron Media
- * @link    https://github.com/Vateron-Media/XC_VM
+ * @link    https://github.com/TalaveraSama/fork_xc_vm
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 

@@ -3,10 +3,10 @@
 /**
  * Dev sandbox bootstrap for the Flussonic module.
  *
- * Boots just enough of XC_VM to run the module's REAL controller, services and
+ * Boots just enough of Yaxun to run the module's REAL controller, services and
  * views outside a production install:
  *
- *   - PSR-4 autoloading for `XcVm\` (repo root) and `XcVm\Module\Flussonic\`
+ *   - PSR-4 autoloading for `Yaxun\` (repo root) and `Yaxun\Module\Flussonic\`
  *     (this module), mirroring what ModuleLoader does in production;
  *   - a SQLite-backed DatabaseHandler subclass instead of MySQL;
  *   - the globals the admin layout expects ($db, $language, $rUserInfo,
@@ -17,20 +17,20 @@
  *
  * Nothing here ships to production — see dev/README.md.
  *
- * @package XC_VM_Module_Flussonic_Dev
+ * @package Yaxun_Module_Flussonic_Dev
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 
-use XcVm\Core\Config\SettingsManager;
-use XcVm\Core\Localization\Translator;
-use XcVm\Core\Module\CoreNavbarProvider;
-use XcVm\Domain\Server\ServerRepository;
-use XcVm\Infrastructure\Database\DatabaseFactory;
-use XcVm\Module\Flussonic\Dev\Support\DevDatabase;
-use XcVm\Module\Flussonic\Dev\Support\DevSeed;
-use XcVm\Module\Flussonic\Dev\Support\DevTransport;
-use XcVm\Module\Flussonic\FlussonicModule;
-use XcVm\Module\Flussonic\Service\FlussonicServerService;
+use Yaxun\Core\Config\SettingsManager;
+use Yaxun\Core\Localization\Translator;
+use Yaxun\Core\Module\CoreNavbarProvider;
+use Yaxun\Domain\Server\ServerRepository;
+use Yaxun\Infrastructure\Database\DatabaseFactory;
+use Yaxun\Module\Flussonic\Dev\Support\DevDatabase;
+use Yaxun\Module\Flussonic\Dev\Support\DevSeed;
+use Yaxun\Module\Flussonic\Dev\Support\DevTransport;
+use Yaxun\Module\Flussonic\FlussonicModule;
+use Yaxun\Module\Flussonic\Service\FlussonicServerService;
 
 // ───────────────────────────────────────────────────────────
 //  Paths and constants
@@ -56,7 +56,7 @@ require_once $rRepoRoot . 'Core/Config/AppConfig.php';
 define('SERVER_ID', 1);
 define('SERVER_PORT', 8080);
 define('PHP_BIN', '/usr/bin/php');
-define('XC_VM_DEV_SANDBOX', true);
+define('YAXUN_DEV_SANDBOX', true);
 
 // Status codes, mirroring bootstrap.php. Only the ones the admin layout and
 // the module's own views reference are needed, but the full list is cheap and
@@ -89,9 +89,9 @@ foreach ([
 
 spl_autoload_register(static function (string $rClass) use ($rRepoRoot, $rModuleDir): void {
 	$rPrefixes = [
-		'XcVm\\Module\\Flussonic\\Dev\\' => $rModuleDir . '/dev/',
-		'XcVm\\Module\\Flussonic\\'      => $rModuleDir . '/',
-		'XcVm\\'                         => $rRepoRoot,
+		'Yaxun\\Module\\Flussonic\\Dev\\' => $rModuleDir . '/dev/',
+		'Yaxun\\Module\\Flussonic\\'      => $rModuleDir . '/',
+		'Yaxun\\'                         => $rRepoRoot,
 	];
 
 	foreach ($rPrefixes as $rPrefix => $rBase) {
@@ -205,4 +205,4 @@ if ($rFresh) {
 // ───────────────────────────────────────────────────────────
 
 CoreNavbarProvider::register();
-(new FlussonicModule())->registerNavbar(new XcVm\Core\Module\NavbarRegistry());
+(new FlussonicModule())->registerNavbar(new Yaxun\Core\Module\NavbarRegistry());

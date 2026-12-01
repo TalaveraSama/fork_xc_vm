@@ -1,16 +1,16 @@
 <?php
 
-namespace XcVm\Streaming\Delivery;
+namespace Yaxun\Streaming\Delivery;
 
-use XcVm\Core\Util\Encryption;
+use Yaxun\Core\Util\Encryption;
 
 /**
  * HLSGenerator — h l s generator
  *
- * @package XC_VM_Streaming_Delivery
+ * @package Yaxun_Streaming_Delivery
  * @author  Divarion_D <https://github.com/Divarion-D>
  * @copyright 2025-2026 Vateron Media
- * @link    https://github.com/Vateron-Media/XC_VM
+ * @link    https://github.com/TalaveraSama/fork_xc_vm
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 

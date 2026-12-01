@@ -1,14 +1,14 @@
 <?php
 
-namespace XcVm\Core\Http;
+namespace Yaxun\Core\Http;
 
 /**
  * CurlClient — curl client
  *
- * @package XC_VM_Core_Http
+ * @package Yaxun_Core_Http
  * @author  Divarion_D <https://github.com/Divarion-D>
  * @copyright 2025-2026 Vateron Media
- * @link    https://github.com/Vateron-Media/XC_VM
+ * @link    https://github.com/TalaveraSama/fork_xc_vm
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 
@@ -100,7 +100,7 @@ class CurlClient {
 		curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 3);
 		curl_setopt($ch, CURLOPT_TIMEOUT, 3);
 		curl_setopt($ch, CURLOPT_URL, $rURL);
-		curl_setopt($ch, CURLOPT_USERAGENT, 'XC_VM/' . XC_VM_VERSION);
+		curl_setopt($ch, CURLOPT_USERAGENT, 'Yaxun/' . YAXUN_VERSION);
 		curl_setopt($ch, CURLOPT_RETURNTRANSFER, $rWait);
 		$rReturn = curl_exec($ch);
 		curl_close($ch);
@@ -180,7 +180,7 @@ class CurlClient {
 			CURLOPT_TIMEOUT        => 300,
 			CURLOPT_FOLLOWLOCATION => true,
 			CURLOPT_FAILONERROR    => true,
-			CURLOPT_USERAGENT      => 'XC_VM/' . XC_VM_VERSION,
+			CURLOPT_USERAGENT      => 'Yaxun/' . YAXUN_VERSION,
 		]);
 		$rOk   = curl_exec($ch);
 		$rErr  = curl_error($ch);

@@ -1,36 +1,34 @@
-XC_VM **@@VERSION@@** with the **Flussonic** module built in.
+Yaxun **@@VERSION@@** con los módulos **Flussonic**, **Plex**, **Watch** y **Ministra** integrados.
 
-## Cambios en esta version
+## Cambios en esta versión
 
-- **Binarios fijados al runtime compatible (`binaries-29062026`) y caché paginada**:
-  `AppConfig.php`, `GitHubReleases.php`, `build/install` y `mirror.yml` fijan la capa
-  de binarios en `29062026` (PHP 8.1 + `xcvm_core.so`), evitando descargar compilaciones
-  posteriores de PHP 8.3 incompatibles con el core `2.3.9`. La consulta de releases usa
-  paginación completa y excluye siempre tags internos (`binaries-*`, `base-*`, `draft`).
-- **Seguridad, CSRF y soporte multi-panel en Branding + Nginx**:
-  añadida verificación CSRF por HMAC de sesión, saneado de URLs y enlaces de soporte,
-  validación MIME real en subidas (sin `.svg`), replicación automática de logos/favicon
-  en los ámbitos `admin`, `reseller` y `player`, bloque de soporte visible en el perfil
-  del reproductor cuando está habilitado para usuarios, y aumento de `client_max_body_size`
-  de `8m` a `64m` en Nginx para permitir fondos de vídeo en el login.
-- **Compatibilidad UI `2.3.9` y crons en módulos `Watch`, `Plex` y `Flussonic`**:
-  corregidos el layout `.wrapper` + `topbar.php`, cierre de documento, `id="scripts"`,
-  modales Bootstrap 4, renderizado de `watch_output` (`TableController` + DataTables) y
-  helpers `window.xcToast` / `window.xcConfirm`. Los crons de módulos se ejecutan como
-  `sudo -u xc_vm`, limpian entradas obsoletas al actualizar el crontab, registran
-  `cron:plex` y sincronizan versiones y archivos `.zip` en `modules_archives/`.
-- **Corrección de los 7 archivos de idioma (`resources/langs/*.ini`)**:
-  reparadas comillas sin escapar, cadenas truncadas y claves corruptas en `en`, `es`,
-  `de`, `fr`, `pt`, `ru` y `bg`, añadiendo validación automática con `parse_ini_file()`
-  en el flujo de CI de releases.
+- **Rebranding integral de código y backend/UI a Yaxun (`Yaxun\`)**:
+  migración completa de los ~690 archivos PHP al namespace PSR-4 `Yaxun\` (con puente de
+  compatibilidad transparente `Core/Runtime/AutoloadBridge.php` para símbolos heredados
+  `XcVm\*` y adaptador `Core/Runtime/NativeRuntime.php` para `xcvm_core.so`), clase de
+  arranque `Yaxun_Bootstrap`, constante `YAXUN_VERSION`, daemons/crons `Yaxun[...]` con
+  detección dual en caliente, cabeceras `X-Yaxun-Detect` / `X-Yaxun-Prebuffer`, objeto JS
+  `window.Yaxun`, los 7 idiomas (`resources/langs/*.ini`), nuevos logotipos vectoriales
+  RGBA **YAXUN** + `favicon.ico` en `admin`, `reseller` y `player`, y paquete instalable
+  `Yaxun.zip` (junto con `XC_VM.zip` y `xc_vm.tar.gz` por retrocompatibilidad).
+- **Auditoría y endurecimiento integral de seguridad del panel**:
+  `Core/Security/RequestSecurity.php` (cookies `HttpOnly` + `SameSite=Lax` + `Secure`,
+  regeneración de sesión post-login, protección Same-Origin anti-CSRF en mutaciones,
+  cabeceras `X-Frame-Options: SAMEORIGIN` / `nosniff` / `Referrer-Policy` y saneado anti
+  *Open Redirect*), corrección de SQL en `BruteforceGuard`, bloqueo de `setup?update=1`
+  sin autenticación, desactivación por defecto de `run_query` en Admin API, comparación
+  `hash_equals` y protección anti-*path traversal* en `InternalApiController`, escapado de
+  comandos shell (`escapeshellarg` / `subprocess.run`), eliminación de telemetría externa
+  (`xcvm.tech`), `TLSv1.2`/`TLSv1.3` y `server_tokens off` en Nginx.
+
 ## Install
 
 ```bash
 sudo apt update && sudo apt full-upgrade -y
 sudo apt install -y curl wget python3 unzip
 
-# download XC_VM.zip from this release, then:
-unzip XC_VM.zip
+# download Yaxun.zip from this release, then:
+unzip Yaxun.zip
 sudo python3 install
 ```
 

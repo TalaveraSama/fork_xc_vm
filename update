@@ -1,5 +1,5 @@
 #!/usr/bin/python3
-import os, sys, hashlib, time
+import os, sys, hashlib, time, subprocess
 
 rBaseDir = os.path.dirname(os.path.realpath(__file__)) + "/"
 rPHPDir = rBaseDir + "bin/php/bin/php"
@@ -47,21 +47,21 @@ def md5(rFilename):
 def doUpdate(rFilename):
     import tempfile
 
-    rTmpDir = tempfile.mkdtemp(prefix="xc_vm_update_")
+    rTmpDir = tempfile.mkdtemp(prefix="yaxun_update_")
     log_msg("INFO", "Temporary directory created: %s" % rTmpDir)
 
     try:
-        log_msg("INFO", "Stopping xc_vm service...")
-        os.system("sudo systemctl stop xc_vm")
+        log_msg("INFO", "Stopping Yaxun service (xc_vm)...")
+        subprocess.run(["sudo", "systemctl", "stop", "xc_vm"], check=False)
 
         log_msg("INFO", "Extracting archive...")
-        os.system('sudo tar -zxf "%s" -C "%s"' % (rFilename, rTmpDir))
+        subprocess.run(["sudo", "tar", "-zxf", rFilename, "-C", rTmpDir], check=True)
 
         log_msg("INFO", "Removing excluded directories from temp copy...")
         for rExclude in UPDATE_EXCLUDE_DIRS:
             rPath = os.path.join(rTmpDir, rExclude)
             if os.path.exists(rPath):
-                os.system('sudo rm -rf "%s"' % rPath)
+                subprocess.run(["sudo", "rm", "-rf", rPath], check=False)
 
         # Protect update.log from being overwritten by archive contents
         rUpdateLog = os.path.join(rTmpDir, "update.log")
@@ -69,23 +69,23 @@ def doUpdate(rFilename):
             os.remove(rUpdateLog)
 
         log_msg("INFO", "Copying files to live installation...")
-        os.system('sudo cp -a "%s/." "%s"' % (rTmpDir, rBaseDir))
+        subprocess.run(["sudo", "cp", "-a", rTmpDir + "/.", rBaseDir], check=True)
 
         log_msg("INFO", "Fixing file permissions...")
-        os.system('sudo chown -R xc_vm:xc_vm "%s"' % rBaseDir)
+        subprocess.run(["sudo", "chown", "-R", "xc_vm:xc_vm", rBaseDir], check=True)
 
         log_msg("INFO", "Running post-update...")
-        os.system('sudo %s %s update "post-update"' % (rPHPDir, rConsole))
+        subprocess.run(["sudo", rPHPDir, rConsole, "update", "post-update"], check=False)
 
-        log_msg("INFO", "Starting xc_vm service...")
-        os.system("sudo systemctl start xc_vm")
+        log_msg("INFO", "Starting Yaxun service (xc_vm)...")
+        subprocess.run(["sudo", "systemctl", "start", "xc_vm"], check=False)
 
         log_msg("INFO", "System update completed successfully")
     except Exception as e:
         log_msg("ERROR", "Update failed: %s" % str(e))
     finally:
         log_msg("INFO", "Cleaning up temporary files...")
-        os.system('sudo rm -rf "%s"' % rTmpDir)
+        subprocess.run(["sudo", "rm", "-rf", rTmpDir], check=False)
         if os.path.exists(rFilename):
             os.remove(rFilename)
 
@@ -97,7 +97,7 @@ if __name__ == "__main__":
         rFilename = sys.argv[1]
         rMD5 = sys.argv[2]
     except:
-        print("Please run the update from the XC_VM Admin Interface.")
+        print("Please run the update from the Yaxun Admin Interface.")
         sys.exit(1)
 
     log_msg("INFO", "Verifying archive MD5...")

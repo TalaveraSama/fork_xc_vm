@@ -1,30 +1,30 @@
 <?php
 
-namespace XcVm\Domain\Line;
+namespace Yaxun\Domain\Line;
 
-use XcVm\Core\Auth\Authorization;
-use XcVm\Core\Auth\AuthRepository;
-use XcVm\Core\Config\SettingsManager;
-use XcVm\Core\Database\QueryHelper;
-use XcVm\Core\Util\AdminHelpers;
-use XcVm\Core\Validation\InputValidator;
-use XcVm\Domain\Bouquet\BouquetService;
-use XcVm\Domain\Device\MagService;
-use XcVm\Domain\Stream\ConnectionTracker;
-use XcVm\Domain\User\UserRepository;
+use Yaxun\Core\Auth\Authorization;
+use Yaxun\Core\Auth\AuthRepository;
+use Yaxun\Core\Config\SettingsManager;
+use Yaxun\Core\Database\QueryHelper;
+use Yaxun\Core\Util\AdminHelpers;
+use Yaxun\Core\Validation\InputValidator;
+use Yaxun\Domain\Bouquet\BouquetService;
+use Yaxun\Domain\Device\MagService;
+use Yaxun\Domain\Stream\ConnectionTracker;
+use Yaxun\Domain\User\UserRepository;
 
 /**
  * LineService — line service
  *
- * @package XC_VM_Domain_Line
+ * @package Yaxun_Domain_Line
  * @author  Divarion_D <https://github.com/Divarion-D>
  * @copyright 2025-2026 Vateron Media
- * @link    https://github.com/Vateron-Media/XC_VM
+ * @link    https://github.com/TalaveraSama/fork_xc_vm
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 
 class LineService {
-	use \XcVm\Infrastructure\Database\DatabaseAware;
+	use \Yaxun\Infrastructure\Database\DatabaseAware;
 	/**
 	 * Bulk delete selected lines.
 	 *

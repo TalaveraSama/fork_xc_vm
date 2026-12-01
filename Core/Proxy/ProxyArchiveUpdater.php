@@ -1,9 +1,9 @@
 <?php
 
-namespace XcVm\Core\Proxy;
+namespace Yaxun\Core\Proxy;
 
-use XcVm\Core\Http\CurlClient;
-use XcVm\Core\Updates\GitHubReleases;
+use Yaxun\Core\Http\CurlClient;
+use Yaxun\Core\Updates\GitHubReleases;
 
 /**
  * ProxyArchiveUpdater — single source of truth for the local proxy-node archive.
@@ -21,10 +21,10 @@ use XcVm\Core\Updates\GitHubReleases;
  * Downloads verify the release's hashes.md5 and publish atomically. When GitHub is
  * unreachable (or a release is broken) a valid local copy is kept as last-known-good.
  *
- * @package XC_VM_Core_Proxy
+ * @package Yaxun_Core_Proxy
  * @author  Divarion_D <https://github.com/Divarion-D>
  * @copyright 2025-2026 Vateron Media
- * @link    https://github.com/Vateron-Media/XC_VM
+ * @link    https://github.com/TalaveraSama/fork_xc_vm
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 class ProxyArchiveUpdater {

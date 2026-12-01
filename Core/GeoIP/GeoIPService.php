@@ -1,18 +1,18 @@
 <?php
 
-namespace XcVm\Core\GeoIP;
+namespace Yaxun\Core\GeoIP;
 
-use XcVm\Core\Util\GeoIP;
+use Yaxun\Core\Util\GeoIP;
 
 /**
  * GeoIPService — GeoIP/ISP lookup и CIDR matching.
  *
  * Использует MaxMind GeoLite2 и GeoISP базы с файловым кэшированием.
  *
- * @package XC_VM_Core_GeoIP
+ * @package Yaxun_Core_GeoIP
  * @author  Divarion_D <https://github.com/Divarion-D>
  * @copyright 2025-2026 Vateron Media
- * @link    https://github.com/Vateron-Media/XC_VM
+ * @link    https://github.com/TalaveraSama/fork_xc_vm
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 

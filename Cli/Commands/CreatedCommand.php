@@ -1,21 +1,21 @@
 <?php
 
-namespace XcVm\Cli\Commands;
+namespace Yaxun\Cli\Commands;
 
-use XcVm\Cli\CommandInterface;
-use XcVm\Core\Process\ProcessManager;
-use XcVm\Domain\Stream\StreamProcess;
-use XcVm\Streaming\Codec\FFmpegCommand;
-use XcVm\Streaming\Codec\FfmpegPaths;
-use XcVm\Streaming\Codec\FFprobeRunner;
+use Yaxun\Cli\CommandInterface;
+use Yaxun\Core\Process\ProcessManager;
+use Yaxun\Domain\Stream\StreamProcess;
+use Yaxun\Streaming\Codec\FFmpegCommand;
+use Yaxun\Streaming\Codec\FfmpegPaths;
+use Yaxun\Streaming\Codec\FFprobeRunner;
 
 /**
  * CreatedCommand — created command
  *
- * @package XC_VM_CLI_Commands
+ * @package Yaxun_CLI_Commands
  * @author  Divarion_D <https://github.com/Divarion-D>
  * @copyright 2025-2026 Vateron Media
- * @link    https://github.com/Vateron-Media/XC_VM
+ * @link    https://github.com/TalaveraSama/fork_xc_vm
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 
@@ -31,7 +31,7 @@ class CreatedCommand implements CommandInterface {
 
 	public function execute(array $rArgs): int {
 		if (posix_getpwuid(posix_geteuid())['name'] != 'xc_vm') {
-			echo "Please run as \XC_VM!\n";
+			echo "Please run as the Yaxun service user (xc_vm)!\n";
 			return 1;
 		}
 
@@ -49,7 +49,7 @@ class CreatedCommand implements CommandInterface {
 		$rStreamID = intval($rArgs[0]);
 		$this->checkRunning($rStreamID);
 		set_time_limit(0);
-		cli_set_process_title('XC_VMCreate[' . $rStreamID . ']');
+		cli_set_process_title('YaxunCreate[' . $rStreamID . ']');
 
 		global $db;
 
@@ -261,11 +261,11 @@ class CreatedCommand implements CommandInterface {
 		}
 
 		if (empty($rPID)) {
-			shell_exec("kill -9 `ps -ef | grep 'XC_VMCreate\\[" . intval($rStreamID) . "\\]' | grep -v grep | awk '{print \$2}'`;");
+			shell_exec("kill -9 `ps -ef | grep -E '(YaxunCreate|XC_VMCreate)\\[" . intval($rStreamID) . "\\]' | grep -v grep | awk '{print \$2}'`;");
 		} else {
 			if (file_exists('/proc/' . $rPID)) {
 				$rCommand = trim(file_get_contents('/proc/' . $rPID . '/cmdline'));
-				if ($rCommand == 'XC_VMCreate[' . $rStreamID . ']') {
+				if (in_array($rCommand, array('YaxunCreate[' . $rStreamID . ']', 'XC_VMCreate[' . $rStreamID . ']'), true)) {
 					posix_kill($rPID, 9);
 				}
 			}

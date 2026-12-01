@@ -1,19 +1,19 @@
 <?php
 
-namespace XcVm\Module\Ministra;
+namespace Yaxun\Module\Ministra;
 
-use XcVm\Core\Auth\BruteforceGuard;
-use XcVm\Core\Util\Encryption;
-use XcVm\Core\Util\TimeUtils;
-use XcVm\Domain\Epg\EPG;
+use Yaxun\Core\Auth\BruteforceGuard;
+use Yaxun\Core\Util\Encryption;
+use Yaxun\Core\Util\TimeUtils;
+use Yaxun\Domain\Epg\EPG;
 
 /**
  * PortalHandler — portal handler
  *
- * @package XC_VM_Module_Ministra
+ * @package Yaxun_Module_Ministra
  * @author  Divarion_D <https://github.com/Divarion-D>
  * @copyright 2025-2026 Vateron Media
- * @link    https://github.com/Vateron-Media/XC_VM
+ * @link    https://github.com/TalaveraSama/fork_xc_vm
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 

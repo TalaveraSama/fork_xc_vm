@@ -1,28 +1,28 @@
 <?php
 
-namespace XcVm\Module\Watch;
+namespace Yaxun\Module\Watch;
 
-use XcVm\Core\Config\SettingsManager;
-use XcVm\Core\Database\QueryHelper;
-use XcVm\Core\Http\ApiClient;
-use XcVm\Core\Util\AdminHelpers;
-use XcVm\Domain\Server\ServerRepository;
-use XcVm\Domain\Stream\StreamRepository;
-use XcVm\Infrastructure\Tmdb\TmdbApiService;
+use Yaxun\Core\Config\SettingsManager;
+use Yaxun\Core\Database\QueryHelper;
+use Yaxun\Core\Http\ApiClient;
+use Yaxun\Core\Util\AdminHelpers;
+use Yaxun\Domain\Server\ServerRepository;
+use Yaxun\Domain\Stream\StreamRepository;
+use Yaxun\Infrastructure\Tmdb\TmdbApiService;
 
 /**
  * WatchService — watch service
  *
- * @package XC_VM_Module_Watch
+ * @package Yaxun_Module_Watch
  * @author  Divarion_D <https://github.com/Divarion-D>
  * @copyright 2025-2026 Vateron Media
- * @link    https://github.com/Vateron-Media/XC_VM
+ * @link    https://github.com/TalaveraSama/fork_xc_vm
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 
 class WatchService {
 
-    use \XcVm\Infrastructure\Database\DatabaseAware;
+    use \Yaxun\Infrastructure\Database\DatabaseAware;
 
 	public static function editWatchSettings($rData) {
 		$db = self::db();

@@ -1,17 +1,17 @@
 <?php
 
-namespace XcVm\Core\Util;
+namespace Yaxun\Core\Util;
 
-use XcVm\Core\Process\ProcessManager;
-use XcVm\Streaming\TS;
+use Yaxun\Core\Process\ProcessManager;
+use Yaxun\Streaming\TS;
 
 /**
  * StreamUtils — stream utils
  *
- * @package XC_VM_Core_Util
+ * @package Yaxun_Core_Util
  * @author  Divarion_D <https://github.com/Divarion-D>
  * @copyright 2025-2026 Vateron Media
- * @link    https://github.com/Vateron-Media/XC_VM
+ * @link    https://github.com/TalaveraSama/fork_xc_vm
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 
@@ -164,26 +164,31 @@ class StreamUtils {
 	}
 
 	/**
-	 * Heuristically detect whether a URL is an \XC_VM stream endpoint.
+	 * Heuristically detect whether a URL is a Yaxun / Xtream-compatible stream endpoint.
 	 *
 	 * @param string $rURL URL to inspect.
-	 * @return bool True if the path matches a known \XC_VM stream pattern.
+	 * @return bool True if the path matches a known stream pattern.
 	 */
-	public static function detectXC_VM($rURL) {
-		$rPath = parse_url($rURL)['path'];
+	public static function detectYaxun($rURL) {
+		$rPath = parse_url($rURL)['path'] ?? '';
 		$rPathSize = count(explode('/', $rPath));
 		$rRegex = array('/\\/auth\\/(.*)$/m' => 3, '/\\/play\\/(.*)$/m' => 3, '/\\/play\\/(.*)\\/(.*)$/m' => 4, '/\\/live\\/(.*)\\/(\\d+)$/m' => 4, '/\\/live\\/(.*)\\/(\\d+)\\.(.*)$/m' => 4, '/\\/(.*)\\/(.*)\\/(\\d+)\\.(.*)$/m' => 4, '/\\/(.*)\\/(.*)\\/(\\d+)$/m' => 4, '/\\/live\\/(.*)\\/(.*)\\/(\\d+)\\.(.*)$/m' => 5, '/\\/live\\/(.*)\\/(.*)\\/(\\d+)$/m' => 5);
 		foreach ($rRegex as $rQuery => $rCount) {
-			if ($rPathSize != $rCount) {
-			} else {
+			if ($rPathSize == $rCount) {
 				preg_match($rQuery, $rPath, $rMatches);
-				if (0 >= count($rMatches)) {
-				} else {
+				if (count($rMatches) > 0) {
 					return true;
 				}
 			}
 		}
 		return false;
+	}
+
+	/**
+	 * @deprecated Use detectYaxun()
+	 */
+	public static function detectXC_VM($rURL) {
+		return self::detectYaxun($rURL);
 	}
 
 	/**

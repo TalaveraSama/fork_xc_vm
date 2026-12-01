@@ -7,10 +7,10 @@
  *
  * Session keys: 'reseller' (user ID), 'rip', 'rcode', 'rverify', 'rlast_activity'
  *
- * @package XC_VM_Infrastructure_Bootstrap
+ * @package Yaxun_Infrastructure_Bootstrap
  * @author  Divarion_D <https://github.com/Divarion-D>
  * @copyright 2025-2026 Vateron Media
- * @link    https://github.com/Vateron-Media/XC_VM
+ * @link    https://github.com/TalaveraSama/fork_xc_vm
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 
@@ -20,9 +20,7 @@ if (!defined('TMP_PATH')) {
 	define('TMP_PATH', '/home/xc_vm/tmp/');
 }
 
-if (session_status() === PHP_SESSION_NONE && !headers_sent()) {
-	session_start();
-}
+\Yaxun\Core\Security\RequestSecurity::startSecureSession();
 
 // Expire session after timeout
 if (isset($_SESSION['reseller'], $_SESSION['rlast_activity'])
@@ -31,9 +29,7 @@ if (isset($_SESSION['reseller'], $_SESSION['rlast_activity'])
 		unset($_SESSION[$rKey]);
 	}
 
-	if (session_status() === PHP_SESSION_NONE && !headers_sent()) {
-		session_start();
-	}
+	\Yaxun\Core\Security\RequestSecurity::startSecureSession();
 }
 
 // Not logged in → redirect to login (unless this is a direct session check via FC)

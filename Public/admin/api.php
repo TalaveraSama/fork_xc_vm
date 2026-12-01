@@ -1,21 +1,21 @@
 <?php
 
-use XcVm\Core\Config\SettingsManager;
-use XcVm\Core\Database\DatabaseHandler;
-use XcVm\Core\Http\CurlClient;
-use XcVm\Core\Http\RequestManager;
-use XcVm\Core\Util\NetworkUtils;
-use XcVm\Domain\Server\ServerRepository;
-use XcVm\Domain\User\UserRepository;
-use XcVm\Infrastructure\Database\DatabaseFactory;
+use Yaxun\Core\Config\SettingsManager;
+use Yaxun\Core\Database\DatabaseHandler;
+use Yaxun\Core\Http\CurlClient;
+use Yaxun\Core\Http\RequestManager;
+use Yaxun\Core\Util\NetworkUtils;
+use Yaxun\Domain\Server\ServerRepository;
+use Yaxun\Domain\User\UserRepository;
+use Yaxun\Infrastructure\Database\DatabaseFactory;
 
 /**
  * Admin API entry point
  *
- * @package XC_VM_Web_Admin
+ * @package Yaxun_Web_Admin
  * @author  Divarion_D <https://github.com/Divarion-D>
  * @copyright 2025-2026 Vateron Media
- * @link    https://github.com/Vateron-Media/XC_VM
+ * @link    https://github.com/TalaveraSama/fork_xc_vm
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 

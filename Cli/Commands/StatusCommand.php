@@ -1,12 +1,12 @@
 <?php
 
-namespace XcVm\Cli\Commands;
+namespace Yaxun\Cli\Commands;
 
-use XcVm\Cli\CommandInterface;
-use XcVm\Core\Database\MigrationRunner;
-use XcVm\Core\Module\ModuleLoader;
-use XcVm\Infrastructure\Bootstrap\StreamingRequestBootstrap;
-use XcVm\Infrastructure\Database\DatabaseFactory;
+use Yaxun\Cli\CommandInterface;
+use Yaxun\Core\Database\MigrationRunner;
+use Yaxun\Core\Module\ModuleLoader;
+use Yaxun\Infrastructure\Bootstrap\StreamingRequestBootstrap;
+use Yaxun\Infrastructure\Database\DatabaseFactory;
 
 /**
  * Проверка статуса, DB-миграции, конфигурация системы.
@@ -17,10 +17,10 @@ use XcVm\Infrastructure\Database\DatabaseFactory;
  * Заменяет src/status. При первом запуске (аргумент "first-run")
  * пропускает вывод статуса и сразу выполняет миграции/конфигурацию.
  *
- * @package XC_VM_CLI_Commands
+ * @package Yaxun_CLI_Commands
  * @author  Divarion_D <https://github.com/Divarion-D>
  * @copyright 2025-2026 Vateron Media
- * @link    https://github.com/Vateron-Media/XC_VM
+ * @link    https://github.com/TalaveraSama/fork_xc_vm
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 
@@ -31,7 +31,7 @@ class StatusCommand implements CommandInterface {
 	}
 
 	public function getDescription(): string {
-		return 'XC_VM status, DB migrations, system configuration';
+		return 'Yaxun status, DB migrations, system configuration';
 	}
 
 	public function execute(array $rArgs): int {
@@ -53,9 +53,9 @@ class StatusCommand implements CommandInterface {
 		if (!$rFirstRun) {
 			echo "\nStatus\n------------------------------\n";
 			if ($this->isRunning()) {
-				echo "XC_VM is running.\n\n";
+				echo "Yaxun is running.\n\n";
 			} else {
-				echo "XC_VM is not running.\n\n";
+				echo "Yaxun is not running.\n\n";
 			}
 		} else {
 			echo "\n";
@@ -81,7 +81,7 @@ class StatusCommand implements CommandInterface {
 			// first time after a fresh install/update. Idempotent and safe to
 			// re-run; failures are logged, not fatal.
 			try {
-				$rInstalled = (new \XcVm\Core\Module\ModuleManager(null, null, \XcVm\Core\Container\ServiceContainer::getInstance()))
+				$rInstalled = (new \Yaxun\Core\Module\ModuleManager(null, null, \Yaxun\Core\Container\ServiceContainer::getInstance()))
 					->syncBundledModules();
 				if (!empty($rInstalled)) {
 					echo 'Installed bundled modules: ' . implode(', ', $rInstalled) . "\n";
@@ -114,7 +114,7 @@ class StatusCommand implements CommandInterface {
 			$this->printStatusReport($db, $rServers);
 		}
 
-		$db->query('UPDATE `servers` SET `xc_vm_version` = ? WHERE `id` = ?;', XC_VM_VERSION, SERVER_ID);
+		$db->query('UPDATE `servers` SET `xc_vm_version` = ? WHERE `id` = ?;', YAXUN_VERSION, SERVER_ID);
 
 		return 0;
 	}
@@ -202,9 +202,9 @@ class StatusCommand implements CommandInterface {
 	private function installRootCrontab(): void {
 		$rCrons = array();
 
-		$rCrons[] = '* * * * * ' . PHP_BIN . ' ' . MAIN_HOME . 'console.php cron:root_signals # \XC_VM';
+		$rCrons[] = '* * * * * ' . PHP_BIN . ' ' . MAIN_HOME . 'console.php cron:root_signals # Yaxun';
 		if (file_exists(MAIN_HOME . 'Cli/CronJobs/RootMysqlCronJob.php')) {
-			$rCrons[] = '* * * * * ' . PHP_BIN . ' ' . MAIN_HOME . 'console.php cron:root_mysql # \XC_VM';
+			$rCrons[] = '* * * * * ' . PHP_BIN . ' ' . MAIN_HOME . 'console.php cron:root_mysql # Yaxun';
 		}
 
 		foreach ((new ModuleLoader())->loadAll()->collectCronEntries() as $rEntry) {
@@ -217,7 +217,7 @@ class StatusCommand implements CommandInterface {
 
 		$rFiltered = array();
 		foreach ($rOutput as $rLine) {
-			if (substr($rLine, -8) === ' # XC_VM' && !in_array($rLine, $rCrons, true)) {
+			if (preg_match('/ # (Yaxun|\\\\?XC_VM)$/', $rLine) && !in_array($rLine, $rCrons, true)) {
 				$rWrite = true;
 				continue;
 			}
@@ -333,8 +333,8 @@ class StatusCommand implements CommandInterface {
 		// \XC_VM::redis_connect() reads its credentials from config.enc only —
 		// without this sync a rotated requirepass leaves the stored auth stale
 		// and every panel Redis connection fails with NOAUTH.
-		if (method_exists('XC_VM', 'config_set_redis')) {
-			if (!\XC_VM::config_set_redis('127.0.0.1', 6379, $rPassword)) {
+		if (\Yaxun\Core\Runtime\NativeRuntime::hasMethod('config_set_redis')) {
+			if (!\Yaxun\Core\Runtime\NativeRuntime::configSetRedis('127.0.0.1', 6379, $rPassword)) {
 				echo "WARNING: failed to sync the Redis password into config.enc\n";
 			}
 		}
@@ -345,10 +345,10 @@ class StatusCommand implements CommandInterface {
 
 		$db->query('UPDATE `servers` SET `is_main` = 0 WHERE `id` <> ?;', SERVER_ID);
 		$db->query('UPDATE `servers` SET `is_main` = 1 WHERE `id` = ?;', SERVER_ID);
-		$db->query('UPDATE `settings` SET `status_uuid` = ?;', md5(XC_VM_VERSION));
+		$db->query('UPDATE `settings` SET `status_uuid` = ?;', md5(YAXUN_VERSION));
 
-		if (stripos($rSettings['server_name'], 'xtream') !== false || stripos($rSettings['server_name'], 'zapx') !== false || stripos($rSettings['server_name'], 'streamcreed') !== false) {
-			$db->query("UPDATE `settings` SET `server_name` = 'XC_VM';");
+		if (stripos($rSettings['server_name'], 'xtream') !== false || stripos($rSettings['server_name'], 'zapx') !== false || stripos($rSettings['server_name'], 'streamcreed') !== false || $rSettings['server_name'] === 'XC_VM') {
+			$db->query("UPDATE `settings` SET `server_name` = 'Yaxun';");
 		}
 
 		$db->query('SELECT * FROM `access_codes` WHERE `enabled` = 1 AND `type` = 0;');
@@ -387,7 +387,7 @@ class StatusCommand implements CommandInterface {
 		}
 
 		if ($rOffline === 0) {
-			echo "All servers are Online and reporting back to \XC_VM!\n\n";
+			echo "All servers are Online and reporting back to Yaxun!\n\n";
 		} else {
 			echo "\n";
 		}

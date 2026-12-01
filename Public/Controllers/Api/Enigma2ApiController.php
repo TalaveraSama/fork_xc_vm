@@ -1,18 +1,18 @@
 <?php
 
-namespace XcVm\Public\Controllers\Api;
+namespace Yaxun\Public\Controllers\Api;
 
-use XcVm\Core\Auth\BruteforceGuard;
-use XcVm\Core\Config\SettingsManager;
-use XcVm\Core\Database\DatabaseHandler;
-use XcVm\Core\Http\RequestManager;
-use XcVm\Core\Util\Encryption;
-use XcVm\Core\Util\ImageUtils;
-use XcVm\Domain\Server\ServerRepository;
-use XcVm\Domain\Stream\CategoryService;
-use XcVm\Domain\Stream\StreamSorter;
-use XcVm\Domain\User\UserRepository;
-use XcVm\Infrastructure\Database\DatabaseFactory;
+use Yaxun\Core\Auth\BruteforceGuard;
+use Yaxun\Core\Config\SettingsManager;
+use Yaxun\Core\Database\DatabaseHandler;
+use Yaxun\Core\Http\RequestManager;
+use Yaxun\Core\Util\Encryption;
+use Yaxun\Core\Util\ImageUtils;
+use Yaxun\Domain\Server\ServerRepository;
+use Yaxun\Domain\Stream\CategoryService;
+use Yaxun\Domain\Stream\StreamSorter;
+use Yaxun\Domain\User\UserRepository;
+use Yaxun\Infrastructure\Database\DatabaseFactory;
 
 class Enigma2ApiController {
 	private $deny = true;

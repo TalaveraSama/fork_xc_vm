@@ -1,22 +1,22 @@
 <?php
 
-namespace XcVm\Cli\Commands;
+namespace Yaxun\Cli\Commands;
 
-use XcVm\Cli\CommandInterface;
-use XcVm\Core\Auth\AuthRepository;
-use XcVm\Core\Backup\BackupService;
-use XcVm\Core\Config\SettingsManager;
-use XcVm\Core\Util\Encryption;
-use XcVm\Core\Util\ImageUtils;
-use XcVm\Domain\Server\ServerRepository;
+use Yaxun\Cli\CommandInterface;
+use Yaxun\Core\Auth\AuthRepository;
+use Yaxun\Core\Backup\BackupService;
+use Yaxun\Core\Config\SettingsManager;
+use Yaxun\Core\Util\Encryption;
+use Yaxun\Core\Util\ImageUtils;
+use Yaxun\Domain\Server\ServerRepository;
 
 /**
  * ToolsCommand — tools command
  *
- * @package XC_VM_CLI_Commands
+ * @package Yaxun_CLI_Commands
  * @author  Divarion_D <https://github.com/Divarion-D>
  * @copyright 2025-2026 Vateron Media
- * @link    https://github.com/Vateron-Media/XC_VM
+ * @link    https://github.com/TalaveraSama/fork_xc_vm
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 
@@ -87,7 +87,7 @@ class ToolsCommand implements CommandInterface {
 
 		// xc_vm subcommands
 		if ($rUser !== 'xc_vm') {
-			echo "Please run as \XC_VM!\n";
+			echo "Please run as the Yaxun service user (xc_vm)!\n";
 			return 1;
 		}
 
@@ -136,7 +136,7 @@ class ToolsCommand implements CommandInterface {
 
 		if ($database !== null) {
 			echo 'Restoring: ' . $database . "\n";
-			if (!\XC_VM::db_restore($database, 'xc_vm_migrate')) {
+			if (!\Yaxun\Core\Runtime\NativeRuntime::dbRestore($database, 'xc_vm_migrate')) {
 				echo "Error: Restore failed. Check the SQL file and database credentials.\n";
 				return 1;
 			}
@@ -848,7 +848,7 @@ class ToolsCommand implements CommandInterface {
 		echo "  migration   Clear migration database and optionally restore .sql backup\n";
 		echo "  user        Create a rescue admin user for the admin panel\n";
 		echo "  mysql       Reauthorise load balancers on MySQL\n";
-		echo "  database    Restore blank \XC_VM database (requires --confirm)\n";
+		echo "  database    Restore blank Yaxun database (requires --confirm)\n";
 		echo "  flush       Flush all blocked IPs (iptables + database)\n";
 		echo "  import      Analyse a foreign panel dump, and migrate what fits\n";
 		echo "              console.php tools import /root/xui.sql           (report only)\n";
@@ -1090,7 +1090,7 @@ class ToolsCommand implements CommandInterface {
 		$db->query('DELETE FROM `streams_logs` WHERE `stream_id` IN (' . implode(',', $rIDs) . ');');
 		$db->query('DELETE FROM `streams_options` WHERE `stream_id` IN (' . implode(',', $rIDs) . ');');
 		$db->query('DELETE FROM `streams_stats` WHERE `stream_id` IN (' . implode(',', $rIDs) . ');');
-		\XcVm\Core\Events\EventDispatcher::dispatch(new \XcVm\Core\Events\Stream\StreamsDeletedEvent($rIDs));
+		\Yaxun\Core\Events\EventDispatcher::dispatch(new \Yaxun\Core\Events\Stream\StreamsDeletedEvent($rIDs));
 		$db->query('DELETE FROM `lines_live` WHERE `stream_id` IN (' . implode(',', $rIDs) . ');');
 		$db->query('DELETE FROM `recordings` WHERE `created_id` IN (' . implode(',', $rIDs) . ') OR `stream_id` IN (' . implode(',', $rIDs) . ');');
 		$db->query('UPDATE `lines_activity` SET `stream_id` = 0 WHERE `stream_id` IN (' . implode(',', $rIDs) . ');');

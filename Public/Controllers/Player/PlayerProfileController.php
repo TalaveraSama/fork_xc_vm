@@ -1,20 +1,20 @@
 <?php
 
-namespace XcVm\Public\Controllers\Player;
+namespace Yaxun\Public\Controllers\Player;
 
-use XcVm\Core\Config\SettingsManager;
-use XcVm\Core\Http\RequestManager;
-use XcVm\Core\Util\AdminHelpers;
-use XcVm\Domain\Bouquet\BouquetService;
-use XcVm\Domain\Line\LineService;
+use Yaxun\Core\Config\SettingsManager;
+use Yaxun\Core\Http\RequestManager;
+use Yaxun\Core\Util\AdminHelpers;
+use Yaxun\Domain\Bouquet\BouquetService;
+use Yaxun\Domain\Line\LineService;
 
 /**
  * PlayerProfileController — player profile controller
  *
- * @package XC_VM_Public_Controllers_Player
+ * @package Yaxun_Public_Controllers_Player
  * @author  Divarion_D <https://github.com/Divarion-D>
  * @copyright 2025-2026 Vateron Media
- * @link    https://github.com/Vateron-Media/XC_VM
+ * @link    https://github.com/TalaveraSama/fork_xc_vm
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 

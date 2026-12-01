@@ -1,15 +1,15 @@
 <?php
 
-use XcVm\Core\Auth\Authenticator;
-use XcVm\Core\Auth\AuthRepository;
-use XcVm\Core\Http\RequestManager;
-use XcVm\Core\Util\NetworkUtils;
-use XcVm\Domain\Security\BlocklistService;
+use Yaxun\Core\Auth\Authenticator;
+use Yaxun\Core\Auth\AuthRepository;
+use Yaxun\Core\Http\RequestManager;
+use Yaxun\Core\Util\NetworkUtils;
+use Yaxun\Domain\Security\BlocklistService;
 
 // Branding (logo, video de fondo y textos configurables desde Ajustes -> Branding).
-$rLoginVideo      = \XcVm\Domain\Branding\BrandingService::sanitizeAssetUrl((string) \XcVm\Domain\Branding\BrandingService::get('login_video', ''));
-$rLoginVideoWebm  = \XcVm\Domain\Branding\BrandingService::sanitizeAssetUrl((string) \XcVm\Domain\Branding\BrandingService::get('login_video_webm', ''));
-$rLoginImage      = \XcVm\Domain\Branding\BrandingService::sanitizeAssetUrl((string) \XcVm\Domain\Branding\BrandingService::get('login_image', ''));
+$rLoginVideo      = \Yaxun\Domain\Branding\BrandingService::sanitizeAssetUrl((string) \Yaxun\Domain\Branding\BrandingService::get('login_video', ''));
+$rLoginVideoWebm  = \Yaxun\Domain\Branding\BrandingService::sanitizeAssetUrl((string) \Yaxun\Domain\Branding\BrandingService::get('login_video_webm', ''));
+$rLoginImage      = \Yaxun\Domain\Branding\BrandingService::sanitizeAssetUrl((string) \Yaxun\Domain\Branding\BrandingService::get('login_image', ''));
 
 include 'functions.php';
 
@@ -18,9 +18,7 @@ if (file_exists(TMP_PATH . '.migration.first')) {
 }
 
 if (!isset($_SESSION['hash'])) {
-    if (session_status() === PHP_SESSION_NONE) {
-        session_start();
-    }
+    \Yaxun\Core\Security\RequestSecurity::startSecureSession();
 
     // Bypass reCAPTCHA on rescue/setup access codes so admins can always get in.
     if (($rBypassRecaptcha = in_array(AuthRepository::getCurrentCode(), array('setup', 'rescue')))) {
@@ -29,39 +27,33 @@ if (!isset($_SESSION['hash'])) {
 
     $rIP = NetworkUtils::getUserIP();
 
-    if (0 >= intval($rSettings['login_flood'])) {
-    } else {
-        $db->query("SELECT COUNT(`id`) AS `count` FROM `login_logs` WHERE `status` = 'INVALID_LOGIN' AND `login_ip` = ? AND TIME_TO_SEC(TIMEDIFF(NOW(), `date`)) <= 86400;", $rIP);
+    if (0 < intval($rSettings['login_flood'])) {
+        $db->query("SELECT COUNT(`id`) AS `count` FROM `login_logs` WHERE `status` = 'INVALID_LOGIN' AND `login_ip` = ? AND `date` >= (UNIX_TIMESTAMP() - 86400);", $rIP);
 
-        if ($db->num_rows() != 1) {
-        } else {
-            if (intval($rSettings['login_flood']) > intval($db->get_row()['count'])) {
-            } else {
-                BlocklistService::blockIP(array('ip' => $rIP, 'notes' => 'LOGIN FLOOD ATTACK'));
+        if ($db->num_rows() == 1 && intval($db->get_row()['count']) >= intval($rSettings['login_flood'])) {
+            BlocklistService::blockIP(array('ip' => $rIP, 'notes' => 'LOGIN FLOOD ATTACK'));
 
-                exit();
-            }
+            exit();
         }
     }
 
-    if (!isset(RequestManager::getAll()['login'])) {
-    } else {
+    if (isset(RequestManager::getAll()['login'])) {
         $rReturn = Authenticator::login(RequestManager::getAll(), $rBypassRecaptcha);
         $_STATUS = $rReturn['status'];
 
-        if ($_STATUS != STATUS_SUCCESS) {
-        } else {
+        if ($_STATUS == STATUS_SUCCESS) {
+            \Yaxun\Core\Security\RequestSecurity::regenerateSession();
+
             if (AuthRepository::getCurrentCode() == 'setup') {
                 header('Location: codes');
 
                 exit();
             }
 
-            if (0 < strlen(RequestManager::getAll()['referrer'])) {
-                $rReferer = basename(RequestManager::getAll()['referrer']);
-
-                if (substr($rReferer, 0, 6) != 'logout') {
-                } else {
+            $rRawRef = RequestManager::getAll()['referrer'] ?? '';
+            if (strlen((string) $rRawRef) > 0) {
+                $rReferer = \Yaxun\Core\Security\RequestSecurity::sanitizePageSlug((string) $rRawRef, 'dashboard');
+                if (substr($rReferer, 0, 6) == 'logout') {
                     $rReferer = 'dashboard';
                 }
 
@@ -81,10 +73,10 @@ if (!isset($_SESSION['hash'])) {
 
     <head>
         <meta charset="utf-8">
-        <title data-id="login"><?= htmlspecialchars(\XcVm\Domain\Branding\BrandingService::panelName(), ENT_QUOTES); ?> | <?= $language::get('login') ?></title>
+        <title data-id="login"><?= htmlspecialchars(\Yaxun\Domain\Branding\BrandingService::panelName(), ENT_QUOTES); ?> | <?= $language::get('login') ?></title>
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <meta http-equiv="X-UA-Compatible" content="IE=edge">
-        <link rel="shortcut icon" href="<?= htmlspecialchars(\XcVm\Domain\Branding\BrandingService::asset('favicon', 'admin'), ENT_QUOTES); ?>">
+        <link rel="shortcut icon" href="<?= htmlspecialchars(\Yaxun\Domain\Branding\BrandingService::asset('favicon', 'admin'), ENT_QUOTES); ?>">
         <link href="assets/css/icons.css" rel="stylesheet">
         <?php if (isset($_COOKIE['theme']) && $_COOKIE['theme'] == 1): ?>
             <link href="assets/css/bootstrap.dark.css" rel="stylesheet">
@@ -318,9 +310,9 @@ if (!isset($_SESSION['hash'])) {
                 <div class="login-content">
                     <div class="login-form-wrapper">
                         <div class="logo-section">
-                            <img src="<?= htmlspecialchars(\XcVm\Domain\Branding\BrandingService::asset('logo_login'), ENT_QUOTES); ?>" alt="<?= htmlspecialchars(\XcVm\Domain\Branding\BrandingService::panelName(), ENT_QUOTES); ?> Logo">
-                            <div class="login-title"><?= htmlspecialchars(\XcVm\Domain\Branding\BrandingService::loginTitle(), ENT_QUOTES); ?></div>
-                            <div class="login-subtitle"><?= htmlspecialchars(\XcVm\Domain\Branding\BrandingService::loginSubtitle(), ENT_QUOTES); ?></div>
+                            <img src="<?= htmlspecialchars(\Yaxun\Domain\Branding\BrandingService::asset('logo_login'), ENT_QUOTES); ?>" alt="<?= htmlspecialchars(\Yaxun\Domain\Branding\BrandingService::panelName(), ENT_QUOTES); ?> Logo">
+                            <div class="login-title"><?= htmlspecialchars(\Yaxun\Domain\Branding\BrandingService::loginTitle(), ENT_QUOTES); ?></div>
+                            <div class="login-subtitle"><?= htmlspecialchars(\Yaxun\Domain\Branding\BrandingService::loginSubtitle(), ENT_QUOTES); ?></div>
                         </div>
                         <?php if (isset($_STATUS)): ?>
                             <?php switch ($_STATUS):
@@ -407,7 +399,7 @@ if (!isset($_SESSION['hash'])) {
                     </div>
                 </div>
                 <div class="login-footer">
-                    <div><?php $rFooter = trim((string) \XcVm\Domain\Branding\BrandingService::get('footer_text', '')); echo $rFooter !== '' ? htmlspecialchars($rFooter, ENT_QUOTES) : '&copy; ' . date('Y') . ' ' . htmlspecialchars(\XcVm\Domain\Branding\BrandingService::panelName(), ENT_QUOTES) . ' Admin Panel. All rights reserved.'; ?></div>
+                    <div><?php $rFooter = trim((string) \Yaxun\Domain\Branding\BrandingService::get('footer_text', '')); echo $rFooter !== '' ? htmlspecialchars($rFooter, ENT_QUOTES) : '&copy; ' . date('Y') . ' ' . htmlspecialchars(\Yaxun\Domain\Branding\BrandingService::panelName(), ENT_QUOTES) . ' Admin Panel. All rights reserved.'; ?></div>
                 </div>
             </div>
         </div>

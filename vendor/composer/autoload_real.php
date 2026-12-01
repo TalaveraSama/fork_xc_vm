@@ -33,6 +33,11 @@ class ComposerAutoloaderInit80ff86aa3df258be188ff24c30fbd1e8
 
         $loader->register(true);
 
+        $bridgeFile = \dirname(__DIR__, 2) . '/Core/Runtime/AutoloadBridge.php';
+        if (\is_file($bridgeFile)) {
+            require_once $bridgeFile;
+        }
+
         return $loader;
     }
 }

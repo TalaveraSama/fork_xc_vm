@@ -1,6 +1,6 @@
 <div class="wrapper boxed-layout-xl" <?php 
-use XcVm\Core\Config\SettingsManager;
-use XcVm\Domain\Server\ServerRepository;
+use Yaxun\Core\Config\SettingsManager;
+use Yaxun\Domain\Server\ServerRepository;
 
 if (empty($_SERVER['HTTP_X_REQUESTED_WITH']) || strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) != 'xmlhttprequest') {
                                         } else { ?> style="display: none;" <?php } ?>>

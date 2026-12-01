@@ -1,27 +1,29 @@
 <?php
 
-use XcVm\Core\Auth\Authenticator;
-use XcVm\Core\Auth\AuthRepository;
-use XcVm\Core\Auth\PageAuthorization;
-use XcVm\Core\Database\DatabaseHandler;
-use XcVm\Core\Database\QueryHelper;
-use XcVm\Core\Http\RequestManager;
-use XcVm\Core\Util\AdminHelpers;
-use XcVm\Core\Util\NetworkUtils;
+use Yaxun\Core\Auth\Authenticator;
+use Yaxun\Core\Auth\AuthRepository;
+use Yaxun\Core\Auth\PageAuthorization;
+use Yaxun\Core\Database\DatabaseHandler;
+use Yaxun\Core\Database\QueryHelper;
+use Yaxun\Core\Http\RequestManager;
+use Yaxun\Core\Util\AdminHelpers;
+use Yaxun\Core\Util\NetworkUtils;
 
 include 'functions.php';
-if (!isset(RequestManager::getAll()['update'])):
-    $rFirstRun = true;
-    $db->query('SELECT COUNT(`id`) AS `count` FROM `users` LEFT JOIN `users_groups` ON `users_groups`.`group_id` = `users`.`member_group_id` WHERE `users_groups`.`is_admin` = 1;');
 
-    if ($db->get_row()['count'] > 0) {
-        $rFirstRun = false;
-        include 'session.php';
+$rFirstRun = true;
+$db->query('SELECT COUNT(`id`) AS `count` FROM `users` LEFT JOIN `users_groups` ON `users_groups`.`group_id` = `users`.`member_group_id` WHERE `users_groups`.`is_admin` = 1;');
 
-        if (!PageAuthorization::checkPermissions()) {
-            AdminHelpers::goHome();
-        }
+if ($db->get_row()['count'] > 0) {
+    $rFirstRun = false;
+    include 'session.php';
+
+    if (!PageAuthorization::checkPermissions()) {
+        AdminHelpers::goHome();
     }
+}
+
+if (!isset(RequestManager::getAll()['update'])):
 
     $rMigrating = false;
 
@@ -229,8 +231,8 @@ if (!isset(RequestManager::getAll()['update'])):
                                                 In order to migrate your database from a previous installation of Xtream UI, XUI, ZapX
                                                 (original and NXT), StreamCreed or generic Xtream Codes v2 installation, you will
                                                 need to restore your migration database to the <strong>xc_vm_migrate</strong> database
-                                                as XC_VM will have access to it.<br /><br />The script will then loop through all of
-                                                your previously existing data and alter it to work with XC_VM. No logs will be
+                                                as Yaxun will have access to it.<br /><br />The script will then loop through all of
+                                                your previously existing data and alter it to work with Yaxun. No logs will be
                                                 migrated and some clean up may need to be done post-migration but this tool should
                                                 help significantly in carrying over your data to your new panel.<br /><br /><br />Once you're done, refresh the page.
                                             </div>

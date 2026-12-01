@@ -1,9 +1,9 @@
 <?php
 
-namespace XcVm\Module\Flussonic\Dev\Support;
+namespace Yaxun\Module\Flussonic\Dev\Support;
 
-use XcVm\Module\Flussonic\Service\FlussonicServerService;
-use XcVm\Module\Flussonic\Service\FlussonicSyncService;
+use Yaxun\Module\Flussonic\Service\FlussonicServerService;
+use Yaxun\Module\Flussonic\Service\FlussonicSyncService;
 
 /**
  * DevSeed — creates the sandbox database and fills it with demo content.
@@ -13,7 +13,7 @@ use XcVm\Module\Flussonic\Service\FlussonicSyncService;
  * straight from the repository's SQL dump and translated to SQLite. That way
  * the preview exercises the shipped schema rather than a convenient copy.
  *
- * @package XC_VM_Module_Flussonic_Dev
+ * @package Yaxun_Module_Flussonic_Dev
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 class DevSeed {

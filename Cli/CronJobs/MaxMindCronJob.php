@@ -1,13 +1,13 @@
 <?php
 
-namespace XcVm\Cli\CronJobs;
+namespace Yaxun\Cli\CronJobs;
 
-use XcVm\Cli\CommandInterface;
-use XcVm\Cli\CronTrait;
-use XcVm\Core\Config\SettingsManager;
-use XcVm\Core\GeoIP\MaxMindUpdater;
-use XcVm\Core\Updates\GitHubReleases;
-use XcVm\Core\Util\GeoIP;
+use Yaxun\Cli\CommandInterface;
+use Yaxun\Cli\CronTrait;
+use Yaxun\Core\Config\SettingsManager;
+use Yaxun\Core\GeoIP\MaxMindUpdater;
+use Yaxun\Core\Updates\GitHubReleases;
+use Yaxun\Core\Util\GeoIP;
 
 require_once __DIR__ . '/../CronTrait.php';
 

@@ -1,22 +1,22 @@
 <?php
 
-namespace XcVm\Cli\Commands;
+namespace Yaxun\Cli\Commands;
 
-use XcVm\Cli\CommandInterface;
-use XcVm\Cli\DaemonTrait;
-use XcVm\Core\Config\SettingsManager;
-use XcVm\Core\Config\SettingsRepository;
-use XcVm\Core\Process\ProcessManager;
-use XcVm\Domain\Stream\StreamProcess;
-use XcVm\Streaming\Health\ProcessChecker;
+use Yaxun\Cli\CommandInterface;
+use Yaxun\Cli\DaemonTrait;
+use Yaxun\Core\Config\SettingsManager;
+use Yaxun\Core\Config\SettingsRepository;
+use Yaxun\Core\Process\ProcessManager;
+use Yaxun\Domain\Stream\StreamProcess;
+use Yaxun\Streaming\Health\ProcessChecker;
 
 /**
  * QueueCommand — queue command
  *
- * @package XC_VM_CLI_Commands
+ * @package Yaxun_CLI_Commands
  * @author  Divarion_D <https://github.com/Divarion-D>
  * @copyright 2025-2026 Vateron Media
- * @link    https://github.com/Vateron-Media/XC_VM
+ * @link    https://github.com/TalaveraSama/fork_xc_vm
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 
@@ -34,7 +34,7 @@ class QueueCommand implements CommandInterface {
 	}
 
 	public function execute(array $rArgs): int {
-		if (!$this->assertRunAsXcVm()) {
+		if (!$this->assertRunAsSystemUser()) {
 			return 1;
 		}
 		if (!$this->acquireDaemonLock('queue')) {
@@ -43,9 +43,9 @@ class QueueCommand implements CommandInterface {
 
 		global $db;
 
-		$this->setProcessTitle('XC_VM[Queue]');
+		$this->setProcessTitle('Yaxun[Queue]');
 		$this->killStaleProcesses('console.php queue');
-		$this->killStaleProcesses('XC_VM\\[Queue\\]');
+		$this->killStaleProcesses('(Yaxun|XC_VM)\\[Queue\\]');
 		$this->initDaemonMD5();
 
 		while (true && $db->ping()) {
@@ -109,7 +109,7 @@ class QueueCommand implements CommandInterface {
 									// encoding). Killing it and starting over would reset the
 									// build to 0% every time — adopt the live PID instead.
 									$rExistingPID = (file_exists($rCreateFile) ? intval(file_get_contents($rCreateFile)) : 0);
-									if ($rExistingPID && ProcessChecker::checkPID($rExistingPID, 'XC_VMCreate[' . intval($rRow['stream_id']) . ']')) {
+									if ($rExistingPID && ProcessChecker::checkPID($rExistingPID, array('YaxunCreate[' . intval($rRow['stream_id']) . ']', 'XC_VMCreate[' . intval($rRow['stream_id']) . ']'))) {
 										$db->query('UPDATE `queue` SET `pid` = ? WHERE `id` = ?;', $rExistingPID, $rRow['id']);
 										continue;
 									}

@@ -1,24 +1,24 @@
 <?php
 
-namespace XcVm\Cli\CronJobs;
+namespace Yaxun\Cli\CronJobs;
 
-use XcVm\Cli\CommandInterface;
-use XcVm\Cli\CronTrait;
-use XcVm\Core\Config\SettingsManager;
-use XcVm\Core\Diagnostics\DiagnosticsService;
-use XcVm\Domain\Stream\StreamProcess;
-use XcVm\Domain\Stream\StreamSorter;
-use XcVm\Streaming\Codec\FFmpegCommand;
-use XcVm\Streaming\Codec\FFprobeRunner;
-use XcVm\Streaming\Health\ProcessChecker;
+use Yaxun\Cli\CommandInterface;
+use Yaxun\Cli\CronTrait;
+use Yaxun\Core\Config\SettingsManager;
+use Yaxun\Core\Diagnostics\DiagnosticsService;
+use Yaxun\Domain\Stream\StreamProcess;
+use Yaxun\Domain\Stream\StreamSorter;
+use Yaxun\Streaming\Codec\FFmpegCommand;
+use Yaxun\Streaming\Codec\FFprobeRunner;
+use Yaxun\Streaming\Health\ProcessChecker;
 
 /**
  * VodCronJob — vod cron job
  *
- * @package XC_VM_CLI_CronJobs
+ * @package Yaxun_CLI_CronJobs
  * @author  Divarion_D <https://github.com/Divarion-D>
  * @copyright 2025-2026 Vateron Media
- * @link    https://github.com/Vateron-Media/XC_VM
+ * @link    https://github.com/TalaveraSama/fork_xc_vm
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 
@@ -36,11 +36,11 @@ class VodCronJob implements CommandInterface {
     }
 
     public function execute(array $rArgs): int {
-        if (!$this->assertRunAsXcVm()) {
+        if (!$this->assertRunAsSystemUser()) {
             return 1;
         }
 
-        $this->initCron('XC_VM[VOD]');
+        $this->initCron('Yaxun[VOD]');
         $this->loadCron();
 
         return 0;
@@ -56,7 +56,7 @@ class VodCronJob implements CommandInterface {
                 echo "\n\n" . '[*] Checking Stream ' . $rStream['stream_display_name'] . "\n";
                 $rCreateFile = CREATED_PATH . $rStream['id'] . '_.create';
                 $rPID = is_file($rCreateFile) ? intval(file_get_contents($rCreateFile)) : 0;
-                if ($rPID && ProcessChecker::checkPID($rPID, 'XC_VMCreate[' . intval($rStream['id']) . ']')) {
+                if ($rPID && ProcessChecker::checkPID($rPID, array('YaxunCreate[' . intval($rStream['id']) . ']', 'XC_VMCreate[' . intval($rStream['id']) . ']'))) {
                     echo "\t" . 'Build Is Still Going!' . "\n";
                 } else {
                     $rSourcesLeft = array_diff(json_decode($rStream['stream_source'], true), json_decode($rStream['cchannel_rsources'], true));

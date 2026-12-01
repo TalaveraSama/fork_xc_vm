@@ -1,11 +1,11 @@
 <?php
 
-namespace XcVm\Module\Flussonic;
+namespace Yaxun\Module\Flussonic;
 
-use XcVm\Cli\CommandInterface;
-use XcVm\Cli\CronTrait;
-use XcVm\Module\Flussonic\Service\FlussonicServerService;
-use XcVm\Module\Flussonic\Service\FlussonicSyncService;
+use Yaxun\Cli\CommandInterface;
+use Yaxun\Cli\CronTrait;
+use Yaxun\Module\Flussonic\Service\FlussonicServerService;
+use Yaxun\Module\Flussonic\Service\FlussonicSyncService;
 
 /**
  * FlussonicCronJob — periodic discovery of the streams published by the
@@ -20,7 +20,7 @@ use XcVm\Module\Flussonic\Service\FlussonicSyncService;
  * Servers with `auto_import` enabled import their new streams as part of the
  * normal run, so the unattended path needs no extra flags.
  *
- * @package XC_VM_Module_Flussonic
+ * @package Yaxun_Module_Flussonic
  * @license AGPL-3.0 https://www.gnu.org/licenses/agpl-3.0.html
  */
 
@@ -43,11 +43,11 @@ class FlussonicCronJob implements CommandInterface {
 	 * @return int Exit code.
 	 */
 	public function execute(array $rArgs): int {
-		if (!$this->assertRunAsXcVm()) {
+		if (!$this->assertRunAsSystemUser()) {
 			return 1;
 		}
 
-		$this->initCron('XC_VM[Flussonic]');
+		$this->initCron('Yaxun[Flussonic]');
 
 		$rTimeout = 300;
 		set_time_limit($rTimeout);
